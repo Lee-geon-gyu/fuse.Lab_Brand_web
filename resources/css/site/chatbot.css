@@ -1,0 +1,310 @@
+/*
+ * site/chatbot — 챗봇 위젯 (Figma 챗봇 설정 > Preview). 사용자 사이트와 관리자 Preview 가 같이 씀
+ * 테마 색은 .cb 의 CSS 변수: --cb-color(테마) · --cb-on(테마 위 글자) · --cb-fg(흰 배경 위 글자·테두리)
+ */
+.cb {
+    --cb-color: #8b5cff;
+    --cb-on: #ffffff;
+    --cb-fg: #8b5cff;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 20px;
+    font-family: var(--font-kr);
+    color: #111;
+}
+
+/* 사용자 사이트: 오른쪽 아래 고정 */
+.cb:not(.cb--preview) {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 60;
+    gap: 16px;
+}
+
+.cb--preview {
+    width: 100%;
+}
+
+.cb-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(439px, calc(100vw - 32px));
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.cb--preview .cb-panel {
+    width: 100%;
+}
+
+.cb:not(.cb--preview) .cb-panel {
+    box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
+}
+
+/* 머리: 아이콘 + 이름·안내문구 */
+.cb-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--cb-color);
+    color: var(--cb-on);
+}
+
+.cb-head__text {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cb-head__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: normal;
+}
+
+.cb-head__guide {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    line-height: normal;
+}
+
+.cb-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-right: -6px;
+    border-radius: 999px;
+    color: inherit;
+    opacity: 0.8;
+}
+
+.cb-close:hover {
+    opacity: 1;
+}
+
+/* 아이콘: 머리에서는 흰 원 + 테마색 글자, 런처에서는 테마색 원 + 흰 글자 (Figma) */
+.cb-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1;
+}
+
+.cb-avatar--sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: var(--cb-on);
+    color: var(--cb-color);
+    font-size: 15px;
+}
+
+.cb-avatar:not(.cb-avatar--sm) {
+    width: 100%;
+    height: 100%;
+    font-size: 22px;
+}
+
+.cb-launcher {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 60px;
+    height: 60px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--cb-color);
+    color: var(--cb-on);
+    transition: transform 0.15s ease;
+}
+
+button.cb-launcher:hover {
+    transform: scale(1.05);
+}
+
+.cb:not(.cb--preview) .cb-launcher {
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+/* 대화 영역 */
+.cb-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    background: #f5f5f5;
+}
+
+.cb:not(.cb--preview) .cb-body {
+    min-height: 200px;
+    max-height: min(420px, calc(100dvh - 240px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.cb-row {
+    display: flex;
+    min-width: 0;
+}
+
+.cb-row--user {
+    justify-content: flex-end;
+}
+
+.cb-stack {
+    display: flex;
+    min-width: 0;
+    max-width: 72%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.cb-row--user .cb-stack {
+    align-items: flex-end;
+}
+
+.cb-msg {
+    max-width: 72%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 20px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.cb-stack .cb-msg {
+    max-width: 100%;
+}
+
+.cb-msg--bot {
+    background: #fff;
+    color: #111;
+}
+
+.cb-msg--user {
+    background: var(--cb-color);
+    color: var(--cb-on);
+}
+
+.cb-msg--typing {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    height: 40px;
+}
+
+.cb-msg--typing i {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #b5b5b5;
+    opacity: 0.3;
+}
+
+/* 답변 아래 바로가기 링크 */
+.cb-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cb-link {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--cb-color);
+    color: var(--cb-on);
+    font-size: 12px;
+    line-height: normal;
+}
+
+.cb-link:hover {
+    opacity: 0.85;
+}
+
+/* 빠른 답변 칩 */
+.cb-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cb-chip {
+    padding: 6px 12px;
+    border: 1px solid var(--cb-fg);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--cb-fg);
+    font-size: 12px;
+    line-height: normal;
+    white-space: nowrap;
+}
+
+button.cb-chip:hover:not(:disabled) {
+    background: var(--cb-fg);
+    color: #fff;
+}
+
+button.cb-chip:disabled {
+    opacity: 0.5;
+}
+
+/* 입력줄 */
+.cb-form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 12px 12px 20px;
+    border-top: 1px solid #e5e5e5;
+    background: #fff;
+}
+
+.cb-form__input {
+    min-width: 0;
+    flex: 1;
+    background: transparent;
+    color: #111;
+    font-size: 13px;
+    line-height: normal;
+    outline: none;
+}
+
+.cb-form__input::placeholder,
+.cb-form__input--placeholder {
+    color: #9a9a9a;
+}
+
+.cb-send {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: var(--cb-color);
+    color: var(--cb-on);
+}
+
+button.cb-send:disabled {
+    opacity: 0.4;
+}

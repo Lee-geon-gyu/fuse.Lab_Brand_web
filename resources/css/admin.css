@@ -1,0 +1,6 @@
+/* 관리자 콘솔 스타일. 기능별 파일로 나눔 */
+@import './admin/core.css';
+@import './admin/content.css';
+@import './admin/pages.css';
+@import './admin/chatbot.css';
+@import './admin/projects.css';

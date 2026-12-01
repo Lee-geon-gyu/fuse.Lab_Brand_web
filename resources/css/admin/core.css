@@ -1,0 +1,13 @@
+/* admin/core: 관리자 공통 (레이아웃·인증 화면) */
+
+/* 브라우저 자동완성 배경이 어두운 입력 칸을 하얗게 덮지 않도록 */
+.admin input:-webkit-autofill {
+    -webkit-text-fill-color: #fff;
+    caret-color: #fff;
+    transition: background-color 9999s ease-out 0s;
+}
+
+/* 검색 입력의 기본 지우기 버튼 숨김 (초기화 링크를 따로 둠) */
+.admin input[type='search']::-webkit-search-cancel-button {
+    appearance: none;
+}

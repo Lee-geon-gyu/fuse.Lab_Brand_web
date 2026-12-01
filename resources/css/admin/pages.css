@@ -1,0 +1,6 @@
+/* admin/pages: 서브페이지 편집 화면 코드 입력 칸 */
+.page-code {
+    tab-size: 4;
+    white-space: pre;
+    overflow: auto;
+}

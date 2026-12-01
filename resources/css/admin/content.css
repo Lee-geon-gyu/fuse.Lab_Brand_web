@@ -1,0 +1,363 @@
+/* admin/content — 게시판·글·포트폴리오 관리 화면 (Figma Page 5 관리자 시안) */
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* 체크박스 20×20 (Figma Customer/Checkbox) */
+.ac-check {
+    appearance: none;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    border-radius: 4px;
+    background: transparent center / 14px 14px no-repeat;
+    cursor: pointer;
+}
+.ac-check:checked {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M2.917 7.292l2.625 2.625 5.541-5.542' stroke='white' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.ac-check:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* 버튼 (Figma Customer/Button Primary·Outline) */
+.ac-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 28px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--color-accent);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.ac-btn:hover {
+    filter: brightness(1.1);
+}
+.ac-btn--outline {
+    border-color: rgb(255 255 255 / 0.6);
+    background: transparent;
+}
+.ac-btn--outline:hover {
+    border-color: #fff;
+    filter: none;
+}
+
+/* 입력 (Figma Customer/Input: 아래 선 52px) */
+.ac-label {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+.ac-label b {
+    color: var(--color-danger);
+    font-weight: 400;
+}
+.ac-input {
+    width: 100%;
+    height: 52px;
+    border: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+}
+.ac-input::placeholder,
+.ac-textarea::placeholder {
+    color: rgb(255 255 255 / 0.4);
+}
+.ac-input:focus {
+    border-bottom-color: rgb(255 255 255 / 0.8);
+    outline: none;
+}
+.ac-input--sm {
+    height: auto;
+    padding: 6px 0;
+    border-bottom-color: var(--color-line-strong);
+    font-size: 14px;
+}
+.ac-hint {
+    color: rgb(255 255 255 / 0.45);
+    font-size: 13px;
+    letter-spacing: -0.02em;
+}
+.ac-error {
+    color: var(--color-danger);
+    font-size: 13px;
+}
+.ac-textarea {
+    width: 100%;
+    padding: 16px 20px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 8px;
+    background: transparent;
+    color: #fff;
+    font-size: 15px;
+    line-height: 26px;
+    resize: vertical;
+}
+.ac-textarea:focus {
+    border-color: rgb(255 255 255 / 0.6);
+    outline: none;
+}
+
+/* 일괄 처리 막대 (Figma BulkBar) */
+.ac-bulk {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--color-surface-2);
+    font-size: 13px;
+    white-space: nowrap;
+}
+.ac-bulk button:hover {
+    text-decoration: underline;
+}
+
+/* 표 머리·행 */
+.ac-head {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--color-line-strong);
+    color: var(--color-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+.ac-row {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--color-line);
+}
+.ac-row--tall {
+    padding-block: 14px;
+}
+.ac-cell {
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ac-cell--grow {
+    flex: 1 1 0;
+    min-width: 0;
+}
+.ac-mono {
+    font-family: var(--font-mono);
+}
+
+/* 순서 ▲▼ */
+.ac-move {
+    display: flex;
+    gap: 6px;
+    color: var(--color-sub);
+    font-size: 11px;
+}
+.ac-move button:hover {
+    color: #fff;
+}
+.ac-move button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+/* 유형·분류 알약 */
+.ac-pill {
+    display: inline-flex;
+    padding: 4px 10px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    color: var(--color-sub);
+    font-size: 12px;
+    white-space: nowrap;
+}
+.ac-pill--accent {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+/* 분류 칩 (체크박스 기반) */
+.ac-chip {
+    position: relative;
+    display: inline-flex;
+    padding: 8px 16px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    color: var(--color-sub);
+    font-family: var(--font-display);
+    font-size: 14px;
+    cursor: pointer;
+}
+.ac-chip input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.ac-chip:has(input:checked) {
+    border-color: var(--color-accent);
+    background: rgb(139 92 255 / 0.16);
+    color: #fff;
+}
+.ac-chip:has(input:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* 라디오 16px */
+.ac-radio {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    cursor: pointer;
+}
+.ac-radio:checked {
+    border-color: var(--color-accent);
+    background: radial-gradient(circle, var(--color-accent) 0 45%, transparent 50%);
+    background-color: var(--color-accent);
+}
+
+/* 본문 에디터 (Figma EditorBox) */
+.ac-editor {
+    border: 1px solid var(--color-line-strong);
+    border-radius: 8px;
+}
+.ac-editor:focus-within {
+    border-color: rgb(255 255 255 / 0.6);
+}
+.ac-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 4px;
+    align-items: center;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--color-line-strong);
+    color: var(--color-sub);
+    font-family: var(--font-display);
+    font-size: 14px;
+}
+.ac-toolbar button {
+    min-width: 32px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: inherit;
+    white-space: nowrap;
+}
+.ac-toolbar button:hover {
+    background: var(--color-surface-2);
+    color: #fff;
+}
+.ac-toolbar i {
+    width: 1px;
+    height: 14px;
+    margin-inline: 8px;
+    background: var(--color-line-strong);
+}
+.ac-area {
+    min-height: 420px;
+    padding: 28px;
+    color: #fff;
+    font-size: 15px;
+    line-height: 26px;
+    outline: none;
+    overflow-wrap: anywhere;
+}
+.ac-area > * + * {
+    margin-top: 16px;
+}
+.ac-area:empty::before {
+    content: attr(data-placeholder);
+    color: rgb(255 255 255 / 0.4);
+}
+.ac-area h2 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.ac-area h3 {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 600;
+}
+.ac-area ul {
+    list-style: disc;
+    padding-left: 1.4em;
+}
+.ac-area ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+}
+.ac-area blockquote {
+    padding-left: 16px;
+    border-left: 2px solid var(--color-line-strong);
+    color: var(--color-sub);
+}
+.ac-area a {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+.ac-area img {
+    max-width: 100%;
+    border-radius: 6px;
+}
+
+/* 파일 올리기 */
+.ac-drop {
+    display: flex;
+    min-height: 88px;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: 8px;
+    color: var(--color-muted);
+    font-size: 13px;
+    text-align: center;
+    cursor: pointer;
+}
+.ac-drop:hover,
+.ac-drop[data-over] {
+    border-color: var(--color-accent);
+    color: var(--color-sub);
+}
+
+/* 표 편집기 입력칸 */
+.ac-cellinput {
+    width: 100%;
+    min-width: 120px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-bottom-color: var(--color-line-strong);
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+}
+.ac-cellinput:focus {
+    border-color: var(--color-accent);
+    outline: none;
+}

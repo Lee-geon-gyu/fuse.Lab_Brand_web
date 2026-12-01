@@ -1,0 +1,67 @@
+/* 사이트·고객 포털·관리자 공용 진입점. 영역별 스타일은 아래 @import 파일에 나눠 둠 */
+@import 'tailwindcss';
+
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/handjet';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/noto-sans-kr';
+@import '@fontsource/playfair-display/400-italic.css';
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+
+/* 영역별 스타일 */
+@import './site.css';
+@import './admin.css';
+@import './customer.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/*
+ * 디자인 토큰 (Figma Page 5 기준)
+ * - 글꼴: 영문 제목 Geist, 큰 워드마크 Inter, 이탤릭 부제 Playfair Display, 숫자·라벨 JetBrains Mono,
+ *   사이트 국문 Pretendard, 관리자·고객 확인 화면 국문 Noto Sans KR
+ * - 색: 바탕 검정, 선 #262626 / #3a3a3a, 보조 글자 #a3a3a3 / #6b6b6b, 관리자 강조 #8b5cff, 위험 #ff5a5a
+ */
+@theme {
+    --font-sans: 'Pretendard Variable', Pretendard, ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Geist Variable', 'Pretendard Variable', ui-sans-serif, sans-serif;
+    --font-wordmark: 'Inter Variable', 'Geist Variable', ui-sans-serif, sans-serif;
+    --font-serif: 'Playfair Display', ui-serif, Georgia, serif;
+    --font-mono: 'JetBrains Mono Variable', 'Geist Mono Variable', ui-monospace, monospace;
+    --font-geist-mono: 'Geist Mono Variable', ui-monospace, monospace;
+    --font-kr: 'Noto Sans KR Variable', 'Pretendard Variable', ui-sans-serif, sans-serif;
+
+    --color-ink: #000000;
+    --color-surface: #0d0d0d;
+    --color-surface-2: #141414;
+    --color-line: #262626;
+    --color-line-strong: #3a3a3a;
+    --color-sub: #a3a3a3;
+    --color-muted: #6b6b6b;
+    --color-soft: #eeeeee;
+    --color-accent: #8b5cff;
+    --color-danger: #ff5a5a;
+}
+
+@layer base {
+    html {
+        color-scheme: dark;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-ink font-sans text-white antialiased;
+    }
+
+    /* 변수로 출력되는 긴 글자가 레이아웃을 깨지 않도록 */
+    :where(p, li, dd, td, th, h1, h2, h3, h4) {
+        overflow-wrap: anywhere;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+

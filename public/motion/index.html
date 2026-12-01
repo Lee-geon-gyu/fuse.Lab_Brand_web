@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>fuse.lab — Brand Motion (디더판)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&display=block"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #050507;
+        overflow: hidden;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      .ready #stage {
+        opacity: 1;
+      }
+      #info {
+        position: fixed;
+        left: 12px;
+        bottom: 12px;
+        padding: 6px 10px;
+        font: 12px/1.4 ui-monospace, monospace;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.6);
+        border-radius: 4px;
+        pointer-events: none;
+        white-space: pre;
+      }
+      #err {
+        position: fixed;
+        inset: auto 16px 16px 16px;
+        padding: 12px;
+        font: 13px/1.5 ui-monospace, monospace;
+        color: #ffb4a8;
+        background: #2a0d0a;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" aria-label="fuse.lab 브랜드 모션그래픽"></canvas>
+    <div id="info" hidden></div>
+    <div id="err" hidden></div>
+
+    <script src="js/core.js"></script>
+    <script src="js/glsl.js"></script>
+    <script src="js/beat-a-idea.js"></script>
+    <script src="js/beat-a2-plan.js"></script>
+    <script src="js/beat-b-design.js"></script>
+    <script src="js/beat-c-develop.js"></script>
+    <script src="js/beat-c2-build.js"></script>
+    <script src="js/beat-d-operate.js"></script>
+    <script src="js/beat-e-fuse.js"></script>
+    <script src="js/arc.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/hero-preview.js"></script>
+  </body>
+</html>

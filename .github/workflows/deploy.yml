@@ -1,0 +1,98 @@
+# deploy 브랜치에 push 하면 빌드 후 카페24(/www)에 FTP 로 배포하고 마이그레이션을 실행함
+# 호스팅에 composer·npm·SSH·크론이 없으므로 vendor/ 와 public/build/ 를 여기서 만들어 함께 올림
+#
+# 저장소 설정 (Settings > Secrets and variables > Actions)
+#   Secrets:   FTP_HOST, FTP_USER, FTP_PASSWORD, FTP_REMOTE_DIR(예: /www/), FTP_PROTOCOL(선택: ftp|ftps, 기본 ftp),
+#              DEPLOY_TOKEN (운영 .env 의 DEPLOY_TOKEN 과 같은 값)
+#   Variables: DEPLOY_URL (예: https://fuselab.example)
+# 운영 .env 는 서버에만 둠 (처음 한 번 FTP 로 직접 업로드)
+
+name: Deploy to Cafe24
+
+on:
+  push:
+    branches: [deploy]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cafe24
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, intl, zip, gd, exif, bcmath
+          tools: composer:v2
+
+      - name: composer install (운영용)
+        run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: 프론트 빌드
+        run: npm ci && npm run build
+
+      - name: FTP 배포 (변경분만, 상태 파일 기준)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
+          server-dir: ${{ secrets.FTP_REMOTE_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            .github/**
+            .design/**
+            docker/**
+            tests/**
+            scripts/**
+            compose.yaml
+            .env
+            .env.*
+            *.md
+            phpunit.xml
+            public/hot
+            storage/app/public/**
+            storage/app/private/**
+            storage/logs/*.log
+            storage/framework/cache/data/**
+            storage/framework/sessions/*
+            storage/framework/views/*.php
+
+      - name: 마이그레이션·캐시 갱신
+        run: |
+          site="${{ vars.DEPLOY_URL }}"
+          curl -fsS -X POST -H "X-Deploy-Token: ${{ secrets.DEPLOY_TOKEN }}" -H 'Accept: application/json' "$site/_deploy/migrate"
+
+      - name: 라이브 확인
+        run: |
+          site="${{ vars.DEPLOY_URL }}"
+          fail=0
+          check() {
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$site$1")
+            echo "$1 → $code (기대 $2)"
+            [[ "$code" =~ ^($2)$ ]] || fail=1
+          }
+          check / 200
+          check /portfolio 200
+          check /admin/login 200
+          check /.env '403|404'
+          check /composer.json '403|404'
+          exit $fail

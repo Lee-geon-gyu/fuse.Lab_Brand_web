@@ -1,0 +1,3 @@
+/* 고객 포털 스타일. 기능별 파일로 나눔 */
+@import './customer/portal.css';
+@import './customer/reviews.css';

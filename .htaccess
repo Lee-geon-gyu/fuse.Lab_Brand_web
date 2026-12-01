@@ -1,0 +1,15 @@
+# 카페24 등 웹 루트를 바꿀 수 없는 호스팅용: 저장소 전체가 웹 루트(/www)에 올라가므로
+# 모든 요청을 public/ 으로 넘김. .env·vendor·storage 등 public 밖 파일은 웹에서 열리지 않음
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# mod_rewrite 가 없을 때를 대비해 민감 파일 직접 차단
+<FilesMatch "^\.|\.(env|md|yml|yaml|sql|sh|bat|ini|log|lock|dist)$">
+    Require all denied
+</FilesMatch>

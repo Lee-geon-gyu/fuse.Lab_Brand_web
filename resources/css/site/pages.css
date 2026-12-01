@@ -1,0 +1,17 @@
+/* site/pages: 관리자가 만든 서브페이지(/page/{slug}) 출력 */
+.page-preview {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 10px 20px;
+    background: #8b5cff;
+    color: #fff;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* 고정 헤더(h-20 = 80px) 아래에서 시작하고, 내용이 짧아도 푸터가 화면 아래에 붙도록 */
+.page-custom__body {
+    min-height: 60vh;
+    padding-top: 80px;
+}

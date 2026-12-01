@@ -1,0 +1,159 @@
+/* site/portfolio — 포트폴리오 목록 · 상세 (Figma 333:10358 · 333:9300 · 333:8772) */
+
+.pf-page {
+    --pf-bg: #09090c;
+    --pf-purple: #5b18f1;
+    background-color: var(--pf-bg);
+}
+
+/* ── 공통: 마름모 (정사각형을 45° 돌린 것). font-size 가 곧 대각선 길이.
+   components 레이어에 둬서 absolute·relative 같은 Tailwind 유틸리티가 덮어쓸 수 있게 함 ── */
+@layer components {
+    .pf-diamond {
+        position: relative;
+        display: inline-block;
+        flex: none;
+        width: 1em;
+        height: 1em;
+        --pf-diamond-color: var(--pf-purple);
+    }
+
+    .pf-diamond::before,
+    .pf-diamond::after {
+        content: '';
+        position: absolute;
+        transform: rotate(45deg);
+    }
+
+    .pf-diamond::before {
+        left: 14.64%;
+        top: 14.64%;
+        width: 70.71%;
+        height: 70.71%;
+        background: var(--pf-diamond-color);
+    }
+
+    /* 흰 마름모 안의 보라 작은 마름모 (--pf-diamond-core 는 큰 마름모 대비 비율) */
+    .pf-diamond--core {
+        --pf-diamond-color: #fff;
+        --pf-diamond-core: 0.4;
+    }
+
+    .pf-diamond--core::after {
+        width: calc(var(--pf-diamond-core) * 70.71%);
+        height: calc(var(--pf-diamond-core) * 70.71%);
+        left: calc((100% - var(--pf-diamond-core) * 70.71%) / 2);
+        top: calc((100% - var(--pf-diamond-core) * 70.71%) / 2);
+        background: var(--pf-purple);
+    }
+}
+
+/* 마퀴의 속이 빈 글자: 가변 글꼴의 겹치는 윤곽선이 비치지 않도록 바탕색으로 안쪽을 덮음 */
+.pf-outline-solid {
+    color: var(--pf-bg);
+    paint-order: stroke fill;
+    -webkit-text-stroke: 4px #fff;
+}
+
+/* 속이 빈 큰 글자 */
+.pf-outline {
+    color: transparent;
+    -webkit-text-stroke: var(--pf-stroke-w, 2px) var(--pf-stroke-c, #fff);
+}
+
+/* ── 목록 ── */
+
+/* 마퀴 (Swiper): 슬라이드(같은 줄)가 일정한 속도로 이어지도록 이동 곡선을 linear 로 */
+.pf-marquee .swiper-wrapper {
+    transition-timing-function: linear;
+}
+
+.pf-marquee .swiper-slide {
+    width: auto;
+}
+
+/* 3열 그리드: 가운데 열만 120px 내려가고, 태그는 가운데 열에서만 보임 (시안) */
+.pf-tile {
+    padding-bottom: 40px;
+}
+
+.pf-tile .pf-tags {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .pf-tile {
+        padding-bottom: 120px;
+    }
+
+    .pf-tile:nth-child(3n + 2) {
+        padding-top: 120px;
+        padding-bottom: 0;
+    }
+
+    .pf-tile:nth-child(3n + 2) .pf-tags {
+        display: block;
+    }
+}
+
+/* 타일 호버 (Figma 333:9300): 이미지 위 검은 막 65% + 흰 번호 칩(검은 글자·ExtraBold, 왼쪽 40px) + 헤드라인.
+   기본 상태는 막 없음 (시안 기본 타일) */
+.pf-tile-thumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0);
+    transition: background-color 0.3s ease;
+}
+
+.pf-tile-chip {
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease,
+        left 0.3s ease;
+}
+
+.pf-tile-headline {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.pf-tile:hover .pf-tile-thumb::after,
+.pf-tile:focus-visible .pf-tile-thumb::after {
+    background: rgb(0 0 0 / 0.65);
+}
+
+.pf-tile:hover .pf-tile-chip,
+.pf-tile:focus-visible .pf-tile-chip {
+    left: 40px;
+    background: rgb(255 255 255 / 0.7);
+    color: #000;
+    font-weight: 800;
+}
+
+.pf-tile:hover .pf-tile-headline,
+.pf-tile:focus-visible .pf-tile-headline {
+    opacity: 1;
+}
+
+/* ── 상세 ── */
+
+/* 브라우저 프레임 안의 긴 화면 캡처 */
+.pf-browser-screen {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+}
+
+.pf-browser-screen::-webkit-scrollbar {
+    width: 8px;
+}
+
+.pf-browser-screen::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.3);
+    border-radius: 999px;
+}
+
+/* 스크롤 연동 모드(GSAP): 사용자가 직접 스크롤하는 대신 페이지 스크롤에 맞춰 캡처가 올라감 */
+.pf-browser-screen.is-scrub {
+    overflow: hidden;
+}

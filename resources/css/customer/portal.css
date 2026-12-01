@@ -1,0 +1,10 @@
+/* customer/portal — 로그인 · 회원가입 · 마이페이지 · 계정 설정 */
+
+/* 밑줄 입력칸: 브라우저 자동완성의 밝은 배경을 지우고 글자는 흰색 유지 */
+.customer-field:-webkit-autofill,
+.customer-field:-webkit-autofill:focus {
+    -webkit-text-fill-color: #fff;
+    caret-color: #fff;
+    box-shadow: 0 0 0 1000px #000 inset;
+    transition: background-color 9999s ease-out;
+}
