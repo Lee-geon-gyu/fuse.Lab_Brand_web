@@ -32,7 +32,7 @@
     };
 @endphp
 <li {{ $attributes->class(['flex min-w-0 flex-col items-start']) }} @if ($state === 'current') aria-current="step" @endif>
-    <span class="block w-full {{ $bar }}" data-phase-bar></span>
+    <span class="block w-full {{ $bar }}"></span>
     <{{ $url ? 'a' : 'div' }} @if ($url) href="{{ $url }}" @endif @class(['flex w-full min-w-0 flex-col items-start gap-2 pt-6 pr-5', 'group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent' => $url]) data-phase-body>
         <p class="font-display text-[56px] leading-none font-semibold tracking-[-2.24px] {{ $noColor }}">{{ $no }}</p>
         <p @class(['text-[17px] leading-[1.4] font-medium tracking-[-0.34px]', $titleColor, 'transition-colors group-hover:text-white' => $url])>{{ $title }}</p>

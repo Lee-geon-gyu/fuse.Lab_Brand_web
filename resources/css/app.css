@@ -25,12 +25,14 @@
  * - 색: 바탕 검정, 선 #262626 / #3a3a3a, 보조 글자 #a3a3a3 / #6b6b6b, 관리자 강조 #8b5cff, 위험 #ff5a5a
  */
 @theme {
+    /* 영문 전용 글꼴(Geist·Inter·Playfair·JetBrains Mono)에는 한글 글리프가 없음.
+       시안에서도 이 글꼴로 한글을 쓴 칸이 있어(예: 모노 라벨의 '● 고객 확인') 브라우저 기본 글꼴로 떨어지지 않게 모든 스택 뒤에 Pretendard 를 둠 */
     --font-sans: 'Pretendard Variable', Pretendard, ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Geist Variable', 'Pretendard Variable', ui-sans-serif, sans-serif;
-    --font-wordmark: 'Inter Variable', 'Geist Variable', ui-sans-serif, sans-serif;
-    --font-serif: 'Playfair Display', ui-serif, Georgia, serif;
-    --font-mono: 'JetBrains Mono Variable', 'Geist Mono Variable', ui-monospace, monospace;
-    --font-geist-mono: 'Geist Mono Variable', ui-monospace, monospace;
+    --font-wordmark: 'Inter Variable', 'Geist Variable', 'Pretendard Variable', ui-sans-serif, sans-serif;
+    --font-serif: 'Playfair Display', 'Pretendard Variable', ui-serif, Georgia, serif;
+    --font-mono: 'JetBrains Mono Variable', 'Geist Mono Variable', 'Pretendard Variable', ui-monospace, monospace;
+    --font-geist-mono: 'Geist Mono Variable', 'Pretendard Variable', ui-monospace, monospace;
     --font-kr: 'Noto Sans KR Variable', 'Pretendard Variable', ui-sans-serif, sans-serif;
 
     --color-ink: #000000;

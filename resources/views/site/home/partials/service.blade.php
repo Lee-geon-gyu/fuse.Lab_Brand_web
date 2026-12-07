@@ -11,12 +11,12 @@
 <section id="services" class="service" x-data="serviceList({{ count($services) }})" aria-labelledby="service-title">
     <div class="service__inner">
         <div>
-            <header data-reveal>
+            <header>
                 <h2 id="service-title" class="home-title">{{ slot('home.service.title', 'Service') }}</h2>
-                <p class="home-sub mt-3">{{ slot('home.service.sub', 'What we build.') }}</p>
+                <p class="home-sub mt-[5px]">{{ slot('home.service.sub', 'What we build.') }}</p>
             </header>
 
-            <ul class="service__list" data-reveal>
+            <ul class="service__list">
                 @foreach ($services as $service)
                     <li>
                         <button type="button" class="service__row" @mouseenter="set({{ $loop->index }})" @focus="set({{ $loop->index }})" @click="set({{ $loop->index }})"
@@ -35,7 +35,7 @@
             </div>
         </div>
 
-        <div class="service__panel" data-reveal>
+        <div class="service__panel">
             <div class="service__visual">
                 <img src="{{ asset('images/home/service-visual.webp') }}" alt="" width="780" height="497" loading="lazy">
             </div>

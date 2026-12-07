@@ -58,7 +58,7 @@
     @if ($words)
         @php($copies = max(2, (int) ceil(8 / count($words))))
         {{-- Swiper 마퀴: 같은 줄(슬라이드)을 이어 붙여 loop + autoplay(delay 0)로 일정한 속도로 흐름 (portfolio.js portfolioMarquee) --}}
-        <section class="pf-marquee swiper overflow-hidden border-y border-white/12" aria-hidden="true" x-data="portfolioMarquee">
+        <section class="pf-marquee swiper overflow-hidden border-y border-white/12" aria-hidden="true">
             <div class="swiper-wrapper py-12 font-display lg:py-16 text-[clamp(40px,4.583vw,88px)] leading-none font-bold tracking-[-0.03em] whitespace-nowrap">
                 @foreach (range(1, $copies) as $copy)
                     <div class="swiper-slide flex items-center gap-[0.455em] pr-[0.455em]">

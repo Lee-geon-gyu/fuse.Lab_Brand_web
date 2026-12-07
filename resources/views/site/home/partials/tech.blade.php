@@ -12,7 +12,7 @@
     $bars = [2, 3, 1, 2, 3, 2, 1, 2, 4, 2, 3, 1, 2, 2, 1, 1, 2, 2, 4, 4, 2, 2, 3, 3, 1, 1];
 @endphp
 <section id="tech" class="tech" aria-labelledby="tech-title">
-    <div class="tech__head" data-reveal>
+    <div class="tech__head">
         <div>
             <h2 id="tech-title" class="home-title">{{ slot('home.tech.title', 'Tech Stack') }}</h2>
             <p class="home-sub mt-[18px]">{{ slot('home.tech.sub', 'Our development skills.') }}</p>

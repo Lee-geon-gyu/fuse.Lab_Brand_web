@@ -106,6 +106,11 @@
                         <p class="ac-hint">줄바꿈으로 두 줄을 나눕니다</p>
                     </div>
                     <div class="flex flex-col gap-2">
+                        <label for="pf-lead" class="ac-label">메인 슬라이드 문구 (lead)</label>
+                        <textarea id="pf-lead" name="lead" rows="3" maxlength="500" placeholder="Connecting Runners, Inspiring Every Step.&#10;Turning Everyday Runs into Shared Progress." class="ac-textarea">{{ old('lead', $portfolio->lead) }}</textarea>
+                        <p class="ac-hint">메인 포트폴리오 슬라이드 왼쪽 위 문구. 줄바꿈 그대로 보이며 비우면 표시하지 않습니다</p>
+                    </div>
+                    <div class="flex flex-col gap-2">
                         <label for="pf-keywords" class="ac-label">키워드</label>
                         <input id="pf-keywords" name="keywords" value="{{ $keywords }}" maxlength="500" placeholder="브랜딩, 반응형, 예약 기능" class="ac-input">
                         <p class="ac-hint">쉼표로 구분</p>

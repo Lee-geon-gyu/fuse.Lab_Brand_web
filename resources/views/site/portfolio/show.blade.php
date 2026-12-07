@@ -28,7 +28,7 @@
 @section('body-class', 'pf-page')
 
 @section('content')
-    <div x-data="portfolioDetail">
+    <div>
     {{-- hero --}}
     <section class="relative flex min-h-[640px] flex-col justify-between overflow-hidden px-5 pt-[120px] lg:h-[1080px] lg:min-h-0 lg:px-15">
         @if ($heroUrl)

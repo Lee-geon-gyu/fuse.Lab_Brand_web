@@ -44,6 +44,7 @@ class PortfolioRequest extends FormRequest
             'subtitle' => ['nullable', 'string', 'max:255'],
             'headline' => ['nullable', 'string', 'max:255'],
             'tagline' => ['nullable', 'string', 'max:255'],
+            'lead' => ['nullable', 'string', 'max:500'],
             'keywords' => ['nullable', 'string', 'max:500'],
             'screen_caption' => ['nullable', 'string', 'max:255'],
             'thumbnail' => $image,

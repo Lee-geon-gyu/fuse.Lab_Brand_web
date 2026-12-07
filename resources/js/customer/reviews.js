@@ -3,24 +3,9 @@
 // - finalCheck: C 최종 검수 (기기 전환·체크리스트·오류 신고·최종 승인)
 // - maintenanceForm: D 유지보수 (탭·첨부 끌어다 놓기)
 import { sendJson } from '../lib/alpine';
-import { animate, gsap } from '../lib/motion';
 
 /** 문서에서 의견을 달 수 있는 문단 단위 (innermost 가 anchor 번호의 기준) */
 const BLOCKS = 'p, h2, h3, h4, li, tr, blockquote, figure, .rv-sitemap';
-
-/** 확인 화면 등장 연출 (GSAP): 옆 패널 항목이 차례로 올라오고 핀은 톡 튀어나옴 */
-function playIntro(root) {
-    return animate(() => {
-        gsap.from(root.querySelectorAll('aside > div:first-child > *, nav[aria-label="Contents"] li'), {
-            y: 16,
-            autoAlpha: 0,
-            duration: 0.6,
-            stagger: 0.05,
-            ease: 'power3.out',
-        });
-        gsap.from(root.querySelectorAll('[data-pin] > span'), { scale: 0, duration: 0.5, delay: 0.35, stagger: 0.08, ease: 'back.out(2)' });
-    });
-}
 
 const COMPOSER_WIDTH = 320;
 const PIN_GAP = 32;
@@ -46,12 +31,7 @@ function reviewWorkspace(config) {
         selectionTip: null,
         spyId: config.pages[0]?.id ?? null,
 
-        mm: null,
-
         init() {
-            this.$nextTick(() => {
-                this.mm = playIntro(this.$root);
-            });
             if (this.kind === 'document') {
                 this.$nextTick(() => {
                     this.markBlocks();
@@ -83,10 +63,6 @@ function reviewWorkspace(config) {
             } else {
                 this.ask('request');
             }
-        },
-
-        destroy() {
-            this.mm?.revert();
         },
 
         // ---------- 목록 ----------
@@ -476,17 +452,6 @@ function finalCheck(config) {
         error: '',
         busy: false,
 
-        mm: null,
-
-        init() {
-            this.$nextTick(() => {
-                this.mm = playIntro(this.$root);
-            });
-        },
-        destroy() {
-            this.mm?.revert();
-        },
-
         get checked() {
             return this.items.filter((item) => item.checked).length;
         },
@@ -560,16 +525,6 @@ function maintenanceForm(config) {
         max: config.max ?? 5,
         limit: (config.limitMb ?? 10) * 1024 * 1024,
         typeError: false,
-        mm: null,
-
-        init() {
-            this.$nextTick(() => {
-                this.mm = playIntro(this.$root);
-            });
-        },
-        destroy() {
-            this.mm?.revert();
-        },
 
         add(list) {
             this.fileError = '';

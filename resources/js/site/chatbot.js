@@ -1,6 +1,5 @@
 // site/chatbot 기능의 Alpine 컴포넌트 { 이름: factory }
 import { sendJson } from '../lib/alpine';
-import { gsap, reducedMotion } from '../lib/motion';
 
 const FAILED = '답변을 받지 못했어요. 잠시 후 다시 시도해 주세요.';
 
@@ -19,16 +18,6 @@ export default {
         init() {
             this.openUrl = this.$el.dataset.openUrl;
             this.messageUrl = this.$el.dataset.messageUrl;
-
-            // 답변 작성 중 점 세 개 깜빡임 (GSAP). 관리자 미리보기에는 typing 영역이 없음
-            let typing = null;
-            this.$watch('sending', (on) => {
-                typing?.kill();
-                typing = null;
-                const dots = this.$refs.typing?.querySelectorAll('i');
-                if (!on || !dots?.length || reducedMotion()) return;
-                typing = gsap.fromTo(dots, { opacity: 0.3 }, { opacity: 1, duration: 0.4, ease: 'sine.inOut', stagger: 0.15, repeat: -1, yoyo: true });
-            });
         },
 
         async toggle() {

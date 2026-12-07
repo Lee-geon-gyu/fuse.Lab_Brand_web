@@ -4,7 +4,7 @@
 @endphp
 <section id="contact" class="contact" aria-labelledby="contact-title">
     <div class="contact__side">
-        <header data-reveal>
+        <header>
             <h2 id="contact-title" class="home-title">{{ slot('home.contact.title', 'Contact') }}</h2>
             <p class="home-sub">{{ slot('home.contact.sub', 'Let’s turn ideas into experiences.') }}</p>
         </header>
@@ -18,7 +18,7 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('inquiries.store') }}" class="contact__form" x-data="inquiryForm" @submit.prevent="submit($event)" novalidate data-reveal>
+    <form method="POST" action="{{ route('inquiries.store') }}" class="contact__form" x-data="inquiryForm" @submit.prevent="submit($event)" novalidate>
         @csrf
         {{-- 봇이 채우는 숨김 칸 --}}
         <div class="contact__trap" aria-hidden="true">

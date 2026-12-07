@@ -9,8 +9,8 @@
 @section('footer', '')
 
 @section('content')
-    <div class="flex min-h-svh flex-col pt-20 lg:flex-row" x-data="authPage">
-        <div data-auth-visual class="relative flex min-h-60 shrink-0 flex-col justify-end gap-3 overflow-hidden px-5 pt-16 pb-8 lg:min-h-0 lg:w-1/2 lg:gap-4 lg:pt-16 lg:pr-16 lg:pb-[72px] lg:pl-[clamp(40px,6.25vw,120px)]">
+    <div class="flex min-h-svh flex-col pt-20 lg:flex-row">
+        <div class="relative flex min-h-60 shrink-0 flex-col justify-end gap-3 overflow-hidden px-5 pt-16 pb-8 lg:min-h-0 lg:w-1/2 lg:gap-4 lg:pt-16 lg:pr-16 lg:pb-[72px] lg:pl-[clamp(40px,6.25vw,120px)]">
             <img src="{{ asset('images/customer/auth-visual.png') }}" alt="" width="816" height="816" fetchpriority="high"
                 class="pointer-events-none absolute inset-0 size-full object-cover">
             <div class="absolute inset-0 bg-linear-to-b from-transparent from-35% to-black/85"></div>
@@ -19,7 +19,7 @@
         </div>
 
         <div class="flex-1 px-5 pt-10 pb-16 lg:pt-[120px] lg:pr-10 lg:pb-16 lg:pl-[clamp(40px,7.9vw,152px)]">
-            <div class="w-full max-w-[547px]" data-auth-form>
+            <div class="w-full max-w-[547px]">
                 @yield('customer')
             </div>
         </div>

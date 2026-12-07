@@ -1,4 +1,4 @@
-{{-- Hero (333:11402): 이미지 자리는 public/motion 의 모션그래픽(히어로용 ?clean=1)이 채움 --}}
+{{-- Hero (Figma `header` 345:10294): 이미지 자리는 public/motion 의 모션그래픽(히어로용 ?clean=1)이 채움 --}}
 <section id="top" class="hero" x-data="heroMotion" aria-label="fuse.lab 소개">
     <div class="hero__stage">
         <div class="hero__media">
@@ -10,6 +10,7 @@
                     loading="eager" tabindex="-1" referrerpolicy="no-referrer"></iframe>
             </template>
             <noscript><img src="{{ asset('motion/03-live.png') }}" alt="" class="hero__still" width="1920" height="1080"></noscript>
+            <img src="{{ asset('images/home/hero-cross.svg') }}" alt="" width="20" height="20" class="hero__cross">
         </div>
 
         <h1 class="hero__wordmark">FUSE.LAB</h1>

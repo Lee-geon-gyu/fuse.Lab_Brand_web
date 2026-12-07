@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="el:remove-circle" clip-path="url(#clip0_0_4)">
+<path id="Vector" d="M6 0C2.6863 0 0 2.6863 0 6C0 9.3137 2.6863 12 6 12C9.3137 12 12 9.3137 12 6C12 2.6863 9.31369 0 6 0ZM6 1.30371C8.59369 1.30371 10.6956 3.40696 10.6956 6C10.6956 8.59304 8.59369 10.6956 6 10.6956C3.4063 10.6956 1.30444 8.59305 1.30444 6C1.30445 3.40696 3.4063 1.30371 6 1.30371ZM4.35425 3.05347L3.05347 4.35425L4.69922 6L3.05347 7.64575L4.35425 8.94653L6 7.30078L7.64575 8.94653L8.94653 7.64575L7.30078 6L8.94653 4.35425L7.64575 3.05347L6 4.69922L4.35425 3.05347Z" fill="white" fill-opacity="0.4"/>
+</g>
+<defs>
+<clipPath id="clip0_0_4">
+<rect width="12" height="12" fill="white"/>
+</clipPath>
+</defs>
+</svg>

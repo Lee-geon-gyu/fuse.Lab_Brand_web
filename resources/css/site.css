@@ -1,6 +1,5 @@
 /* 사용자 사이트 스타일. 기능별 파일로 나눔 */
 @import './site/home.css';
-@import './site/loader.css';
 @import './site/portfolio.css';
 @import './site/chatbot.css';
 @import './site/pages.css';

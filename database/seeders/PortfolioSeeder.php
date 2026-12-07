@@ -127,13 +127,15 @@ class PortfolioSeeder extends Seeder
             ],
             [
                 'slug' => 'sweatie', 'main' => true,
-                'title' => 'SWEATIE', 'project_name' => 'SWEATIE 러닝 플랫폼 브랜드 웹사이트', 'client' => 'SWEATIE',
+                // 메인 슬라이드(Figma Portfolio 333:14692) 값: 이름 스웨티, 태그라인, 키워드 3개, 흑백 대표 이미지(hero.webp)
+                'title' => 'SWEATIE', 'project_name' => 'SWEATIE 러닝 플랫폼 브랜드 웹사이트', 'client' => '스웨티',
                 'type' => 'Branding, UI/UX Design, Responsive Web',
                 'period' => '2025.07 — 2025.10', 'categories' => ['BRANDING', 'UI/UX'],
-                'keywords' => ['러닝플랫폼', '브랜딩', 'UIUX디자인', '반응형웹', '챌린지'],
+                'keywords' => ['UI·UX', '반응형 웹', 'SNS 플랫폼'],
                 'subtitle' => 'run together.',
                 'headline' => "런닝을 넘어\n함께 성장하는 즐거움",
-                'tagline' => 'Brand, run & community.',
+                'tagline' => 'Beyond the Run, Grow with Joy.',
+                'lead' => "Connecting Runners, Inspiring Every Step.\nTurning Everyday Runs into Shared Progress.\nWhere Movement Meets Community.",
                 'overview' => "SWEATIE는 러닝 메이트와 함께 목표에 도전하고, 기록과 성취를 공유하는 러닝 플랫폼 브랜드 웹사이트입니다.\n\n러닝 메이트 매칭부터 챌린지, 기록 관리, 커뮤니티까지 주요 콘텐츠를 하나의 흐름으로 연결하고, 역동적인 비주얼과 인터랙션을 활용해 브랜드의 활기찬 에너지를 표현했습니다.",
                 'site_url' => 'https://r00neyj.github.io/Sweatie_Brand_Web/', 'screen_caption' => 'Brand site, desktop.',
             ],

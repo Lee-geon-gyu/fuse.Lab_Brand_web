@@ -7,10 +7,9 @@
     <div class="dither__grid" aria-hidden="true">
         @foreach ($cells as $glyph)
             <div class="dither__cell">
-                <img src="{{ asset('images/home/dither-'.$glyph.'.svg') }}" alt="" class="g-{{ $glyph }}" loading="lazy" data-reveal data-reveal-delay="{{ (($loop->index % 10) + intdiv($loop->index, 10)) * 0.06 }}">
+                <img src="{{ asset('images/home/dither-'.$glyph.'.svg') }}" alt="" class="g-{{ $glyph }}" loading="lazy">
             </div>
         @endforeach
     </div>
     <div class="dither__fade dither__fade--top" aria-hidden="true"></div>
-    <div class="dither__fade dither__fade--bottom" aria-hidden="true"></div>
 </section>

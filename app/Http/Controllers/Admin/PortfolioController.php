@@ -157,6 +157,7 @@ class PortfolioController extends Controller
             'subtitle' => $data['subtitle'] ?? null,
             'headline' => $data['headline'] ?? null,
             'tagline' => $data['tagline'] ?? null,
+            'lead' => $data['lead'] ?? null,
             'keywords' => $this->splitKeywords($data['keywords'] ?? null),
             'screen_caption' => $data['screen_caption'] ?? null,
         ]);

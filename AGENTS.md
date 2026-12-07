@@ -15,9 +15,10 @@ fuse.lab 브랜드 웹사이트. Figma 시안을 퍼블리싱하고 Laravel 위�
 | 영역 | 화면 | 노드 |
 | --- | --- | --- |
 | 사이트 | 메인 (`최종`) | `333:11401` |
+| 사이트 | 헤더 · 히어로 (`header`, 최종의 Hero 6 보다 최신. MENU 패널 열린 상태 포함) | `345:10294` |
 | 사이트 | 포트폴리오 목록 / 호버 상태 | `333:10358` / `333:9300` |
 | 사이트 | 포트폴리오 상세 | `333:8772` |
-| 사이트 | 로더 (`loader최종`, 섹션 `로더 시안`) | `333:18141` / `333:18087` |
+| 사이트 | 로더 (`loader최종`, 섹션 `로더 시안`. 애니메이션과 함께 나중에 구현) | `333:18141` / `333:18087` |
 | 고객 | 로그인 · 회원가입 | `333:16249` · `333:16285` |
 | 고객 | 마이페이지 | `333:15712` |
 | 고객 | A 문서 확인 · B 화면 리뷰(핀 작성 · 수정 요청 확인) · C 최종 검수 · D 유지보수 | `333:16028` · `333:15954` · `333:15987` · `333:16130` · `333:16184` |
@@ -38,6 +39,7 @@ fuse.lab 브랜드 웹사이트. Figma 시안을 퍼블리싱하고 Laravel 위�
 
 - PHP 8.4, Laravel 13, MariaDB 10.11 (운영 카페24 MariaDB 10.x 호환: 11.x 전용 기능 금지)
 - Blade + Tailwind CSS 4 + Alpine.js, Vite 빌드. 슬라이드는 **Swiper**(`resources/js/lib/slider.js`), 애니메이션은 **GSAP**+ScrollTrigger(`resources/js/lib/motion.js`)로 통일하고 다른 방식(직접 만든 캐러셀·IntersectionObserver 등장 효과·CSS keyframes 연출)은 쓰지 않음. CSS transition 은 hover·열고 닫기 같은 단순 상태 변화에만. 글꼴은 npm(@fontsource, pretendard)으로 자체 호스팅
+  - 지금은 시안 대조를 위해 화면 애니메이션(스크롤 등장·로더·카운트·마퀴 자동 흐름 등)을 모두 빼 둔 상태. 나중에 한꺼번에 다시 넣음
 - 간편 로그인: laravel/socialite (+ socialiteproviders/kakao)
 - 챗봇 AI: Anthropic Messages API (`Http` 클라이언트), 실패 시 규칙 기반 응답
 
@@ -52,10 +54,11 @@ docker compose exec app php artisan migrate --seed
 docker compose --profile dev up -d node   # Vite 개발 서버 (HMR). 빌드만 할 때는 아래 npm run build
 ```
 
-- 사이트 `http://localhost:8080`, 메일 확인 `http://localhost:8025`, DB `localhost:33060` (`fuselab`/`secret`)
+- 사이트 `http://localhost:9001`, 메일 확인 `http://localhost:8025`, DB `localhost:33060` (`fuselab`/`secret`)
 - PHP·artisan·composer 는 컨테이너에서: `docker compose exec app php artisan ...` (app 컨테이너는 `www-data` 로 돌아 php-fpm 과 파일 권한이 같음)
+- `vendor/`·`node_modules/` 는 도커 볼륨에 있음 (윈도우 바인드 마운트로 읽으면 요청당 2~5초, 빌드 1분 이상). 호스트 쪽 폴더는 컨테이너가 쓰지 않으므로 composer·npm 은 반드시 컨테이너에서
 - 문구(slot) 다시 읽기: `docker compose exec app php artisan pages:sync-slots [페이지key]` (관리자 서브페이지 목록의 '문구 다시 읽기' 버튼과 같음). Blade 에 slot() 을 추가·삭제한 뒤 실행
-- 프론트 빌드: `docker compose run --rm node npm run build` (node 서비스는 dev 프로필이라 `--profile dev` 없이 run 가능)
+- 프론트 빌드: `docker compose run --rm node sh -c "npm install && npm run build"` (node 서비스는 dev 프로필이라 `--profile dev` 없이 run 가능. node_modules 볼륨이 비어 있을 수 있어 install 을 같이 함)
 - 테스트: `docker compose exec app php artisan test` (테스트 DB `fuselab_testing`, `docker/mariadb/01-testing.sql`)
 - 코드 스타일: `docker compose exec app ./vendor/bin/pint`
 - 기본 관리자: ID `admin` (또는 `admin@fuselab.example`) / `password` (`AccountSeeder`). 관리자 회원가입은 `ADMIN_SIGNUP_CODE` 승인 코드가 있어야 함 (`.env.example` 참고)

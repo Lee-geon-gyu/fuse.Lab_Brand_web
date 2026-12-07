@@ -11,7 +11,7 @@
 @endphp
 
 @section('content')
-    <div data-dashboard class="flex flex-col gap-10 lg:gap-14">
+    <div class="flex flex-col gap-10 lg:gap-14">
         <x-admin.page-header crumb="ADMIN / 01" title="Dashboard" tagline="Everything at a glance."
             :description="'fuse.lab 의 '.$month->format('Y').'년 '.$month->format('n').'월 현황 · 방문·챗봇 수치는 10분 간격으로 갱신'" />
 
@@ -19,7 +19,7 @@
         <section aria-label="이번 달 요약" class="grid grid-cols-2 gap-y-8 xl:grid-cols-4 xl:gap-y-0">
             <div class="flex min-w-0 flex-col gap-3 border-t border-accent pt-6 pr-6">
                 <p class="flex gap-2 whitespace-nowrap"><span class="font-mono text-xs text-accent">01</span><span class="text-sm font-medium text-sub">{{ $isCurrentMonth ? '이번 달' : $month->format('n월') }} 방문자</span></p>
-                <p data-count="{{ $t['visitors'] }}" class="font-display text-5xl font-semibold tracking-[-3px] text-white lg:text-[72px] lg:leading-[80px]">{{ number_format($t['visitors']) }}</p>
+                <p class="font-display text-5xl font-semibold tracking-[-3px] text-white lg:text-[72px] lg:leading-[80px]">{{ number_format($t['visitors']) }}</p>
                 <p class="flex flex-wrap items-center gap-x-2 text-[13px]">
                     @if ($change !== null)
                         <span @class(['font-mono font-medium', 'text-accent' => $change >= 0, 'text-danger' => $change < 0])>{{ $change >= 0 ? '+' : '' }}{{ number_format($change, 1) }}%</span>
@@ -29,17 +29,17 @@
             </div>
             <div class="flex min-w-0 flex-col gap-3 border-t border-line-strong pt-6 pr-6 xl:pl-8">
                 <p class="flex gap-2 whitespace-nowrap"><span class="font-mono text-xs text-muted">02</span><span class="text-sm font-medium text-sub">챗봇 사용률</span></p>
-                <p data-count="{{ $t['chatbotRate'] }}" data-decimals="1" data-suffix="%" class="font-display text-5xl font-semibold tracking-[-3px] text-white lg:text-[72px] lg:leading-[80px]">{{ number_format($t['chatbotRate'], 1) }}%</p>
+                <p class="font-display text-5xl font-semibold tracking-[-3px] text-white lg:text-[72px] lg:leading-[80px]">{{ number_format($t['chatbotRate'], 1) }}%</p>
                 <p class="flex flex-wrap items-center gap-x-2 text-[13px]"><span class="font-medium text-white">{{ number_format($t['conversations']) }}명</span><span class="text-muted">방문자 중 챗봇을 연 비율</span></p>
             </div>
             <div class="flex min-w-0 flex-col gap-3 border-t border-line-strong pt-6 pr-6 xl:pl-8">
                 <p class="flex gap-2 whitespace-nowrap"><span class="font-mono text-xs text-muted">03</span><span class="text-sm font-medium text-sub">신규 견적문의</span></p>
-                <p data-count="{{ $inquiriesThisMonth }}" class="font-display text-5xl font-semibold tracking-[-3px] text-white lg:text-[72px] lg:leading-[80px]">{{ number_format($inquiriesThisMonth) }}</p>
+                <p class="font-display text-5xl font-semibold tracking-[-3px] text-white lg:text-[72px] lg:leading-[80px]">{{ number_format($inquiriesThisMonth) }}</p>
                 <p class="flex flex-wrap items-center gap-x-2 text-[13px]"><span class="font-medium text-white">{{ number_format($inquiriesWaiting) }}건</span><span class="text-muted">답변 대기 중</span></p>
             </div>
             <div class="flex min-w-0 flex-col gap-3 border-t border-line-strong pt-6 pr-6 xl:pl-8">
                 <p class="flex gap-2 whitespace-nowrap"><span class="font-mono text-xs text-muted">04</span><span class="text-sm font-medium text-sub">관리자 계정</span></p>
-                <p data-count="{{ $admins['total'] }}" class="font-display text-5xl font-semibold tracking-[-3px] text-white lg:text-[72px] lg:leading-[80px]">{{ number_format($admins['total']) }}</p>
+                <p class="font-display text-5xl font-semibold tracking-[-3px] text-white lg:text-[72px] lg:leading-[80px]">{{ number_format($admins['total']) }}</p>
                 <p class="flex flex-wrap items-center gap-x-2 text-[13px]">
                     <span class="font-medium text-white">{{ number_format($admins['recentLogin']) }}명</span><span class="text-muted">최근 30일 로그인</span>
                     @if ($admins['pending'] > 0)
@@ -72,9 +72,9 @@
                         @php $last = $loop->last; @endphp
                         <div class="flex min-w-0 flex-1 flex-col items-center justify-end gap-2.5">
                             @if ($last)
-                                <span data-bar-value class="font-mono text-[11px] text-accent">{{ number_format($bar['visitors']) }}</span>
+                                <span class="font-mono text-[11px] text-accent">{{ number_format($bar['visitors']) }}</span>
                             @endif
-                            <div data-bar @class(['w-full rounded-t-[2px]', 'bg-accent' => $last, 'bg-white/14' => ! $last]) style="height: {{ max(2, (int) round($bar['visitors'] / $max * $plotHeight)) }}px" title="{{ $bar['label'] }}월 {{ number_format($bar['visitors']) }}명"></div>
+                            <div @class(['w-full rounded-t-[2px]', 'bg-accent' => $last, 'bg-white/14' => ! $last]) style="height: {{ max(2, (int) round($bar['visitors'] / $max * $plotHeight)) }}px" title="{{ $bar['label'] }}월 {{ number_format($bar['visitors']) }}명"></div>
                             <span @class(['font-mono text-[11px]', 'text-white' => $last, 'text-muted' => ! $last])>{{ $bar['label'] }}</span>
                         </div>
                     @endforeach
@@ -88,9 +88,9 @@
                         <p class="font-serif text-lg text-muted italic">Usage rate.</p>
                     </div>
                 </div>
-                <p data-count="{{ $t['chatbotRate'] }}" data-decimals="1" data-suffix="%" class="font-display text-7xl font-semibold tracking-[-4px] text-white lg:text-[96px] lg:leading-[96px]">{{ number_format($t['chatbotRate'], 1) }}%</p>
+                <p class="font-display text-7xl font-semibold tracking-[-4px] text-white lg:text-[96px] lg:leading-[96px]">{{ number_format($t['chatbotRate'], 1) }}%</p>
                 <div class="relative h-1 w-full bg-line" role="progressbar" aria-valuenow="{{ $t['chatbotRate'] }}" aria-valuemin="0" aria-valuemax="100" aria-label="챗봇 사용률">
-                    <div data-progress class="absolute top-0 left-0 h-1 bg-accent" style="width: {{ $t['chatbotRate'] }}%"></div>
+                    <div class="absolute top-0 left-0 h-1 bg-accent" style="width: {{ $t['chatbotRate'] }}%"></div>
                 </div>
                 <dl class="flex flex-col text-sm whitespace-nowrap">
                     @foreach ([['방문자', number_format($t['visitors']).'명'], ['챗봇 사용', number_format($t['conversations']).'명'], ['AI 답변', number_format($t['aiReplies']).'회'], ['문의 전환', number_format($t['converted']).'건 · '.number_format($t['conversionRate'], 1).'%']] as [$label, $value])

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['board_id', 'title', 'project_name', 'slug', 'client', 'type', 'period', 'categories', 'keywords', 'subtitle', 'headline', 'tagline', 'overview', 'site_url', 'screen_caption', 'thumbnail_path', 'hero_path', 'detail_path', 'is_published', 'sort_order'])]
+#[Fillable(['board_id', 'title', 'project_name', 'slug', 'client', 'type', 'period', 'categories', 'keywords', 'subtitle', 'headline', 'tagline', 'lead', 'overview', 'site_url', 'screen_caption', 'thumbnail_path', 'hero_path', 'detail_path', 'is_published', 'sort_order'])]
 class Portfolio extends Model
 {
     use SoftDeletes;

@@ -1,4 +1,4 @@
-// 헤더: 모바일 메뉴 열고 닫기 · 테마 표기 토글(DARK/LIGHT)
+// 헤더: MENU 패널 열고 닫기 · 테마 표기 토글(DARK/LIGHT)
 const THEME_KEY = 'fuselab-theme';
 
 export default () => ({
@@ -12,13 +12,12 @@ export default () => ({
         }
         document.documentElement.dataset.theme = this.theme;
     },
-    toggle() {
-        this.open = !this.open;
-        document.documentElement.classList.toggle('overflow-hidden', this.open);
+    // 패널 바깥을 누르면 닫히므로(@click.outside) 메뉴 버튼은 열기만 함
+    show() {
+        this.open = true;
     },
     close() {
         this.open = false;
-        document.documentElement.classList.remove('overflow-hidden');
     },
     toggleTheme() {
         this.theme = this.theme === 'dark' ? 'light' : 'dark';

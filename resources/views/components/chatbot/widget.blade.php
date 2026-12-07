@@ -67,7 +67,7 @@
                     </div>
                 </template>
                 <div class="cb-row" x-show="sending" x-cloak>
-                    <p class="cb-msg cb-msg--bot cb-msg--typing" x-ref="typing" aria-label="답변 작성 중"><i></i><i></i><i></i></p>
+                    <p class="cb-msg cb-msg--bot cb-msg--typing" aria-label="답변 작성 중"><i></i><i></i><i></i></p>
                 </div>
             @endif
 

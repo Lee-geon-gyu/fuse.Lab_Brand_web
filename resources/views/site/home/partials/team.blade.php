@@ -2,7 +2,7 @@
 <section id="team" class="team" aria-labelledby="team-title">
     <img src="{{ asset('images/home/team-eclipse.svg') }}" alt="" class="team__eclipse" aria-hidden="true" loading="lazy">
 
-    <header class="team__head" data-reveal>
+    <header class="team__head">
         <h2 id="team-title" class="home-title">{{ slot('home.team.title', 'Team') }}</h2>
         <p class="home-sub">{{ slot('home.team.sub', 'Three people, one team.') }}</p>
     </header>

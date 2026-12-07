@@ -152,8 +152,3 @@
     background: rgb(255 255 255 / 0.3);
     border-radius: 999px;
 }
-
-/* 스크롤 연동 모드(GSAP): 사용자가 직접 스크롤하는 대신 페이지 스크롤에 맞춰 캡처가 올라감 */
-.pf-browser-screen.is-scrub {
-    overflow: hidden;
-}

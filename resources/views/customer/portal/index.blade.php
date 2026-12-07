@@ -10,10 +10,10 @@
     @endphp
 
     {{-- 진행률 카운트 · 진행 막대 · 구역 등장은 portalPage(GSAP) 가 맡음 --}}
-    <div x-data="portalPage">
+    <div>
 
     {{-- 프로젝트 현황 --}}
-    <section class="px-5 pt-12 md:px-10 xl:px-30 xl:pt-[72px]" data-intro>
+    <section class="px-5 pt-12 md:px-10 xl:px-30 xl:pt-[72px]">
         <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
             <div class="flex min-w-0 flex-col gap-3.5">
                 <p class="flex items-center gap-3 font-mono text-[13px] text-muted">
@@ -37,7 +37,7 @@
 
         <div class="flex flex-col gap-10 pt-10 lg:flex-row lg:items-end lg:justify-between">
             <p class="font-display text-[110px] leading-[0.85] font-bold tracking-[-0.05em] whitespace-nowrap text-white sm:text-[150px] xl:text-[200px]"
-                aria-label="진행률 {{ $project->progress }}%" data-count="{{ $project->progress }}">{{ $project->progress }}%</p>
+                aria-label="진행률 {{ $project->progress }}%">{{ $project->progress }}%</p>
 
             <div class="flex w-full flex-col items-start pb-4 lg:w-[547px] lg:shrink-0">
                 <p class="font-mono text-[13px] leading-[1.2] font-medium tracking-[0.26px] text-accent">STEP {{ $stepNo }} / 07</p>

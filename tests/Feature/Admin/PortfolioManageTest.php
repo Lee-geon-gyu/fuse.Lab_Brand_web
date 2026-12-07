@@ -85,6 +85,7 @@ class PortfolioManageTest extends TestCase
             'categories' => ['BRANDING', 'FRONT'],
             'keywords' => '브랜딩, 반응형,, 예약',
             'headline' => "첫 줄\n둘째 줄",
+            'lead' => "Line one.\nLine two.",
             'site_url' => 'https://kumu.co.kr',
             'board' => 'portfolio-sub',
             'project_name' => '애견카페 쿠무 웹 브랜딩',
@@ -98,6 +99,7 @@ class PortfolioManageTest extends TestCase
         $this->assertSame(['브랜딩', '반응형', '예약'], $item->keywords);
         $this->assertTrue($item->is_published);
         $this->assertSame("첫 줄\n둘째 줄", $item->headline);
+        $this->assertSame("Line one.\nLine two.", $item->lead);
     }
 
     public function test_slug_is_unique_and_falls_back_for_korean_titles(): void

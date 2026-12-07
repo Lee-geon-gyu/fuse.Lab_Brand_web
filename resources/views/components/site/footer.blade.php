@@ -37,12 +37,13 @@
                         @if ($url !== '' && $url !== '#')
                             <a href="{{ $url }}" class="{{ $item['box'] }}" aria-label="{{ $item['label'] }}" target="_blank" rel="noopener"><img src="{{ asset('images/ui/'.$item['icon'].'.svg') }}" alt="" width="{{ $item['w'] }}" height="{{ $item['h'] }}" class="{{ $item['img'] }}"></a>
                         @else
-                            <span class="{{ $item['box'] }} opacity-40" role="img" aria-label="{{ $item['label'] }} (준비 중)"><img src="{{ asset('images/ui/'.$item['icon'].'.svg') }}" alt="" width="{{ $item['w'] }}" height="{{ $item['h'] }}" class="{{ $item['img'] }}"></span>
+                            {{-- 링크가 아직 없어도 시안처럼 흰색으로 둠 (누를 수만 없음) --}}
+                            <span class="{{ $item['box'] }}" role="img" aria-label="{{ $item['label'] }} (준비 중)"><img src="{{ asset('images/ui/'.$item['icon'].'.svg') }}" alt="" width="{{ $item['w'] }}" height="{{ $item['h'] }}" class="{{ $item['img'] }}"></span>
                         @endif
                     </li>
                 @endforeach
             </ul>
         </div>
     </div>
-    <p class="absolute bottom-8 left-1/2 -translate-x-1/2 text-sm whitespace-nowrap text-soft lg:top-[calc(50%+156px)] lg:bottom-auto">copyright@2026. fuselab agency</p>
+    <p class="absolute bottom-8 left-1/2 -translate-x-1/2 text-sm whitespace-nowrap text-soft lg:top-[calc(50%+156px)] lg:bottom-auto lg:leading-[normal]">copyright@2026. fuselab agency</p>
 </footer>
