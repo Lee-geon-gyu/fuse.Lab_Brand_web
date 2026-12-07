@@ -10,3 +10,6 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY php.ini /usr/local/etc/php/conf.d/zz-app.ini
 
 WORKDIR /var/www/html
+
+# compose 의 vendor 볼륨이 처음 만들어질 때 이 소유자를 물려받아 www-data 로 composer install 가능
+RUN mkdir -p /var/www/html/vendor && chown www-data:www-data /var/www/html/vendor

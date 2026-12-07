@@ -18,11 +18,13 @@ docker compose exec app php artisan storage:link
 docker compose --profile dev up -d node     # Vite 개발 서버
 ```
 
+`vendor/`·`node_modules/` 는 도커 볼륨(`vendor`, `node_modules`)에 설치됨. 윈도우 바인드 마운트로 읽으면 요청마다 vendor 수천 파일을 읽어 응답이 2~5초, 프론트 빌드가 1분 넘게 걸리던 문제 때문. 컨테이너는 호스트의 `vendor/`·`node_modules/` 를 쓰지 않으므로 의존성은 항상 컨테이너에서 설치함 (`docker compose exec app composer install`, node 서비스는 시작할 때 `npm install`)
+
 | 주소 | 내용 |
 | --- | --- |
-| http://localhost:8080 | 사이트 |
-| http://localhost:8080/admin | 관리자 (`admin@fuselab.example` / `password`) |
-| http://localhost:8080/login | 고객 포털 (시안 고객 `kim@kumu.co.kr` / `password`) |
+| http://localhost:9001 | 사이트 |
+| http://localhost:9001/admin | 관리자 (`admin@fuselab.example` / `password`) |
+| http://localhost:9001/login | 고객 포털 (시안 고객 `kim@kumu.co.kr` / `password`) |
 | http://localhost:8025 | 메일 확인 (Mailpit) |
 | localhost:33060 | MariaDB (`fuselab` / `secret`) |
 
@@ -33,7 +35,7 @@ docker compose --profile dev up -d node     # Vite 개발 서버
 ```sh
 docker compose exec app php artisan test          # 테스트 (DB fuselab_testing)
 docker compose exec app ./vendor/bin/pint         # 코드 스타일
-docker compose run --rm node npm run build        # 프론트 운영 빌드 (dev 서버를 끄고 실행)
+docker compose run --rm node sh -c "npm install && npm run build"   # 프론트 운영 빌드 (dev 서버를 끄고 실행)
 ./scripts/sync-motion.sh                          # ../fuselab-motion 디더판 → public/motion
 docker compose exec app php artisan pages:sync-slots   # 화면 문구(slot) 목록 갱신
 ```

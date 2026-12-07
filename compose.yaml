@@ -1,4 +1,4 @@
-# 로컬 개발 환경. 실행: docker compose up -d  →  http://localhost:8080
+# 로컬 개발 환경. 실행: docker compose up -d  →  http://localhost:9001
 name: fuselab-brand
 
 services:
@@ -11,6 +11,8 @@ services:
       COMPOSER_HOME: /tmp/composer
     volumes:
       - ./:/var/www/html
+      # Windows 바인드 마운트는 파일 읽기가 느려 요청마다 vendor 수천 개를 읽는 부팅이 수 초 걸림 → vendor 만 도커 볼륨에 둠
+      - vendor:/var/www/html/vendor
     depends_on:
       db:
         condition: service_healthy
@@ -18,7 +20,7 @@ services:
   web:
     image: nginx:1.29-alpine
     ports:
-      - "${APP_PORT:-8080}:80"
+      - "${APP_PORT:-9001}:80"
     volumes:
       - ./:/var/www/html:ro
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
@@ -55,6 +57,8 @@ services:
       - "${VITE_PORT:-5173}:5173"
     volumes:
       - ./:/var/www/html
+      # vendor 와 같은 이유로 node_modules 도 도커 볼륨에 둠 (바인드 마운트로 읽으면 CSS 한 번 만드는 데 1분 넘게 걸림)
+      - node_modules:/var/www/html/node_modules
     profiles: ["dev"]
 
   mailpit:
@@ -64,3 +68,5 @@ services:
 
 volumes:
   db-data:
+  vendor:
+  node_modules:
