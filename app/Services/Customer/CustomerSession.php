@@ -11,7 +11,7 @@ class CustomerSession
 {
     public function start(Request $request, User $user, bool $remember = false): void
     {
-        Auth::login($user, $remember);
+        Auth::guard('web')->login($user, $remember);
         $request->session()->regenerate();
 
         $user->forceFill(['last_login_at' => now()])->saveQuietly();

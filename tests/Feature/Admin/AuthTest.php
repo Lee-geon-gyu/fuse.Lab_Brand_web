@@ -30,7 +30,7 @@ class AuthTest extends TestCase
         $this->post(route('admin.login.store'), ['email' => 'boss@fuselab.test', 'password' => 'password'])
             ->assertRedirect(route('admin.dashboard'));
 
-        $this->assertAuthenticatedAs($admin);
+        $this->assertAuthenticatedAs($admin, 'admin');
         $this->assertNotNull($admin->fresh()->last_login_at);
         $this->get(route('admin.login'))->assertRedirect(route('admin.dashboard'));
     }
@@ -41,7 +41,7 @@ class AuthTest extends TestCase
 
         $response = $this->post(route('admin.login.store'), ['email' => 'boss@fuselab.test', 'password' => 'password', 'remember' => '1']);
 
-        $this->assertTrue(collect($response->headers->getCookies())->contains(fn ($cookie) => str_starts_with($cookie->getName(), 'remember_web_')));
+        $this->assertTrue(collect($response->headers->getCookies())->contains(fn ($cookie) => str_starts_with($cookie->getName(), 'remember_admin_')));
     }
 
     public function test_customer_cannot_log_in_to_admin_console(): void
@@ -108,7 +108,7 @@ class AuthTest extends TestCase
             ->post(route('admin.logout'))
             ->assertRedirect(route('admin.login'));
 
-        $this->assertGuest();
+        $this->assertGuest('admin');
     }
 
     public function test_signup_with_approval_code_creates_active_admin_who_logs_in_by_id(): void
@@ -131,7 +131,7 @@ class AuthTest extends TestCase
 
         $this->post(route('admin.login.store'), ['email' => 'fuse_manager', 'password' => 'fuse1234'])
             ->assertRedirect(route('admin.dashboard'));
-        $this->assertAuthenticatedAs($new);
+        $this->assertAuthenticatedAs($new, 'admin');
     }
 
     public function test_signup_rejects_wrong_or_unconfigured_approval_code(): void

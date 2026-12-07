@@ -37,8 +37,14 @@ return [
     |
     */
 
+    // web: 사용자 사이트·고객 포털, admin: 관리자 콘솔 (/admin/*, UseAdminGuard 미들웨어가 기본 가드로 바꿈)
+    // 같은 users 테이블을 쓰지만 로그인 상태를 따로 가져서 한 브라우저에서 관리자·고객으로 동시에 로그인할 수 있음
     'guards' => [
         'web' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
+        'admin' => [
             'driver' => 'session',
             'provider' => 'users',
         ],

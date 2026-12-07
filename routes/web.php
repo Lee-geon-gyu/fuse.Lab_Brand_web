@@ -18,7 +18,8 @@ $load = static function (string $dir): void {
 
 $load('customer');
 
-Route::prefix('admin')->name('admin.')->group(fn () => $load('admin'));
+// 관리자 영역은 admin 가드로 고객(web)과 로그인 상태를 따로 가짐 (UseAdminGuard)
+Route::prefix('admin')->name('admin.')->middleware('admin.guard')->group(fn () => $load('admin'));
 
 require __DIR__.'/deploy.php';
 

@@ -53,6 +53,7 @@ class PortfolioManageTest extends TestCase
     public function test_requires_admin(): void
     {
         auth()->logout();
+        auth('admin')->logout();
         $this->get(route('admin.portfolios.index'))->assertRedirect();
 
         $this->actingAs(User::factory()->create())->post(route('admin.portfolios.store'), $this->payload())->assertRedirect();

@@ -2,9 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\AuthSession;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -21,9 +21,7 @@ class EnsureUserIsAdmin
         }
 
         if ($user) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            AuthSession::logout($request, 'admin');
         }
 
         return $request->expectsJson()

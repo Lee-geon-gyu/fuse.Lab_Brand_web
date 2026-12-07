@@ -41,7 +41,7 @@ class ProjectManagementTest extends ProjectTestCase
         $this->get(route('admin.projects.index'))->assertRedirect(route('admin.login'));
 
         $this->actingAs($customer)->get(route('admin.projects.index'))->assertRedirect(route('admin.login'));
-        $this->assertGuest();
+        $this->assertGuest('admin');
 
         $this->actingAs($customer)->postJson(route('admin.projects.store'), $this->payload())->assertForbidden();
         $this->actingAs($customer)->putJson(route('admin.projects.steps.update', $project), ['progress' => 90])->assertForbidden();

@@ -28,7 +28,7 @@ class FoundationTest extends TestCase
         $this->get('/admin')->assertRedirect(route('admin.login'));
 
         $this->actingAs(User::factory()->create())->get('/admin')->assertRedirect(route('admin.login'));
-        $this->assertGuest();
+        $this->assertGuest('admin');
 
         $this->actingAs(User::factory()->admin()->pending()->create())->get('/admin')->assertRedirect(route('admin.login'));
         $this->actingAs(User::factory()->admin()->create())->get('/admin')->assertOk();

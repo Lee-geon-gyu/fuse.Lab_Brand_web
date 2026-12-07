@@ -3,6 +3,8 @@
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsCustomer;
 use App\Http\Middleware\TrackVisit;
+use App\Http\Middleware\UseAdminGuard;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'admin.guard' => UseAdminGuard::class,
             'customer' => EnsureUserIsCustomer::class,
             'track-visit' => TrackVisit::class,
         ]);
@@ -26,9 +29,12 @@ return Application::configure(basePath: dirname(__DIR__))
             ? route('admin.login')
             : route('login'));
 
-        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->isAdmin()
+        $middleware->redirectUsersTo(fn (Request $request) => $request->is('admin', 'admin/*')
             ? route('admin.dashboard')
             : route('customer.home'));
+
+        // 관리자(admin)·고객(web) 가드 분리: auth 미들웨어보다 먼저 관리자 영역의 기본 가드를 admin 으로 바꿈
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, UseAdminGuard::class);
 
         // 배포 후 마이그레이션 호출은 토큰으로 보호하므로 CSRF 제외
         $middleware->validateCsrfTokens(except: ['_deploy/*']);

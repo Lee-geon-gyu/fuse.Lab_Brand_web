@@ -68,7 +68,7 @@ class AuthLoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
-        Auth::login($user, $this->boolean('remember'));
+        Auth::guard('admin')->login($user, $this->boolean('remember'));
         $user->forceFill(['last_login_at' => now()])->save();
     }
 

@@ -87,6 +87,7 @@ npm run dev                       # Vite 개발 서버 (HMR, http://localhost:51
 | `app/Models`, `app/Enums` | 모델·상태값. 상태 문자열은 Enum 으로만 다룸 (`label()` 이 화면 표기) |
 | `app/Services/` | 여러 컨트롤러가 쓰는 도메인 로직 (챗봇, 슬롯 스캔 `Services/Pages` 등) |
 | `app/Support/Slots.php`, `app/helpers.php` | 관리자가 바꾸는 화면 문구 `slot()` |
+| `app/Support/AuthSession.php`, `app/Http/Middleware/UseAdminGuard.php` | 관리자(`admin`)·고객(`web`) 로그인 가드 분리 |
 | `resources/views/layouts/` | `site`(사용자), `customer`(마이페이지: site + 고객 서브내비), `customer-auth`(고객 로그인·가입), `review`(고객 확인 화면 A~D 전체 화면), `admin`(관리자 메뉴 포함), `admin-auth`(관리자 로그인·가입·비밀번호 재설정) |
 | `resources/views/components/{site,admin,customer,chatbot}/` | Figma 컴포넌트에 대응하는 Blade 컴포넌트 (`chatbot/widget` 은 사용자 위젯과 관리자 미리보기가 같이 씀) |
 | `lang/ko/` | 한국어 검증·인증 메시지 (`APP_LOCALE=ko`) |
@@ -108,6 +109,10 @@ npm run dev                       # Vite 개발 서버 (HMR, http://localhost:51
 - 쿼리는 Eloquent/쿼리 빌더 바인딩만. 문자열로 SQL 조립 금지
 - 출력은 `{{ }}`. `{!! !!}` 는 관리자가 입력한 HTML(서브페이지 HTML·CSS·JS, html 슬롯)에만
 - 상태 변경은 POST/PUT/PATCH/DELETE + CSRF. 관리자 화면은 `auth` + `admin` 미들웨어, 고객 포털은 `auth` + `customer`
+- 로그인 가드 분리: 관리자는 `admin` 가드, 고객은 `web` 가드 (같은 `users` 테이블, 한 브라우저에서 동시 로그인 가능)
+  - `/admin/*` 라우트는 `admin.guard`(`UseAdminGuard`)가 기본 가드를 `admin` 으로 바꾸므로 그 안에서는 `auth`, `Auth::user()`, `$request->user()` 를 그대로 씀
+  - 로그인 처리는 `Auth::guard('admin'|'web')->login()` 처럼 가드를 적고, 로그아웃은 `AuthSession::logout($request, 가드)` (다른 가드 로그인을 지우지 않음)
+  - 테스트의 `actingAs($user)` 는 두 가드에 모두 로그인시킴 (`tests/TestCase.php`). 가드별 확인은 `assertAuthenticatedAs($user, 'admin')`, `assertGuest('admin')`
 - 고객은 자기 프로젝트만 접근 (정책 `ProjectPolicy`). 다른 고객 프로젝트는 404
 - 비밀값(API 키 등)은 `.env` 또는 암호화 캐스트(`encrypted`)로 저장. 코드에 하드코딩 금지
 - 사용자 화면에서 관리자가 바꿀 문구는 `{{ slot('키', '기본 문구') }}` (여러 줄 `'multiline'`, HTML `'html'`, 가공 전 값 `slot_value()`)
