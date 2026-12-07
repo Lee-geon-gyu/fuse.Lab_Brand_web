@@ -51,14 +51,17 @@ docker compose up -d              # app(php-fpm 8.4) · web(nginx) · db(mariadb
 docker compose exec app composer install
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate --seed
-docker compose --profile dev up -d node   # Vite 개발 서버 (HMR). 빌드만 할 때는 아래 npm run build
+npm ci                            # 윈도우에서 (Node 24). 처음 한 번, package-lock.json 이 바뀌면 다시 (install 은 lock 파일을 바꿈)
+npm run dev                       # Vite 개발 서버 (HMR, http://localhost:5173). 윈도우에서 직접 실행
 ```
 
 - 사이트 `http://localhost:9001`, 메일 확인 `http://localhost:8025`, DB `localhost:33060` (`fuselab`/`secret`)
 - PHP·artisan·composer 는 컨테이너에서: `docker compose exec app php artisan ...` (app 컨테이너는 `www-data` 로 돌아 php-fpm 과 파일 권한이 같음)
-- `vendor/`·`node_modules/` 는 도커 볼륨에 있음 (윈도우 바인드 마운트로 읽으면 요청당 2~5초, 빌드 1분 이상). 호스트 쪽 폴더는 컨테이너가 쓰지 않으므로 composer·npm 은 반드시 컨테이너에서
+- `vendor/` 는 도커 볼륨에 있음 (윈도우 바인드 마운트로 읽으면 요청당 2~5초). 호스트 쪽 `vendor/` 는 컨테이너가 쓰지 않으므로 composer 는 반드시 컨테이너에서
+- Vite 는 윈도우에서 직접 돌린다. 도커 node 서비스(`--profile dev`)로 띄우면 윈도우 바인드 마운트 I/O 와 폴링 때문에 첫 로드가 40초 이상 걸림 (윈도우 직접 실행은 약 1.3초). 호스트 `node_modules/` 와 도커 `node_modules` 볼륨은 서로 별개
+- 새 도커 볼륨(`vendor` 등)이 root 소유로 만들어져 `composer install` 이 실패하면: `docker compose exec -u root app chown -R www-data:www-data /var/www/html/vendor`
 - 문구(slot) 다시 읽기: `docker compose exec app php artisan pages:sync-slots [페이지key]` (관리자 서브페이지 목록의 '문구 다시 읽기' 버튼과 같음). Blade 에 slot() 을 추가·삭제한 뒤 실행
-- 프론트 빌드: `docker compose run --rm node sh -c "npm install && npm run build"` (node 서비스는 dev 프로필이라 `--profile dev` 없이 run 가능. node_modules 볼륨이 비어 있을 수 있어 install 을 같이 함)
+- 프론트 빌드: 윈도우에서 `npm run build` (dev 서버를 끄고 실행. `public/hot` 이 남아 있으면 빌드 파일 대신 dev 서버를 찾음). 도커로 하려면 `docker compose run --rm node sh -c "npm install && npm run build"`
 - 테스트: `docker compose exec app php artisan test` (테스트 DB `fuselab_testing`, `docker/mariadb/01-testing.sql`)
 - 코드 스타일: `docker compose exec app ./vendor/bin/pint`
 - 기본 관리자: ID `admin` (또는 `admin@fuselab.example`) / `password` (`AccountSeeder`). 관리자 회원가입은 `ADMIN_SIGNUP_CODE` 승인 코드가 있어야 함 (`.env.example` 참고)

@@ -15,10 +15,13 @@ docker compose exec app composer install
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate --seed
 docker compose exec app php artisan storage:link
-docker compose --profile dev up -d node     # Vite 개발 서버
+npm ci                                      # 윈도우에서 (Node 24). lock 파일을 바꾸지 않음
+npm run dev                                 # Vite 개발 서버 (http://localhost:5173)
 ```
 
-`vendor/`·`node_modules/` 는 도커 볼륨(`vendor`, `node_modules`)에 설치됨. 윈도우 바인드 마운트로 읽으면 요청마다 vendor 수천 파일을 읽어 응답이 2~5초, 프론트 빌드가 1분 넘게 걸리던 문제 때문. 컨테이너는 호스트의 `vendor/`·`node_modules/` 를 쓰지 않으므로 의존성은 항상 컨테이너에서 설치함 (`docker compose exec app composer install`, node 서비스는 시작할 때 `npm install`)
+`vendor/` 는 도커 볼륨(`vendor`)에 설치됨. 윈도우 바인드 마운트로 읽으면 요청마다 vendor 수천 파일을 읽어 응답이 2~5초 걸리던 문제 때문. 컨테이너는 호스트의 `vendor/` 를 쓰지 않으므로 composer 는 항상 컨테이너에서 실행함 (`docker compose exec app composer install`)
+
+Vite 는 윈도우에서 직접 실행함. 도커 node 서비스(`docker compose --profile dev up -d node`)로도 띄울 수 있지만 윈도우 바인드 마운트 I/O 와 파일 폴링 때문에 첫 로드가 40초 넘게 걸렸음 (윈도우 직접 실행은 약 1.3초). 호스트 `node_modules/` 와 도커 `node_modules` 볼륨은 서로 별개
 
 | 주소 | 내용 |
 | --- | --- |
@@ -28,14 +31,14 @@ docker compose --profile dev up -d node     # Vite 개발 서버
 | http://localhost:8025 | 메일 확인 (Mailpit) |
 | localhost:33060 | MariaDB (`fuselab` / `secret`) |
 
-포트는 `.env` 의 `APP_PORT`, `FORWARD_DB_PORT`, `VITE_PORT`, `MAILPIT_UI_PORT` 로 바꿈
+포트는 `.env` 의 `APP_PORT`, `FORWARD_DB_PORT`, `MAILPIT_UI_PORT` 로 바꿈 (`VITE_PORT` 는 도커 node 서비스에만 적용)
 
 ## 자주 쓰는 명령
 
 ```sh
 docker compose exec app php artisan test          # 테스트 (DB fuselab_testing)
 docker compose exec app ./vendor/bin/pint         # 코드 스타일
-docker compose run --rm node sh -c "npm install && npm run build"   # 프론트 운영 빌드 (dev 서버를 끄고 실행)
+npm run build                                     # 프론트 운영 빌드 (윈도우에서, dev 서버를 끄고 실행)
 ./scripts/sync-motion.sh                          # ../fuselab-motion 디더판 → public/motion
 docker compose exec app php artisan pages:sync-slots   # 화면 문구(slot) 목록 갱신
 ```
