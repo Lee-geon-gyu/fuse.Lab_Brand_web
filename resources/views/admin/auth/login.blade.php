@@ -20,7 +20,7 @@
     <form method="post" action="{{ route('admin.login.store') }}" class="flex flex-col gap-8">
         @csrf
         <div class="flex flex-col gap-6">
-            <x-admin.input label="이메일(ID)" name="email" placeholder="admin" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus required :mark="false" />
+            <x-admin.input label="이메일(ID)" name="email" placeholder="admin" autocomplete="username" autocapitalize="none" spellcheck="false" required :mark="false" />
             <x-admin.input label="비밀번호" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required :mark="false" />
         </div>
 
@@ -32,7 +32,7 @@
                 </span>
                 로그인 상태 유지
             </label>
-            <p class="flex items-center gap-3 text-sm whitespace-nowrap text-sub">
+            <p class="flex items-center gap-4 text-sm whitespace-nowrap text-sub">
                 <a href="{{ route('admin.id.request') }}" class="hover:text-white">ID 찾기</a>
                 <span aria-hidden="true" class="text-line-strong">·</span>
                 <a href="{{ route('admin.password.request') }}" class="hover:text-white">비밀번호 찾기</a>
@@ -44,6 +44,6 @@
 
     <p class="flex gap-2 text-sm">
         <span class="text-muted">관리자 계정이 없나요?</span>
-        <a href="{{ route('admin.signup') }}" class="font-medium text-white underline underline-offset-2">회원가입 →</a>
+        <a href="{{ route('admin.signup') }}" class="font-medium text-white underline">회원가입 →</a>
     </p>
 @endsection

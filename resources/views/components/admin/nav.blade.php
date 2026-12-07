@@ -29,7 +29,7 @@
 
     <div class="flex flex-col gap-3.5 border-t border-line pt-6 whitespace-nowrap">
         <p class="text-sm font-medium text-white">{{ $user?->name }} 님</p>
-        <p class="font-mono text-xs text-muted">{{ $user?->email }}</p>
+        <p class="font-mono text-xs text-muted">{{ $user?->login_id ?? $user?->email }}</p>
         <div class="flex gap-4 text-[13px] text-sub">
             <a href="{{ route('home') }}" target="_blank" rel="noopener" class="hover:text-white">사이트 보기 ↗</a>
             @if (Route::has('admin.logout'))

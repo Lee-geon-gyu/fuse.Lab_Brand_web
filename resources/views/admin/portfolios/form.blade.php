@@ -14,7 +14,7 @@
 
 @section('content')
     <div class="flex flex-col gap-10">
-        <x-admin.page-header :crumb="'ADMIN / 03 · PORTFOLIO › '.($editing ? 'EDIT' : 'NEW')" :title="$editing ? 'Edit project' : 'New project'" :tagline="$editing ? $portfolio->title.', in detail.' : 'Add your work.'"
+        <x-admin.page-header :crumb="'ADMIN / 03 · PORTFOLIO › '.($editing ? 'EDIT' : 'NEW')" :title="$editing ? 'Edit project' : 'New project'" :tagline="$editing ? ($portfolio->client ?: $portfolio->title).', in detail.' : 'Add your work.'"
             description="포트폴리오 등록 · 수정 · 이미지는 JPG · PNG · WEBP · GIF 10MB 이하" />
 
         @include('admin.posts._errors')
@@ -24,32 +24,19 @@
             @csrf
             @if ($editing) @method('PUT') @endif
 
-            <div class="flex flex-col gap-14 lg:flex-row lg:items-start">
+            <div class="flex flex-col gap-16 lg:flex-row lg:items-start">
                 <div class="flex min-w-0 flex-1 flex-col gap-7">
                     <div class="flex flex-col gap-2">
                         <label for="pf-title" class="ac-label">제목 <b>*</b></label>
                         <input id="pf-title" name="title" value="{{ old('title', $portfolio->title) }}" required maxlength="255" placeholder="KUMU 반려견 브랜드 웹사이트" class="ac-input">
                     </div>
 
-                    <div class="flex flex-col gap-2">
-                        <label for="pf-project-name" class="ac-label">프로젝트명 (상세 화면)</label>
-                        <input id="pf-project-name" name="project_name" value="{{ old('project_name', $portfolio->project_name) }}" maxlength="255" placeholder="애견카페 쿠무 웹 브랜딩" class="ac-input">
-                        <p class="text-xs text-muted">비워 두면 제목이 상세 화면에 표시됩니다.</p>
-                    </div>
 
                     <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
                         <div class="flex items-center gap-3">
                             <span class="text-sm font-medium text-white">노출 여부</span>
                             <x-admin.toggle name="is_published" :checked="$published" />
                             <span class="text-sm text-sub">노출</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <label for="pf-board" class="text-sm font-medium text-white">게시판</label>
-                            <x-admin.select name="board" id="pf-board" required>
-                                @foreach ($boards as $b)
-                                    <option value="{{ $b->key }}" @selected($boardKey === $b->key)>{{ $b->name }}</option>
-                                @endforeach
-                            </x-admin.select>
                         </div>
                     </div>
 
@@ -79,13 +66,28 @@
 
                     <div class="flex flex-col gap-2.5">
                         <label for="pf-overview" class="flex gap-1 text-sm"><span class="font-medium text-white">소개 (Overview)</span><span class="text-danger">*</span></label>
-                        <textarea id="pf-overview" name="overview" rows="7" maxlength="1000" required x-on:input="count = $event.target.value.length" class="ac-textarea min-h-[200px]">{{ $overview }}</textarea>
+                        <textarea id="pf-overview" name="overview" maxlength="1000" required x-on:input="count = $event.target.value.length" class="ac-textarea h-[200px] resize-none">{{ $overview }}</textarea>
                         <p class="font-mono text-xs text-muted"><span x-text="count">0</span> / 1000</p>
                     </div>
 
                     <div class="flex flex-col gap-1 border-t border-line pt-7">
                         <p class="font-display text-xl font-semibold text-white">Detail page</p>
                         <p class="text-[13px] text-muted">상세 화면에 쓰이는 문구입니다. 비워 두면 해당 줄은 보이지 않습니다.</p>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="pf-board" class="ac-label">게시판</label>
+                        <div><x-admin.select name="board" id="pf-board" required>
+                            @foreach ($boards as $b)
+                                <option value="{{ $b->key }}" @selected($boardKey === $b->key)>{{ $b->name }}</option>
+                            @endforeach
+                        </x-admin.select></div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="pf-project-name" class="ac-label">프로젝트명 (상세 화면)</label>
+                        <input id="pf-project-name" name="project_name" value="{{ old('project_name', $portfolio->project_name) }}" maxlength="255" placeholder="애견카페 쿠무 웹 브랜딩" class="ac-input">
+                        <p class="ac-hint">비워 두면 제목이 상세 화면에 표시됩니다.</p>
                     </div>
 
                     <div class="grid gap-6 sm:grid-cols-2">

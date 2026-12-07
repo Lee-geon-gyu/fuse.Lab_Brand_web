@@ -62,6 +62,7 @@ class PortalController extends Controller
             'due' => $review ? $portal->due($review) : null,
             'actionLead' => $review ? $portal->actionLead($review, $project) : '',
             'reviewLabel' => $review ? $portal->reviewLabel($review) : '',
+            'rowLabel' => $review ? $portal->rowLabel($review) : '',
             'particle' => $review ? $portal->josa($portal->reviewLabel($review), '을', '를') : '',
             'pages' => $review ? $this->previews($review->pages()->limit(2)->get()) : collect(),
             'updates' => $project->updates()->limit(8)->get(),

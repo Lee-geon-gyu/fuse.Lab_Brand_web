@@ -5,7 +5,7 @@
 --}}
 @extends('layouts.site', ['viteEntry' => 'resources/js/customer.js'])
 
-@section('body-class', 'bg-black')
+@section('body-class', 'bg-black [&_.site-header]:bg-black')
 
 @section('content')
     <div class="pt-20 font-kr">

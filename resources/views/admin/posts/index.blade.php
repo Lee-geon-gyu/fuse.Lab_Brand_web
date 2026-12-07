@@ -17,7 +17,7 @@
             <nav class="flex flex-wrap gap-x-7 gap-y-3" aria-label="게시판 선택">
                 <x-admin.tab :href="route('admin.posts.index')" :active="! $current">전체</x-admin.tab>
                 @foreach ($boards as $b)
-                    @php $external = $b->type !== \App\Enums\BoardType::List; @endphp
+                    @php $external = $b->type !== \App\Enums\BoardType::List && $b->key !== 'portfolio'; @endphp
                     <x-admin.tab :href="route('admin.posts.index', ['board' => $b->key])" :active="$current?->is($b)">{{ $b->name }}{{ $external ? ' ↗' : '' }}</x-admin.tab>
                 @endforeach
             </nav>
@@ -41,13 +41,13 @@
                     <span class="text-[15px] text-muted" aria-hidden="true">⌕</span>
                     <input type="search" name="q" value="{{ request('q') }}" placeholder="검색어를 입력하세요" aria-label="검색어" class="min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-muted focus:outline-none">
                 </label>
+                <button type="submit" class="ac-btn ac-btn--outline">검색</button>
                 <x-admin.select name="status" aria-label="상태">
                     <option value="">전체 상태</option>
                     @foreach (\App\Enums\PostStatus::cases() as $s)
                         <option value="{{ $s->value }}" @selected($statusFilter === $s->value)>{{ $s->label() }}</option>
                     @endforeach
                 </x-admin.select>
-                <button type="submit" class="ac-btn ac-btn--outline">검색</button>
             </div>
             <label class="flex cursor-pointer items-center gap-2.5 text-sm text-sub">
                 <input type="checkbox" name="visible" value="1" class="ac-check" @checked(request()->boolean('visible')) onchange="this.form.submit()">
@@ -58,7 +58,7 @@
         <form method="post" action="{{ route('admin.posts.bulk') }}" x-data="bulkSelect()" x-on:change="sync()" class="flex flex-col">
             @csrf
             <div class="ac-bulk" x-show="count > 0" x-cloak>
-                <span class="font-medium text-accent" x-text="count + '개 선택'"></span>
+                <span class="text-sm font-medium text-accent" x-text="count + '개 선택'"></span>
                 <span class="text-line-strong">|</span>
                 <button type="submit" name="action" value="show" class="text-white">노출</button>
                 <button type="submit" name="action" value="hide" class="text-white">숨김</button>
@@ -68,7 +68,7 @@
             <div class="overflow-x-auto">
                 <div class="min-w-[960px]">
                     <div class="ac-head">
-                        <span class="w-5 shrink-0"><input type="checkbox" class="ac-check" aria-label="전체 선택" x-on:change="toggleAll($event)"></span>
+                        <span class="relative h-3.5 w-5 shrink-0"><input type="checkbox" class="ac-check absolute top-1/2 left-0 -translate-y-1/2 opacity-0 hover:opacity-100 focus:opacity-100" aria-label="전체 선택" x-on:change="toggleAll($event)"></span>
                         <p class="ac-cell w-[36px]">no.</p>
                         <p class="ac-cell w-[112px]">게시판</p>
                         <p class="ac-cell ac-cell--grow">제목</p>
@@ -84,7 +84,7 @@
                             $reserved = $post->status === \App\Enums\PostStatus::Scheduled && $post->published_at?->isFuture();
                         @endphp
                         <div class="ac-row">
-                            <span class="w-5 shrink-0"><input type="checkbox" name="selected[]" value="{{ $post->id }}" class="ac-check" aria-label="{{ $post->title }} 선택"></span>
+                            <span class="flex w-5 shrink-0"><input type="checkbox" name="selected[]" value="{{ $post->id }}" class="ac-check" aria-label="{{ $post->title }} 선택"></span>
                             <p class="ac-cell ac-mono w-[36px] text-[13px] text-sub">{{ $posts->total() - ($posts->firstItem() - 1) - $loop->index }}</p>
                             <p class="ac-cell w-[112px] text-sm text-white" title="{{ $post->board->name }}">{{ $post->board->name }}</p>
                             <p class="ac-cell ac-cell--grow flex items-center gap-2 text-sm text-white">

@@ -50,7 +50,7 @@ class AuthSignupController extends Controller
 
         return response()->json([
             'available' => ! $taken,
-            'message' => $taken ? '이미 사용 중인 ID 입니다.' : '사용 가능한 ID 입니다.',
+            'message' => $taken ? '이미 사용 중인 ID 입니다.' : '사용 가능한 ID입니다',
         ]);
     }
 }

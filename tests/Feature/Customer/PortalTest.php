@@ -88,7 +88,7 @@ class PortalTest extends TestCase
         $review->pages()->create(['title' => 'Main', 'sort_order' => 1]);
 
         $response = $this->actingAs($customer)->get('/my')->assertOk()
-            ->assertSee('디자인 시안 v2 확인 요청')
+            ->assertSee('시안 v2 확인 요청')
             ->assertSee('디자인 시안 v2를 확인해주세요.')
             ->assertSee('D-2')
             ->assertSee('승인하기')

@@ -35,24 +35,24 @@
                         <p class="text-sm font-medium text-white">내용</p>
                         <div class="ac-editor">
                             <div class="ac-toolbar" role="toolbar" aria-label="서식">
-                                <button type="button" x-on:click="cmd('bold')" title="굵게" class="font-bold">B</button>
-                                <button type="button" x-on:click="cmd('italic')" title="기울임" class="italic">I</button>
-                                <button type="button" x-on:click="cmd('underline')" title="밑줄" class="underline">U</button>
-                                <button type="button" x-on:click="cmd('strikeThrough')" title="취소선" class="line-through">S</button>
+                                <button type="button" x-on:click="cmd('bold')" title="굵게">B</button>
+                                <button type="button" x-on:click="cmd('italic')" title="기울임">I</button>
+                                <button type="button" x-on:click="cmd('underline')" title="밑줄">U</button>
+                                <button type="button" x-on:click="cmd('strikeThrough')" title="취소선">S</button>
                                 <i></i>
                                 <button type="button" x-on:click="block('h2')">H2</button>
                                 <button type="button" x-on:click="block('h3')">H3</button>
                                 <i></i>
-                                <button type="button" x-on:click="block('blockquote')" title="인용">“ ”</button>
-                                <button type="button" x-on:click="cmd('insertUnorderedList')" title="글머리 목록">• —</button>
-                                <button type="button" x-on:click="cmd('insertOrderedList')" title="번호 목록">1. —</button>
+                                <button type="button" x-on:click="block('blockquote')" title="인용" class="font-kr">“ ”</button>
+                                <button type="button" x-on:click="cmd('insertUnorderedList')" title="글머리 목록" class="font-kr">• —</button>
+                                <button type="button" x-on:click="cmd('insertOrderedList')" title="번호 목록" class="font-kr">1. —</button>
                                 <i></i>
                                 <button type="button" x-on:click="link()">Link</button>
                                 <button type="button" x-on:click="$refs.image.click()" :disabled="uploading" x-text="uploading ? '업로드 중…' : 'Image'">Image</button>
                                 <i></i>
-                                <button type="button" x-on:click="cmd('justifyLeft', null, true)" title="왼쪽 정렬">⟵</button>
-                                <button type="button" x-on:click="cmd('justifyCenter', null, true)" title="가운데 정렬">⟷</button>
-                                <button type="button" x-on:click="cmd('justifyRight', null, true)" title="오른쪽 정렬">⟶</button>
+                                <button type="button" class="font-kr" x-on:click="cmd('justifyLeft', null, true)" title="왼쪽 정렬">⟵</button>
+                                <button type="button" class="font-kr" x-on:click="cmd('justifyCenter', null, true)" title="가운데 정렬">⟷</button>
+                                <button type="button" class="font-kr" x-on:click="cmd('justifyRight', null, true)" title="오른쪽 정렬">⟶</button>
                             </div>
                             <div class="ac-area" contenteditable="true" role="textbox" aria-multiline="true" aria-label="내용" data-placeholder="내용을 입력하세요"
                                 x-ref="area" x-on:input="sync()" x-on:paste="paste($event)">{!! $body !!}</div>
@@ -68,9 +68,9 @@
                             <span>파일을 끌어다 놓거나 클릭 · 파일당 20MB 이하</span>
                             <input type="file" name="attachments[]" multiple class="sr-only" x-ref="file" x-on:change="refresh()">
                         </label>
-                        <ul class="flex flex-col">
+                        <ul class="flex flex-col gap-3">
                             @foreach ($post->attachments ?? [] as $file)
-                                <li x-data="{ removed: false }" class="flex items-center gap-4 border-b border-line py-3">
+                                <li x-data="{ removed: false }" class="flex items-center gap-4 border-b border-line pb-3">
                                     <a href="{{ $file->url() }}" target="_blank" rel="noopener" class="min-w-0 flex-1 truncate font-mono text-[13px] text-white hover:underline" :class="removed && 'line-through opacity-50'" title="{{ $file->original_name }}">{{ $file->original_name }}</a>
                                     <span class="shrink-0 font-mono text-xs text-muted">{{ \Illuminate\Support\Number::fileSize($file->size) }}</span>
                                     <input type="hidden" name="remove_attachments[]" value="{{ $file->id }}" :disabled="!removed">
@@ -112,8 +112,8 @@
                     </div>
 
                     <div class="flex flex-col gap-2">
-                        <label for="post-subtitle" class="text-sm font-medium text-white">상단 문구</label>
-                        <input id="post-subtitle" name="subtitle" value="{{ old('subtitle', $post->subtitle) }}" maxlength="255" placeholder="Brand Website · 2026" class="ac-input ac-input--sm">
+                        <label for="post-subtitle" class="ac-label">상단 문구</label>
+                        <input id="post-subtitle" name="subtitle" value="{{ old('subtitle', $post->subtitle) }}" maxlength="255" placeholder="Brand Website · 2026" class="ac-input">
                     </div>
 
                     <div class="flex flex-col gap-2.5">
@@ -124,6 +124,16 @@
                                 <option value="{{ $item->id }}" @selected((int) old('portfolio_id', $post->portfolio_id) === $item->id) class="bg-black">{{ $item->title }}</option>
                             @endforeach
                         </x-admin.select></div>
+                    </div>
+
+
+                    <div class="flex flex-col gap-2.5">
+                        <p class="text-[13px] text-muted">배경 이미지</p>
+                        @include('admin.portfolios._image-slot', [
+                            'field' => 'cover', 'removeField' => 'remove_cover', 'preview' => 'h-[200px] w-full',
+                            'url' => $post->cover_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($post->cover_path) : null,
+                            'name' => $post->cover_path ? basename($post->cover_path) : '',
+                        ])
                     </div>
 
                     <div class="flex flex-col gap-2">
@@ -139,15 +149,6 @@
                             <span class="text-sm text-white">목록 맨 위에 고정</span>
                         </div>
                     </div>
-
-                    <div class="flex flex-col gap-2.5">
-                        <p class="text-[13px] text-muted">배경 이미지</p>
-                        @include('admin.portfolios._image-slot', [
-                            'field' => 'cover', 'removeField' => 'remove_cover', 'preview' => 'h-[200px] w-full',
-                            'url' => $post->cover_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($post->cover_path) : null,
-                            'name' => $post->cover_path ? basename($post->cover_path) : '',
-                        ])
-                    </div>
                 </aside>
             </div>
 
@@ -158,7 +159,7 @@
                     @endif
                 </div>
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('admin.posts.index', $boardId && ($key = $boards->firstWhere('id', $boardId)?->key) ? ['board' => $key] : []) }}" class="px-2 text-sm text-sub hover:text-white">취소</a>
+                    <a href="{{ route('admin.posts.index', $boardId && ($key = $boards->firstWhere('id', $boardId)?->key) ? ['board' => $key] : []) }}" class="text-sm text-sub hover:text-white">취소</a>
                     <button type="submit" name="intent" value="draft" class="ac-btn ac-btn--outline">임시저장</button>
                     <button type="submit" name="intent" value="save" class="ac-btn">저장</button>
                 </div>

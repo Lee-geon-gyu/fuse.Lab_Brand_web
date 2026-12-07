@@ -74,7 +74,7 @@ class PostController extends Controller
             $query->where('status', $request->query('status'));
         }
 
-        $posts = $query->orderByDesc('is_pinned')->orderByDesc('id')->paginate(self::PER_PAGE)->withQueryString();
+        $posts = $query->orderByDesc('is_pinned')->orderByRaw('COALESCE(published_at, created_at) DESC')->orderByDesc('id')->paginate(self::PER_PAGE)->withQueryString();
 
         return view('admin.posts.index', [
             'boards' => $boards,

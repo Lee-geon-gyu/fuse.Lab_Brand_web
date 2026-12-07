@@ -14,13 +14,15 @@
     <label for="{{ $id }}" class="flex items-center gap-1 text-[15px] leading-[1.2] font-medium tracking-[-0.3px] text-white">
         {{ $label }}
         @if ($required)
-            <span class="text-danger" aria-hidden="true">*</span>
+            <span class="font-kr text-danger" aria-hidden="true">*</span>
         @endif
     </label>
     <input id="{{ $id }}" type="{{ $type }}" name="{{ $name }}" value="{{ $current }}" @required($required)
         @if ($message) aria-invalid="true" aria-describedby="{{ $id }}-note" @elseif ($helper) aria-describedby="{{ $id }}-note" @endif
         {{ $attributes->except(['class', 'id'])->class([
             'customer-field h-[52px] w-full border-b bg-transparent text-base tracking-[-0.32px] text-white transition-colors placeholder:text-white/40 focus:outline-none',
+            'font-display' => $type === 'email',
+            'font-kr' => $type === 'password',
             'border-danger' => $message,
             'border-white/30 focus:border-white' => ! $message,
         ]) }}>

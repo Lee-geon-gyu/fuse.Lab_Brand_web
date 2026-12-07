@@ -19,13 +19,13 @@
     <form method="POST" action="{{ route('login') }}" novalidate>
         @csrf
         <div class="flex flex-col gap-7">
-            <x-customer.input name="email" type="email" label="이메일" placeholder="의뢰 시 등록한 이메일" autocomplete="username" autofocus />
+            <x-customer.input name="email" type="email" label="이메일" placeholder="의뢰 시 등록한 이메일" autocomplete="username" />
             <x-customer.input name="password" type="password" label="비밀번호" placeholder="비밀번호를 입력하세요" autocomplete="current-password" />
         </div>
 
         <div class="flex items-center justify-between gap-4 pt-6 pb-7">
-            <x-customer.checkbox name="remember" :checked="$remember" class="gap-2.5 text-sm tracking-[-0.28px] text-sub">로그인 상태 유지</x-customer.checkbox>
-            <a href="{{ route('password.request') }}" class="text-sm tracking-[-0.28px] whitespace-nowrap text-sub underline underline-offset-2 transition-colors hover:text-white">비밀번호 찾기</a>
+            <x-customer.checkbox name="remember" :checked="$remember" gap="gap-2.5" class="text-sm tracking-[-0.28px] text-sub">로그인 상태 유지</x-customer.checkbox>
+            <a href="{{ route('password.request') }}" class="text-sm tracking-[-0.28px] whitespace-nowrap text-sub underline decoration-from-font transition-colors hover:text-white">비밀번호 찾기</a>
         </div>
 
         <x-customer.button type="submit" class="w-full">로그인</x-customer.button>
@@ -33,8 +33,8 @@
 
     <x-customer.social-buttons :providers="$socialProviders" mode="login" />
 
-    <p class="flex items-center gap-2.5 pt-10 text-sm tracking-[-0.28px]">
+    <p class="flex items-center gap-2.5 pt-10 text-sm leading-[1.2] tracking-[-0.28px]">
         <span class="text-sub">아직 계정이 없으신가요?</span>
-        <a href="{{ route('register') }}" class="font-medium text-white underline underline-offset-2">회원가입 →</a>
+        <a href="{{ route('register') }}" class="font-medium text-white underline decoration-from-font">회원가입 →</a>
     </p>
 @endsection

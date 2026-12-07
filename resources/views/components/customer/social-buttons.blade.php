@@ -11,7 +11,7 @@
     @endphp
     <div class="flex items-center gap-4 pt-10 pb-5" role="separator">
         <span class="h-px min-w-px flex-1 bg-line"></span>
-        <span class="text-[13px] tracking-[-0.26px] whitespace-nowrap text-muted">{{ $mode === 'login' ? '간편 로그인' : '간편 가입' }}</span>
+        <span class="text-[13px] leading-[1.2] tracking-[-0.26px] whitespace-nowrap text-muted">{{ $mode === 'login' ? '간편 로그인' : '간편 가입' }}</span>
         <span class="h-px min-w-px flex-1 bg-line"></span>
     </div>
     <div class="flex flex-col gap-3 sm:flex-row">

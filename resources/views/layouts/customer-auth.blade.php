@@ -5,7 +5,7 @@
 --}}
 @extends('layouts.site', ['viteEntry' => 'resources/js/customer.js'])
 
-@section('body-class', 'bg-black')
+@section('body-class', 'bg-black [&_.site-header]:bg-black')
 @section('footer', '')
 
 @section('content')
@@ -14,11 +14,11 @@
             <img src="{{ asset('images/customer/auth-visual.png') }}" alt="" width="816" height="816" fetchpriority="high"
                 class="pointer-events-none absolute inset-0 size-full object-cover">
             <div class="absolute inset-0 bg-linear-to-b from-transparent from-35% to-black/85"></div>
-            <p class="relative font-serif text-3xl leading-[1.2] italic lg:text-[44px]">{{ slot('auth.visual.title', 'From Idea to System.') }}</p>
+            <p class="relative font-serif text-3xl leading-[1.33] italic lg:text-[44px]">{{ slot('auth.visual.title', 'From Idea to System.') }}</p>
             <p class="relative text-base leading-[1.2] tracking-[-0.32px] text-[#d4d4d4]">@yield('caption')</p>
         </div>
 
-        <div class="flex-1 px-5 pt-10 pb-16 lg:pt-[120px] lg:pr-10 lg:pb-16 lg:pl-[clamp(40px,7.9vw,152px)]">
+        <div class="flex-1 px-5 pt-10 pb-16 lg:pt-[120px] lg:pr-10 lg:pb-[120px] lg:pl-[clamp(40px,7.9vw,152px)]">
             <div class="w-full max-w-[547px]">
                 @yield('customer')
             </div>

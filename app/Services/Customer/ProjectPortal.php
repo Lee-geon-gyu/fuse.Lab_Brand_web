@@ -122,6 +122,12 @@ class ProjectPortal
         return Str::contains($review->title, $review->version) ? $review->title : trim($review->title.' '.$review->version);
     }
 
+    /** 히어로 확인 요청 줄의 짧은 이름: 화면 리뷰는 "시안 v2", 나머지는 reviewLabel 과 같음 */
+    public function rowLabel(Review $review): string
+    {
+        return $review->kind === ReviewKind::Design ? '시안 '.$review->version : $this->reviewLabel($review);
+    }
+
     /** 확인 요청 안내 문구 */
     public function actionLead(Review $review, Project $project): string
     {

@@ -24,7 +24,7 @@
         <form method="POST" action="{{ route('register') }}" novalidate>
             @csrf
             <div class="flex flex-col gap-7">
-                <x-customer.input name="name" label="이름" placeholder="이름" autocomplete="name" required autofocus />
+                <x-customer.input name="name" label="이름" placeholder="이름" autocomplete="name" required />
 
                 <div>
                     <div class="flex items-start gap-3">
@@ -51,7 +51,7 @@
 
             <fieldset class="flex flex-col pt-10">
                 <legend class="sr-only">약관 동의</legend>
-                <div class="pb-4">
+                <div class="flex pb-4">
                     <x-customer.checkbox class="text-base font-medium tracking-[-0.32px] text-white" x-bind:checked="allAgreed"
                         @change="toggleAll($event.target.checked)">약관 전체 동의</x-customer.checkbox>
                 </div>
@@ -62,7 +62,7 @@
                 ] as $item)
                     <div class="flex items-center justify-between gap-4 border-t border-line py-3.5">
                         <x-customer.checkbox :name="$item['key']" class="text-sm tracking-[-0.28px] text-sub" x-model="{{ $item['key'] }}">{{ $item['label'] }}</x-customer.checkbox>
-                        <button type="button" class="shrink-0 text-[13px] tracking-[-0.26px] text-muted underline underline-offset-2 transition-colors hover:text-white"
+                        <button type="button" class="shrink-0 text-[13px] tracking-[-0.26px] text-muted underline decoration-from-font transition-colors hover:text-white"
                             @click="modal = '{{ $item['key'] }}'">보기</button>
                     </div>
                 @endforeach
@@ -80,9 +80,9 @@
 
         <x-customer.social-buttons :providers="$socialProviders" mode="register" />
 
-        <p class="flex items-center gap-2.5 pt-10 text-sm tracking-[-0.28px]">
+        <p class="flex items-center gap-2.5 pt-10 text-sm leading-[1.2] tracking-[-0.28px]">
             <span class="text-sub">이미 계정이 있으신가요?</span>
-            <a href="{{ route('login') }}" class="font-medium text-white underline underline-offset-2">로그인 →</a>
+            <a href="{{ route('login') }}" class="font-medium text-white underline decoration-from-font">로그인 →</a>
         </p>
 
         {{-- 약관 보기 --}}

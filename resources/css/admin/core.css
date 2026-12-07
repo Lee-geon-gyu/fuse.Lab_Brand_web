@@ -11,3 +11,24 @@
 .admin input[type='search']::-webkit-search-cancel-button {
     appearance: none;
 }
+
+/*
+ * 줄높이: Figma 시안은 글자 줄높이 normal(Noto Sans KR·Pretendard·Geist ≈ 1.2배)로 그려져 있음.
+ * Tailwind 기본(1.5 안팎)이 행마다 쌓여 세로 위치가 밀리므로 관리자 화면 안에서는 글자 크기 유틸의 줄높이를 1.2 로 맞춤.
+ * 여러 줄 본문처럼 넓은 줄높이가 필요한 곳은 leading-* 를 따로 지정
+ */
+body.admin {
+    line-height: 1.2;
+    --text-xs--line-height: 1.2;
+    --text-sm--line-height: 1.2;
+    --text-base--line-height: 1.2;
+    --text-lg--line-height: 1.2;
+    --text-xl--line-height: 1.2;
+    --text-2xl--line-height: 1.2;
+    --text-3xl--line-height: 1.2;
+    --text-4xl--line-height: 1.2;
+    --text-5xl--line-height: 1.2;
+    --text-6xl--line-height: 1.2;
+    --text-7xl--line-height: 1.2;
+    --text-8xl--line-height: 1.2;
+}

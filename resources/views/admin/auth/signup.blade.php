@@ -20,15 +20,14 @@
         @csrf
         <div class="flex flex-col gap-6">
             <x-admin.input label="승인 코드" name="approval_code" placeholder="승인 코드를 입력해 주세요" autocomplete="off" required hint="운영자에게 받은 승인 코드를 입력하세요" />
-            <div class="flex items-start gap-3">
-                <x-admin.input class="min-w-0 flex-1" label="ID" name="login_id" placeholder="fuse_manager" autocomplete="username" autocapitalize="none" spellcheck="false" required
-                    hint="영문·숫자·밑줄(_) 4~30자" x-model="loginId" @input="reset()">
-                    <p x-show="message" x-cloak x-text="message" role="status" class="text-[13px] tracking-[-0.26px]" :class="available ? 'text-accent' : 'text-danger'"></p>
+            <div class="flex items-end gap-3">
+                <x-admin.input class="min-w-0 flex-1" label="ID" name="login_id" placeholder="fuse_manager" autocomplete="username" autocapitalize="none" spellcheck="false" required x-model="loginId" @input="reset()">
+                    <p x-show="message" x-cloak x-text="message" role="status" class="text-[13px] tracking-[-0.26px]" :class="available ? 'text-white/45' : 'text-danger'"></p>
                 </x-admin.input>
-                <x-admin.button variant="outline" type="button" class="mt-[30px] h-[52px] !px-5 lg:!px-7" @click="check()" ::disabled="checking">중복확인</x-admin.button>
+                <x-admin.button variant="outline" type="button" class="!px-5 lg:!px-7" @click="check()" ::disabled="checking">중복확인</x-admin.button>
             </div>
-            <x-admin.input label="비밀번호" name="password" type="password" placeholder="영문+숫자 8자 이상" autocomplete="new-password" required />
-            <x-admin.input label="비밀번호 확인" name="password_confirmation" type="password" placeholder="비밀번호를 한 번 더 입력해 주세요" autocomplete="new-password" required />
+            <x-admin.input label="비밀번호" name="password" type="password" autocomplete="new-password" required />
+            <x-admin.input label="비밀번호 확인" name="password_confirmation" type="password" autocomplete="new-password" required />
             <x-admin.input label="이름" name="name" placeholder="이름을 입력해 주세요" autocomplete="name" required />
             <x-admin.input label="이메일" name="email" type="email" placeholder="manager@fuselab.kr" autocomplete="email" required hint="ID 찾기 · 비밀번호 재설정 메일을 받을 주소" />
         </div>
@@ -38,6 +37,6 @@
 
     <p class="flex gap-2 text-sm">
         <span class="text-muted">이미 계정이 있나요?</span>
-        <a href="{{ route('admin.login') }}" class="font-medium text-white underline underline-offset-2">로그인 →</a>
+        <a href="{{ route('admin.login') }}" class="font-medium text-white underline">로그인 →</a>
     </p>
 @endsection

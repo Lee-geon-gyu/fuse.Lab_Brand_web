@@ -26,7 +26,7 @@
                     @endif
                 </p>
                 <h1 class="text-[28px] leading-[1.2] font-bold tracking-[-1.32px] text-white md:text-[36px] xl:text-[44px]">{{ $project->title }}</h1>
-                <p class="text-lg leading-[1.2] tracking-[-0.4px] text-sub xl:text-xl">{{ $statusLine }}</p>
+                <p class="font-sans text-lg leading-[1.2] tracking-[-0.4px] text-sub xl:text-xl">{{ $statusLine }}</p>
             </div>
             <div class="flex shrink-0 flex-col gap-2 md:items-end">
                 <p class="font-mono text-[13px] tracking-[0.52px] text-muted">OPEN</p>
@@ -45,7 +45,7 @@
                 <div class="flex w-full items-center justify-between gap-4 border-y border-line py-5">
                     @if ($review)
                         <div class="flex min-w-0 flex-col gap-1.5 leading-[1.2]">
-                            <p class="text-lg font-medium tracking-[-0.36px] text-white">{{ $reviewLabel }} 확인 요청</p>
+                            <p class="text-lg font-medium tracking-[-0.36px] text-white">{{ $rowLabel }} 확인 요청</p>
                             @if ($due)
                                 <p class="text-sm tracking-[-0.28px] text-sub">{{ $due }}</p>
                             @endif
@@ -145,7 +145,7 @@
                         @endif
                     </span>
                     <span class="shrink-0 font-mono text-[13px] whitespace-nowrap text-muted">{{ $file['meta'] }}</span>
-                    <span class="shrink-0 font-display text-xl font-semibold text-sub" aria-label="{{ $file['external'] ? '새 창에서 열기' : '내려받기' }}">{{ $file['external'] ? '↗' : '↓' }}</span>
+                    <span class="shrink-0 font-display text-xl leading-[26px] font-semibold text-sub" aria-label="{{ $file['external'] ? '새 창에서 열기' : '내려받기' }}">{{ $file['external'] ? '↗' : '↓' }}</span>
                 </a>
             @empty
                 <p class="border-t border-line py-[22px] text-[17px] tracking-[-0.34px] text-muted">아직 올라온 산출물이 없습니다.</p>

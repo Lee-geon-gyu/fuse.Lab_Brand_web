@@ -29,10 +29,10 @@
             </div>
         </div>
 
-        <form id="portfolio-list" method="post" action="{{ route('admin.portfolios.bulk') }}" x-data="rowList()" x-on:change="sync()" class="flex flex-col gap-6">
+        <form id="portfolio-list" method="post" action="{{ route('admin.portfolios.bulk') }}" x-data="rowList()" x-on:change="sync()" class="flex flex-col gap-10">
             @csrf
             <div class="ac-bulk" x-show="count > 0" x-cloak>
-                <span class="font-medium text-accent" x-text="count + '개 선택'"></span>
+                <span class="text-sm font-medium text-accent" x-text="count + '개 선택'"></span>
                 <span class="text-line-strong">|</span>
                 <button type="submit" name="action" value="show" class="text-white">노출</button>
                 <button type="submit" name="action" value="hide" class="text-white">숨김</button>
@@ -42,11 +42,11 @@
             <div class="overflow-x-auto">
                 <div class="min-w-[880px]">
                     <div class="ac-head">
-                        <span class="w-5 shrink-0"><input type="checkbox" class="ac-check" aria-label="전체 선택" x-on:change="toggleAll($event)"></span>
+                        <span class="relative h-3.5 w-5 shrink-0"><input type="checkbox" class="ac-check absolute top-1/2 left-0 -translate-y-1/2 opacity-0 hover:opacity-100 focus:opacity-100" aria-label="전체 선택" x-on:change="toggleAll($event)"></span>
                         <p class="ac-cell w-[64px]">순서</p>
                         <p class="ac-cell w-[72px]">썸네일</p>
                         <p class="ac-cell ac-cell--grow">제목</p>
-                        <p class="ac-cell w-[140px]">분류</p>
+                        <p class="ac-cell w-[96px]">분류</p>
                         <p class="ac-cell w-[48px] text-center">노출</p>
                         <p class="ac-cell w-[120px] text-right"></p>
                     </div>
@@ -60,7 +60,7 @@
                             @endphp
                             <div class="ac-row ac-row--tall" data-row>
                                 <input type="hidden" name="order[]" value="{{ $item->id }}">
-                                <span class="w-5 shrink-0"><input type="checkbox" name="selected[]" value="{{ $item->id }}" class="ac-check" aria-label="{{ $item->title }} 선택"></span>
+                                <span class="flex w-5 shrink-0"><input type="checkbox" name="selected[]" value="{{ $item->id }}" class="ac-check" aria-label="{{ $item->title }} 선택"></span>
                                 <div class="flex w-[64px] shrink-0 items-center gap-3">
                                     <span class="ac-mono text-[13px] text-muted" data-no>{{ sprintf('%02d', $loop->iteration) }}</span>
                                     <span class="ac-move">
@@ -79,7 +79,7 @@
                                         <p class="ac-mono truncate text-xs text-muted" title="{{ $sub }}">{{ $sub }}</p>
                                     @endif
                                 </div>
-                                <p class="ac-cell w-[140px] font-display text-sm text-sub" title="{{ $cats }}">{{ $cats }}</p>
+                                <p class="ac-cell w-[96px] font-display text-sm text-sub" title="{{ $cats }}">{{ $cats }}</p>
                                 <div class="flex w-[48px] shrink-0 items-center justify-center">
                                     <x-admin.toggle :name="'visible_'.$item->id" :checked="$item->is_published"
                                         x-data="visibilityToggle({{ \Illuminate\Support\Js::from(route('admin.portfolios.visibility', $item)) }})" x-on:change="save($event)" />

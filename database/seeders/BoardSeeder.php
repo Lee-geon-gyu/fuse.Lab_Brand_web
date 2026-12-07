@@ -15,7 +15,7 @@ class BoardSeeder extends Seeder
     public function run(): void
     {
         $boards = [
-            ['portfolio', '포트폴리오-main', BoardType::Portfolio, true, null],
+            ['portfolio', '포트폴리오', BoardType::Portfolio, true, null],
             ['portfolio-sub', '포트폴리오-sub', BoardType::Portfolio, true, null],
             ['notice', '공지', BoardType::List, false, null],
             ['faq', 'FAQ', BoardType::List, false, null],
@@ -37,10 +37,15 @@ class BoardSeeder extends Seeder
             ]);
             // 순서·시스템 여부는 항상 시안대로 맞춤 (이름은 관리자가 바꿨을 수 있어 건드리지 않음)
             $board->update(['sort_order' => $i + 1, 'is_system' => $system]);
+            // 시안(Figma)의 탭 이름. 예전 시드가 만든 '포트폴리오-main' 은 시안 이름으로 바꿈
+            if ($key === 'portfolio' && $board->name === '포트폴리오-main') {
+                $board->update(['name' => '포트폴리오']);
+            }
         }
 
         $author = User::query()->where('email', 'admin@fuselab.example')->value('id');
 
+        // 게시판 표본 글
         $posts = [
             'notice' => [
                 ['연말 휴무 안내 (12.29 – 01.02)', '<p>12월 29일부터 1월 2일까지 휴무입니다. 문의는 메일로 남겨 주세요.</p>', '2026-11-21', 88, true],
