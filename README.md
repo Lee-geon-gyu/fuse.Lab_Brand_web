@@ -41,6 +41,10 @@ docker compose exec app ./vendor/bin/pint         # 코드 스타일
 npm run build                                     # 프론트 운영 빌드 (윈도우에서, dev 서버를 끄고 실행)
 ./scripts/sync-motion.sh                          # ../fuselab-motion 디더판 → public/motion
 docker compose exec app php artisan pages:sync-slots   # 화면 문구(slot) 목록 갱신
+
+# DB 공유: 덤프 만들기 / 가져오기 (업로드 파일은 제외, 기존 테이블은 DROP 후 다시 만듦)
+./scripts/dump-db.sh
+docker compose exec -T db mariadb -ufuselab -psecret fuselab < database/dumps/fuselab.sql
 ```
 
 ## 배포 (카페24)
