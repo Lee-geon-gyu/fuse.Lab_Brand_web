@@ -45,6 +45,7 @@ docker compose exec app php artisan pages:sync-slots   # 화면 문구(slot) 목
 # DB 공유: 덤프 만들기 / 가져오기 (업로드 파일은 제외, 기존 테이블은 DROP 후 다시 만듦)
 ./scripts/dump-db.sh
 docker compose exec -T db mariadb -ufuselab -psecret fuselab < database/dumps/fuselab.sql
+tar -xzf database/dumps/storage-uploads.tar.gz   # 업로드 이미지 풀기 (저장소 루트에서)
 ```
 
 ## 배포 (카페24)

@@ -63,6 +63,7 @@ jobs:
             docker/**
             tests/**
             scripts/**
+            database/dumps/**
             compose.yaml
             .env
             .env.*
