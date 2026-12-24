@@ -469,6 +469,11 @@
     -webkit-text-stroke: 1.5px #fff;
 }
 
+.story__word--solid {
+    color: rgba(255, 255, 255, 0.3);
+    -webkit-text-stroke: 0;
+}
+
 .story__empty {
     display: grid;
     min-height: 420px;
@@ -679,8 +684,14 @@
         gap: 24px;
     }
 
+    /* 카드(약 600px)보다 낮은 칸 높이로 좌우를 엇갈리게 겹쳐 놓음 */
     .step {
+        width: min(560px, calc(50% - 12px));
         height: 320px;
+    }
+
+    .step:last-child {
+        height: auto;
     }
 
     .step:nth-child(even) {
@@ -688,12 +699,8 @@
     }
 
     .step__media {
-        height: 200px;
-        border-radius: 80px 0 80px 0;
-    }
-
-    .step--lead .step__media {
         height: 480px;
+        border-radius: 80px 0 80px 0;
     }
 }
 

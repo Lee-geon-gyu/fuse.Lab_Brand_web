@@ -18,8 +18,12 @@
     $heroUrl = $portfolio->imageUrl('hero') ?? $portfolio->imageUrl('thumbnail');
     $screenUrl = $portfolio->imageUrl('detail');
     $headlineLines = preg_split('/\R/u', trim((string) $portfolio->headline), 2);
-    $paragraphs = preg_split('/\R\s*\R/u', trim((string) $portfolio->overview)) ?: [];
+    $paragraphs = preg_split('/\R\s*\R/u', trim((string) $portfolio->overview), -1, PREG_SPLIT_NO_EMPTY) ?: [];
     $titleVw = $fit($portfolio->title, 21.875);
+    // 한 줄로 맞추면 너무 작아지는 긴 제목은 최소 크기로 두고 줄바꿈
+    $wrapTitle = $titleVw < 7;
+    $titleVw = max($titleVw, 7);
+    $floatSubtitle = ! $wrapTitle && mb_strlen((string) $portfolio->subtitle) <= 24;
     $subtitleBar = rtrim((string) $portfolio->subtitle, '.');
 @endphp
 
@@ -52,9 +56,9 @@
 
         <div class="relative" style="--pf-title: min({{ $titleVw }}vw, 420px)">
             @if ($portfolio->subtitle)
-                <p data-pf-hero-sub class="mb-2 text-right font-serif text-[clamp(18px,2.083vw,40px)] text-white italic lg:absolute lg:right-0 lg:mb-0 lg:[top:calc(var(--pf-title)*0.167)]">{{ $portfolio->subtitle }}</p>
+                <p data-pf-hero-sub @class(['mb-2 text-right font-serif text-[clamp(18px,2.083vw,40px)] text-white italic', 'lg:absolute lg:right-0 lg:mb-0 lg:[top:calc(var(--pf-title)*0.167)]' => $floatSubtitle, 'line-clamp-2' => ! $floatSubtitle])>{{ $portfolio->subtitle }}</p>
             @endif
-            <h1 data-pf-hero-title class="-mb-[0.024em] -ml-[0.057em] flex items-end whitespace-nowrap font-display text-[length:var(--pf-title)] leading-none font-bold tracking-[-0.06em] text-white">
+            <h1 data-pf-hero-title @class(['-mb-[0.024em] -ml-[0.057em] flex items-end font-display text-[length:var(--pf-title)] font-bold tracking-[-0.06em] text-white', 'whitespace-nowrap leading-none' => ! $wrapTitle, 'leading-[1.1] break-keep wrap-anywhere' => $wrapTitle])>
                 <span>{{ $portfolio->title }}</span>
                 <span class="pf-diamond mb-[0.145em] ml-[0.04em] text-[0.18em]" aria-hidden="true"></span>
             </h1>
@@ -128,14 +132,14 @@
 
     {{-- showcase: 화면 캡처 --}}
     @if ($screenUrl || $portfolio->site_url)
-        <section class="relative overflow-hidden px-5 pt-20 pb-32 lg:h-[1240px] lg:px-15 lg:py-0">
+        <section @class(['relative overflow-hidden px-5 pt-20 pb-32 lg:px-15 lg:pt-0', 'lg:h-[1240px] lg:pb-0' => $screenUrl, 'lg:pb-60' => ! $screenUrl])>
             <img src="{{ asset('images/portfolio/dot-field.svg') }}" alt="" aria-hidden="true"
                 class="pointer-events-none absolute -left-[10.4vw] -bottom-[2vw] w-[104vw] max-w-none -rotate-6 select-none">
             <img src="{{ asset('images/portfolio/glow.svg') }}" alt="" aria-hidden="true"
                 class="pointer-events-none absolute top-[660px] left-1/2 hidden h-[1080px] w-[1680px] max-w-none -translate-x-1/2 -translate-y-1/2 lg:block">
 
             <div class="relative flex items-start justify-between gap-6 lg:pt-40">
-                <p class="font-mono text-[11px] font-medium tracking-[0.14em] text-white/50">{{ slot('portfolio-detail.screens.label', '02 — SCREENS') }}</p>
+                <p class="shrink-0 font-mono text-[11px] font-medium tracking-[0.14em] whitespace-nowrap text-white/50">{{ slot('portfolio-detail.screens.label', '02 — SCREENS') }}</p>
                 @if ($portfolio->screen_caption)
                     <p class="min-w-0 text-right font-serif text-xl text-white italic lg:-mt-2.5 lg:text-[34px]">{{ $portfolio->screen_caption }}</p>
                 @endif
@@ -168,7 +172,10 @@
     @if ($next)
         @php
             $nextUrl = $next->imageUrl('hero') ?? $next->imageUrl('thumbnail');
-            $nextVw = $fit($next->title, 15.625);
+            $nextWord = $next->wordmark();
+            $nextVw = $fit($nextWord, 15.625);
+            $wrapNext = $nextVw < 5;
+            $nextVw = max($nextVw, 5);
         @endphp
         <a href="{{ route('portfolio.show', $next) }}" aria-label="다음 프로젝트 {{ $next->title }}"
             class="group relative isolate flex min-h-[420px] flex-col justify-between overflow-hidden px-5 py-16 lg:h-[760px] lg:px-15 lg:py-[120px]">
@@ -179,7 +186,7 @@
             <div class="absolute inset-x-0 bottom-0 -z-10 h-[55%] bg-gradient-to-b from-[#09090c]/0 via-[#09090c]/95 to-[#09090c]"></div>
 
             <p class="font-mono text-xs font-medium tracking-[0.14em] text-white/70">{{ slot('portfolio-detail.next.label', 'NEXT PROJECT') }} — {{ str_pad($nextPosition, 2, '0', STR_PAD_LEFT) }}</p>
-            <p data-pf-next-title class="pf-outline -ml-[0.04em] max-w-full whitespace-nowrap font-display text-[length:var(--pf-next)] leading-none font-bold tracking-[-0.06em]" style="--pf-next: min({{ $nextVw }}vw, 300px); --pf-stroke-w: 1.5px; --pf-stroke-c: rgb(255 255 255 / 0.6)">{{ $next->title }}</p>
+            <p data-pf-next-title @class(['-ml-[0.04em] max-w-full font-display text-[length:var(--pf-next)] font-bold tracking-[-0.06em]', 'pf-outline' => $next->hasLatinWordmark(), 'text-white/30' => ! $next->hasLatinWordmark(), 'whitespace-nowrap leading-none' => ! $wrapNext, 'line-clamp-3 leading-[1.1] break-keep' => $wrapNext]) style="--pf-next: min({{ $nextVw }}vw, 300px); --pf-stroke-w: 1.5px; --pf-stroke-c: rgb(255 255 255 / 0.6)">{{ $nextWord }}</p>
             <div class="flex items-end justify-between">
                 <p class="font-mono text-xs font-medium tracking-[0.14em] text-white/70">{{ str_pad($nextPosition, 2, '0', STR_PAD_LEFT) }} / {{ str_pad($total, 2, '0', STR_PAD_LEFT) }}</p>
                 <span data-pf-next-arrow class="flex size-20 items-center justify-center rounded-full bg-[#5b18f1] transition group-hover:scale-105 lg:size-[122px]">

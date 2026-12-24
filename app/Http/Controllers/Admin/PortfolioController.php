@@ -113,8 +113,8 @@ class PortfolioController extends Controller
     }
 
     /**
-     * 화면에 보인 순서대로 저장. 분류 필터로 일부만 보였더라도 보이지 않은 항목의 자리는 그대로 두고
-     * 보인 항목끼리만 자리를 바꾼 뒤 게시판 전체를 1..n 으로 다시 매김
+     * 화면에 보인 순서대로 저장. 공개 목록이 두 게시판을 한 순번으로 보여 주므로 보이지 않은 항목(다른 분류·게시판)의 자리는
+     * 그대로 두고 보인 항목끼리만 자리를 바꾼 뒤 전체를 1..n 으로 다시 매김
      */
     public function reorder(PortfolioReorderRequest $request): RedirectResponse
     {
@@ -122,8 +122,9 @@ class PortfolioController extends Controller
         $board = Portfolio::query()->whereKey($order[0])->first()?->board_id;
         abort_unless($board, 422);
 
-        $all = Portfolio::query()->where('board_id', $board)->ordered()->pluck('id')->all();
-        $moved = array_values(array_intersect($order, $all));
+        $boardIds = Portfolio::query()->where('board_id', $board)->pluck('id')->all();
+        $all = Portfolio::query()->ordered()->pluck('id')->all();
+        $moved = array_values(array_intersect($order, $boardIds));
         $queue = $moved;
 
         $result = array_map(function ($id) use ($moved, &$queue) {

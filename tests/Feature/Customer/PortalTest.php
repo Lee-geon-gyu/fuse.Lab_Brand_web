@@ -149,4 +149,16 @@ class PortalTest extends TestCase
         $response->assertSee(route('customer.reviews.show', [$project, $design]).'?do=approve', false);
         $response->assertSee(route('customer.reviews.show', [$project, $design]).'?do=request', false);
     }
+
+    public function test_past_open_date_is_not_shown_as_opened_until_the_project_reaches_maintenance(): void
+    {
+        $customer = $this->customer();
+        $project = $this->project($customer, ['opens_on' => today()->subDays(3)]);
+
+        $this->actingAs($customer)->get('/my')->assertOk()->assertSee('오픈 일정 조율 중')->assertDontSee('오픈 완료');
+
+        $project->update(['current_step' => ProjectStep::Maintenance]);
+
+        $this->actingAs($customer)->get('/my')->assertOk()->assertSee('오픈 완료');
+    }
 }

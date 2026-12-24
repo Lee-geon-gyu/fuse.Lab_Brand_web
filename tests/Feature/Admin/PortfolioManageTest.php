@@ -239,6 +239,18 @@ class PortfolioManageTest extends TestCase
         $this->assertSame(1, $other->fresh()->sort_order);
     }
 
+    public function test_reorder_does_not_move_items_of_the_other_board(): void
+    {
+        $this->item('Sub1', order: 1, board: $this->sub);
+        $this->item('Sub2', order: 2, board: $this->sub);
+        $a = $this->item('Alpha', order: 3);
+        $b = $this->item('Beta', order: 4);
+
+        $this->post(route('admin.portfolios.reorder'), ['order' => [$b->id, $a->id]])->assertRedirect();
+
+        $this->assertSame(['Sub1', 'Sub2', 'Beta', 'Alpha'], Portfolio::ordered()->pluck('title')->all());
+    }
+
     public function test_new_item_goes_last(): void
     {
         $this->item('Alpha', order: 5);

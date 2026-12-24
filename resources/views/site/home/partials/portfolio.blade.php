@@ -18,7 +18,7 @@
                     $image = $portfolio->imageUrl('hero') ?? $portfolio->imageUrl('thumbnail');
                     $detailUrl = Route::has('portfolio.show') ? route('portfolio.show', $portfolio) : $indexUrl;
                     $keywords = collect($portfolio->keywords ?: $portfolio->categories ?: [])->take(3)->implode(' / ');
-                    $word = preg_match('/^[\x20-\x7e]+$/', $portfolio->title) ? $portfolio->title : str_replace('-', ' ', $portfolio->slug);
+                    $word = $portfolio->wordmark();
                 @endphp
                 <article class="story__slide swiper-slide">
                     @if ($image)
@@ -50,7 +50,7 @@
                                 <a href="{{ $indexUrl }}" class="story__btn">{{ slot('home.portfolio.all', 'All Projects') }}</a>
                             </div>
                         </div>
-                        <p class="story__word" aria-hidden="true">{{ $word }}</p>
+                        <p @class(['story__word', 'story__word--solid' => ! $portfolio->hasLatinWordmark()]) aria-hidden="true">{{ $word }}</p>
                     </div>
                 </article>
             @endforeach

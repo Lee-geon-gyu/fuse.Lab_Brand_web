@@ -74,13 +74,15 @@ class ProjectPortal
         }
 
         $left = $this->daysUntil($opens);
+        $opened = $project->status === ProjectStatus::Done || $project->current_step === Step::Maintenance;
 
         return [
             'date' => $opens->format('Y.m.d'),
             'dday' => match (true) {
+                $opened && $left <= 0 => '오픈 완료',
                 $left > 0 => "오픈까지 {$left}일",
                 $left === 0 => '오늘 오픈',
-                default => '오픈 완료',
+                default => '오픈 일정 조율 중',
             },
         ];
     }

@@ -186,4 +186,23 @@ class PortfolioTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
     }
+
+    public function test_wordmark_uses_latin_slug_but_not_generated_slug(): void
+    {
+        $this->assertSame('KUMU', $this->make(['title' => 'KUMU', 'slug' => 'kumu'])->wordmark());
+        $this->assertSame('JW PHARMA', $this->make(['title' => 'JW중외제약', 'slug' => 'jw-pharma'])->wordmark());
+
+        $korean = $this->make(['title' => '건일제약', 'slug' => 'project-90']);
+        $this->assertSame('건일제약', $korean->wordmark());
+        $this->assertFalse($korean->hasLatinWordmark());
+    }
+
+    public function test_detail_hides_story_row_when_overview_is_empty(): void
+    {
+        $empty = $this->make(['overview' => null]);
+        $filled = $this->make(['overview' => '소개 본문']);
+
+        $this->get(route('portfolio.show', $empty))->assertOk()->assertDontSee('STORY');
+        $this->get(route('portfolio.show', $filled))->assertOk()->assertSee('STORY');
+    }
 }
