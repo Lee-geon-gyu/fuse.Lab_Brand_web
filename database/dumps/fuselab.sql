@@ -906,8 +906,8 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'관리자','admin@fuselab.example','admin',NULL,'$2y$12$poi5yt8W7paxXLIHlYSIqOwuOOUVwGwOCAHBCCbFKMM5b1bRAS00y','admin','active',NULL,NULL,1,0,NULL,'2026-12-07 16:17:42','5A4T1Pyz8WTNNgn5udrOrmg3N5tNvWuetoPZVq5eCN9OYpFnxKOUL3qPaQX3','2026-12-07 15:10:11','2026-12-07 16:17:42');
-INSERT INTO `users` VALUES (2,'김고객','kim@kumu.co.kr',NULL,'2026-12-07 15:10:14','$2y$12$7SyzEKgOiThpxCbNP14yTe1.XIrxp46PmShwbE6MmShXbnsOGo9TS','customer','active','010-5678-1234','KUMU',1,1,NULL,'2026-12-07 16:15:47','7riTuKY0pGFIEw3ACaRzw2ECUATM1pVF9UxeV4YZbzb5PU3xLQFZH2e3dWEv','2026-12-07 15:10:14','2026-12-07 16:15:47');
+INSERT INTO `users` VALUES (1,'관리자','admin@fuselab.example','admin',NULL,'$2y$12$poi5yt8W7paxXLIHlYSIqOwuOOUVwGwOCAHBCCbFKMM5b1bRAS00y','admin','active',NULL,NULL,1,0,NULL,'2026-12-24 11:07:00','5A4T1Pyz8WTNNgn5udrOrmg3N5tNvWuetoPZVq5eCN9OYpFnxKOUL3qPaQX3','2026-12-07 15:10:11','2026-12-24 11:07:00');
+INSERT INTO `users` VALUES (2,'김고객','kim@kumu.co.kr',NULL,'2026-12-07 15:10:14','$2y$12$7SyzEKgOiThpxCbNP14yTe1.XIrxp46PmShwbE6MmShXbnsOGo9TS','customer','active','010-5678-1234','KUMU',1,1,NULL,'2026-12-24 11:07:00','7riTuKY0pGFIEw3ACaRzw2ECUATM1pVF9UxeV4YZbzb5PU3xLQFZH2e3dWEv','2026-12-07 15:10:14','2026-12-24 11:07:00');
 INSERT INTO `users` VALUES (3,'윤진원','yoonjinwon@fuselab.example','yoonjinwon',NULL,'$2y$12$zXLbPez4yNSsghn5yQAYNOqopJUjDtMnE.Xd8im6ujoAcaVsMDjvu','admin','active',NULL,NULL,1,0,NULL,'2026-12-05 16:58:35',NULL,'2026-12-07 16:58:35','2026-12-07 16:58:35');
 INSERT INTO `users` VALUES (4,'이건규','leegeongyu@fuselab.example','leegeongyu',NULL,'$2y$12$FkZdtzBkRCJObUKmoO4m5.lxJIqumUhA09c2Zkz4maGOrr82jghwq','admin','active',NULL,NULL,1,0,NULL,'2026-11-27 16:58:35',NULL,'2026-12-07 16:58:35','2026-12-07 16:58:35');
 INSERT INTO `users` VALUES (5,'김다혜','kimdahye@fuselab.example','kimdahye',NULL,'$2y$12$I63BhLABoJ0n6QtaBISBiutfTCUD8W.CNKdeoOarmPV8OsznnSt3m','admin','active',NULL,NULL,1,0,NULL,'2026-09-08 16:58:35',NULL,'2026-12-07 16:58:35','2026-12-07 16:58:35');
@@ -928,6 +928,7 @@ CREATE TABLE `visit_stats` (
 LOCK TABLES `visit_stats` WRITE;
 /*!40000 ALTER TABLE `visit_stats` DISABLE KEYS */;
 INSERT INTO `visit_stats` VALUES ('2026-12-07',108,108);
+INSERT INTO `visit_stats` VALUES ('2026-12-24',54,54);
 /*!40000 ALTER TABLE `visit_stats` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
