@@ -1,6 +1,6 @@
 // 포트폴리오 상세 연출. site/portfolio.js 가 상세 화면에서만 불러옴
 import { createHalftone } from './halftone';
-import { below, ctaScene, cyclePhoto, fillTitle, mountScenes } from './portfolio-shared';
+import { below, ctaScene, cyclePhoto, fillTitle, mountScenes, openPill } from './portfolio-shared';
 import { gsap, lazyMount, ScrollTrigger, splitKerned } from './scene';
 import { createVeil, createWall } from './screens';
 
@@ -84,7 +84,7 @@ function statementScene(root) {
     const context = gsap.context(() => {
         fillTitle(block, { rise: false, scrollTrigger: { trigger: block, start: 'top 82%', end: 'bottom 45%', scrub: 0.6 } });
         if (pill && below(pill)) {
-            gsap.from(pill, { clipPath: 'inset(0% 50% round 999px)', duration: 1.2, ease: 'expo.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: pill, start: 'top 85%', once: true } });
+            openPill(pill, { scrollTrigger: { trigger: pill, start: 'top 85%', once: true } });
         }
     });
     const photos = [root.querySelector('[data-pf-hero-art] img')?.src, pill?.querySelector('img').src].filter(Boolean);

@@ -1,7 +1,7 @@
 // 포트폴리오 목록 연출. site/portfolio.js 가 목록 화면에서만 불러옴
 import { createShapes } from './flow';
 import { pixelReveal } from './pixels';
-import { below, ctaScene, cyclePhoto, fillTitle, mountScenes } from './portfolio-shared';
+import { below, ctaScene, cyclePhoto, fillTitle, mountScenes, openPill } from './portfolio-shared';
 import { gsap, revealHeadings, ScrollTrigger } from './scene';
 
 /** 히어로: 파티클이 물결 → 작업 화면 카드 → 마름모로 모양을 바꾸며 이어지고, 제목이 채워짐 */
@@ -16,10 +16,8 @@ function heroScene(root, gated) {
     const context = gsap.context(() => {
         const timeline = fillTitle(title, { rise: gated, delay: 0.1 });
         if (gated) {
-            const pill = title.querySelector('[data-pf-pill]');
             timeline
-                .from(pill, { width: 0, duration: 1.3, ease: 'expo.inOut', clearProps: 'width' }, 0.15)
-                .from(pill.querySelector('img'), { scale: 1.5, duration: 1.8, ease: 'expo.out', clearProps: 'transform' }, 0.5)
+                .add(openPill(title.querySelector('[data-pf-pill]')), 0.3)
                 .from(section.querySelector('[data-pf-hero-foot]').children, { y: 28, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.12, clearProps: 'transform,opacity' }, 0.7);
         }
         const scrollTrigger = { trigger: section, start: 'top top', end: 'bottom top', scrub: 0.6 };

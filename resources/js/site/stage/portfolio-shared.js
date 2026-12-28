@@ -50,6 +50,23 @@ export function fillTitle(title, { rise = true, ...vars } = {}) {
         .from(dots, { scale: 0, transformOrigin: '50% 76%', duration: 0.5, ease: 'power3.out', clearProps: 'transform' }, '-=0.3');
 }
 
+/** 제목 속 사진 등장: 가운데에서 원이 커진 뒤 옆으로 늘어남. 늘 원 아니면 알약이고 자리도 처음부터 잡혀 있어 옆 글자가 밀리지 않음 */
+export function openPill(pill, vars = {}) {
+    const [width, height] = [pill.offsetWidth, pill.offsetHeight];
+    const shape = { radius: 0, stretch: 0 };
+    const paint = () => {
+        const radius = (shape.radius * height) / 2;
+        const side = (width / 2 - radius) * (1 - shape.stretch);
+        pill.style.clipPath = `inset(${height / 2 - radius}px ${side}px round ${radius}px)`;
+    };
+    paint();
+
+    return gsap.timeline({ ...vars, onUpdate: paint, onComplete: () => (pill.style.clipPath = '') })
+        .to(shape, { radius: 1, duration: 0.6, ease: 'power3.out' })
+        .to(shape, { stretch: 1, duration: 0.9, ease: 'power3.inOut' }, 0.2)
+        .from(pill.querySelector('img'), { scale: 1.5, duration: 1.5, ease: 'expo.out', clearProps: 'transform' }, 0.1);
+}
+
 /** 제목 속 사진이 주기적으로 바뀜. 화면 밖에서는 쉼. delay 는 처음 바뀌기까지의 시간(초) */
 export function cyclePhoto(pill, urls, delay = 2.4) {
     const image = pill.querySelector('img');
