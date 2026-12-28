@@ -129,6 +129,8 @@ function dragCursor(section) {
     let shown = false;
     let pressed = false;
     let at = 0;
+    // 커서가 글자를 가리지 않게 표식을 커서 아래에 띄움. 화면 아래쪽에서는 위로
+    const beside = (top) => top + (top > window.innerHeight - 90 ? -46 : 46);
     const size = () => (shown ? (pressed ? 0.78 : 1) : 0);
     const show = (on) => {
         if (on !== shown) {
@@ -144,12 +146,12 @@ function dragCursor(section) {
         at = event.clientY;
         if (!shown) {
             // 숨어 있던 자리에서 날아오지 않고 포인터 자리에서 나타남
-            gsap.set(mark, { x: event.clientX, y: event.clientY });
+            gsap.set(mark, { x: event.clientX, y: beside(event.clientY) });
             x(event.clientX, event.clientX);
-            y(event.clientY, event.clientY);
+            y(beside(event.clientY), beside(event.clientY));
         }
         x(event.clientX);
-        y(event.clientY);
+        y(beside(event.clientY));
         show(!event.target.closest('a, button'));
     };
     const leave = () => show(false);
