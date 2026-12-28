@@ -22,7 +22,7 @@
             <x-admin.input label="새 비밀번호" name="password" type="password" placeholder="영문+숫자 8자 이상" autocomplete="new-password" autofocus required />
             <x-admin.input label="새 비밀번호 확인" name="password_confirmation" type="password" autocomplete="new-password" required />
         </div>
-        <x-admin.button class="w-full">비밀번호 변경</x-admin.button>
+        <x-admin.button size="lg" class="w-full">비밀번호 변경</x-admin.button>
     </form>
 
     <p class="flex flex-wrap gap-x-6 gap-y-2 text-sm">

@@ -21,7 +21,7 @@
         @csrf
         <x-admin.input label="가입한 이메일" name="email" type="email" placeholder="manager@fuselab.kr" autocomplete="email" autofocus required
             hint="가입할 때 입력한 이메일로 ID 를 보내 드립니다" />
-        <x-admin.button class="w-full">ID 안내 메일 받기</x-admin.button>
+        <x-admin.button size="lg" class="w-full">ID 안내 메일 받기</x-admin.button>
     </form>
 
     <p class="flex gap-2 text-sm">

@@ -34,9 +34,9 @@
             <div class="ac-bulk" x-show="count > 0" x-cloak>
                 <span class="text-sm font-medium text-accent" x-text="count + '개 선택'"></span>
                 <span class="text-line-strong">|</span>
-                <button type="submit" name="action" value="show" class="text-white">노출</button>
-                <button type="submit" name="action" value="hide" class="text-white">숨김</button>
-                <button type="submit" name="action" value="delete" class="text-danger" x-on:click="confirm('선택한 포트폴리오를 삭제할까요?') || $event.preventDefault()">삭제</button>
+                <button type="submit" name="action" value="show" class="ac-mini">노출</button>
+                <button type="submit" name="action" value="hide" class="ac-mini">숨김</button>
+                <button type="submit" name="action" value="delete" class="ac-mini ac-mini--danger" x-on:click="confirm('선택한 포트폴리오를 삭제할까요?') || $event.preventDefault()">삭제</button>
             </div>
 
             <div class="overflow-x-auto">
@@ -81,7 +81,7 @@
                                 </div>
                                 <p class="ac-cell w-[96px] font-display text-sm text-sub" title="{{ $cats }}">{{ $cats }}</p>
                                 <div class="flex w-[48px] shrink-0 items-center justify-center">
-                                    <x-admin.toggle :name="'visible_'.$item->id" :checked="$item->is_published"
+                                    <x-admin.toggle :name="'visible_'.$item->id" :label="$item->title.' 노출'" :checked="$item->is_published"
                                         x-data="visibilityToggle({{ \Illuminate\Support\Js::from(route('admin.portfolios.visibility', $item)) }})" x-on:change="save($event)" />
                                 </div>
                                 <div class="flex w-[120px] shrink-0 items-center justify-end gap-3 text-[13px]">

@@ -51,13 +51,13 @@
                             @if ($account->status !== \App\Enums\UserStatus::Active)
                                 <form method="post" action="{{ route('admin.accounts.approve', $account) }}">
                                     @csrf
-                                    <button type="submit" class="font-medium text-accent hover:underline">{{ $account->status === \App\Enums\UserStatus::Pending ? '승인' : '다시 사용' }}</button>
+                                    <button type="submit" class="ac-mini ac-mini--accent">{{ $account->status === \App\Enums\UserStatus::Pending ? '승인' : '다시 사용' }}</button>
                                 </form>
                             @endif
                             @if ($account->status !== \App\Enums\UserStatus::Suspended && ! $me)
                                 <form method="post" action="{{ route('admin.accounts.suspend', $account) }}" x-data @submit="if (! confirm('{{ $account->status === \App\Enums\UserStatus::Pending ? '가입 신청을 거절' : '이용 정지' }}할까요?')) $event.preventDefault()">
                                     @csrf
-                                    <button type="submit" class="text-danger hover:underline">{{ $account->status === \App\Enums\UserStatus::Pending ? '거절' : '정지' }}</button>
+                                    <button type="submit" class="ac-mini ac-mini--danger">{{ $account->status === \App\Enums\UserStatus::Pending ? '거절' : '정지' }}</button>
                                 </form>
                             @endif
                         </span>

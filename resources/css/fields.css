@@ -1,4 +1,4 @@
-/* 선택 상자·날짜·시간 펼침 창 (resources/js/lib/fields.js). 고객 포털·관리자 공용 */
+/* 선택 상자·날짜·월·시간 펼침 창 (resources/js/lib/fields.js). 고객 포털·관리자 공용 */
 .fp {
     position: fixed;
     inset: auto;
@@ -83,6 +83,17 @@
     color: var(--color-sub);
 }
 
+.fp-month {
+    width: 240px;
+    padding: 12px;
+}
+
+.fp-month__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+}
+
 .fp-cal__grid {
     display: grid;
     grid-template-columns: repeat(7, 40px);
@@ -120,12 +131,13 @@
 }
 
 .fp-day:disabled,
+.fp-cal__move:disabled,
 .fp-text:disabled {
     color: #444;
     cursor: default;
 }
 
-.fp-cal__move:hover,
+.fp-cal__move:hover:not(:disabled),
 .fp-day:hover:not(:disabled),
 .fp-time__item:hover {
     background: var(--color-line);

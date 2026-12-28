@@ -45,7 +45,7 @@
             </div>
 
             <div class="shrink-0 lg:pb-6">
-                <button type="submit" class="w-full rounded-[10px] bg-accent px-7 py-4 text-base font-medium tracking-[-0.32px] whitespace-nowrap text-white hover:brightness-110 lg:w-auto">새 서브페이지 만들기</button>
+                <button type="submit" class="w-full h-11 rounded-lg bg-accent px-6 text-sm font-medium whitespace-nowrap text-white hover:brightness-110 lg:w-auto">새 서브페이지 만들기</button>
             </div>
         </form>
 
@@ -92,9 +92,9 @@
                                 @endif
                             </div>
                             <div class="flex w-full shrink-0 items-center gap-4 text-[13px] whitespace-nowrap lg:w-[200px] lg:justify-end">
-                                <a href="{{ route('admin.pages.edit', $page) }}" class="text-white hover:underline">편집</a>
+                                <a href="{{ route('admin.pages.edit', $page) }}" class="ac-mini">편집</a>
                                 @if ($viewable)
-                                    <a href="{{ url($page->path) }}" target="_blank" rel="noopener" class="text-sub hover:text-white">보기 ↗</a>
+                                    <a href="{{ url($page->path) }}" target="_blank" rel="noopener" class="ac-mini">보기 ↗</a>
                                 @else
                                     <span class="text-line-strong" title="주소에 가변 구간이 있어 바로 열 수 없습니다">보기 불가</span>
                                 @endif
@@ -103,7 +103,7 @@
                                         x-data @submit="if (! confirm(@js('‘'.$page->title.'’ 페이지를 삭제할까요? 되돌릴 수 없습니다.'))) $event.preventDefault()">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-danger hover:underline">삭제</button>
+                                        <button type="submit" class="ac-mini ac-mini--danger">삭제</button>
                                     </form>
                                 @else
                                     <span class="text-line-strong">삭제 불가</span>

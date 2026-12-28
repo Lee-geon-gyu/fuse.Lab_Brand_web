@@ -43,7 +43,7 @@
                         <a href="{{ url($page->path) }}" target="_blank" rel="noopener" class="text-[13px] whitespace-nowrap text-sub hover:text-white">{{ $page->is_published ? '사이트에서 보기' : '미리보기' }} ↗</a>
                     @endif
                     <button type="submit" form="page-form" x-show="tab !== 'source'"
-                        class="rounded-[10px] bg-accent px-7 py-4 text-base font-medium tracking-[-0.32px] whitespace-nowrap text-white hover:brightness-110">저장</button>
+                        class="h-11 rounded-lg bg-accent px-6 text-sm font-medium whitespace-nowrap text-white hover:brightness-110">저장</button>
                 </div>
             </div>
 
@@ -76,9 +76,9 @@
                                         </div>
                                         <div class="flex min-w-0 flex-1 flex-col gap-2">
                                             @if ($slot->type === 'text')
-                                                <input x-ref="slot{{ $slot->id }}" name="{{ $field }}" type="text" value="{{ $current }}" maxlength="{{ $typeLabels['text'][1] }}" class="{{ $fieldClass }}">
+                                                <input x-ref="slot{{ $slot->id }}" name="{{ $field }}" type="text" aria-label="{{ $slot->key }}" value="{{ $current }}" maxlength="{{ $typeLabels['text'][1] }}" class="{{ $fieldClass }}">
                                             @else
-                                                <textarea x-ref="slot{{ $slot->id }}" name="{{ $field }}" rows="{{ $isHtml ? 4 : 3 }}" maxlength="{{ $typeLabels[$slot->type][1] ?? 5000 }}"
+                                                <textarea x-ref="slot{{ $slot->id }}" name="{{ $field }}" aria-label="{{ $slot->key }}" rows="{{ $isHtml ? 4 : 3 }}" maxlength="{{ $typeLabels[$slot->type][1] ?? 5000 }}"
                                                     @class([$fieldClass, 'min-h-24 resize-y', 'font-mono !text-[13px]' => $isHtml])>{{ $current }}</textarea>
                                             @endif
                                             <p class="truncate text-xs text-muted" title="{{ $slot->default_value }}">기본값: {{ $slot->default_value === '' ? '(없음)' : $slot->default_value }}</p>
@@ -136,7 +136,7 @@
                                 <div class="{{ $row }}">
                                     <span class="{{ $label }}">공개</span>
                                     <div class="flex min-w-0 max-w-[640px] flex-1 flex-col gap-2 sm:pt-2">
-                                        <x-admin.toggle name="is_published" :checked="(bool) old('is_published', $page->is_published)" />
+                                        <x-admin.toggle name="is_published" label="페이지 노출" :checked="(bool) old('is_published', $page->is_published)" />
                                         <p class="text-xs text-muted">끄면 방문자에게는 404 이고 관리자만 미리볼 수 있습니다.</p>
                                     </div>
                                 </div>
@@ -193,7 +193,7 @@
                                     @error('source')<p class="text-[13px] leading-5 text-danger">{{ $message }}</p>@enderror
                                     <div class="flex items-center justify-between gap-4">
                                         <p class="text-xs text-muted">저장 전 Blade 문법을 검사하고, 바뀌기 전 내용은 백업에 남습니다.</p>
-                                        <button type="submit" class="rounded-[10px] bg-accent px-7 py-4 text-base font-medium tracking-[-0.32px] whitespace-nowrap text-white hover:brightness-110">소스 저장</button>
+                                        <button type="submit" class="h-11 rounded-lg bg-accent px-6 text-sm font-medium whitespace-nowrap text-white hover:brightness-110">소스 저장</button>
                                     </div>
                                 </form>
 

@@ -39,7 +39,7 @@
             </p>
         </div>
 
-        <x-admin.button class="w-full">로그인</x-admin.button>
+        <x-admin.button size="lg" class="w-full">로그인</x-admin.button>
     </form>
 
     <p class="flex gap-2 text-sm">

@@ -12,7 +12,7 @@
     $isAdmin = (bool) $user?->isAdmin();
     $accountUrl = $isAdmin ? route('admin.dashboard') : ($user ? route('customer.home') : route('login'));
 @endphp
-<header x-data="siteHeader" @keydown.escape.window="close()" @pageshow.window="$event.persisted && close()"
+<header x-data="siteHeader" @keydown.escape.window="leave()" @pageshow.window="$event.persisted && close()"
     @focusin="fold(false)" :class="folded && '-translate-y-full'"
     class="site-header fixed inset-x-0 top-0 z-50 h-20 bg-white/5 transition-[translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none">
     <div class="relative flex h-full items-center justify-between px-5 lg:px-15">
@@ -32,19 +32,19 @@
             <a href="{{ $accountUrl }}" class="p-2.5" aria-label="{{ $user ? ($isAdmin ? '관리자' : '마이페이지') : '로그인' }}">
                 <img src="{{ asset('images/ui/icon-user.svg') }}" alt="" width="24" height="24">
             </a>
-            <button type="button" class="p-2.5" @click.stop="toggle()" :aria-expanded="open" aria-controls="site-menu" aria-label="메뉴">
+            <button type="button" class="p-2.5" x-ref="menu" @click.stop="toggle()" :aria-expanded="open" aria-controls="site-menu" aria-label="메뉴">
                 <img src="{{ asset('images/ui/icon-menu.svg') }}" alt="" width="24" height="24">
             </button>
         </div>
     </div>
 
     {{-- MENU 패널 (345:10386). 시안 자리(top 27)는 아이콘과 겹쳐 헤더 바로 아래, 메뉴 버튼 오른쪽 끝에 맞춤 --}}
-    <div id="site-menu" x-cloak x-show="open" @click.outside="close()"
+    <div id="site-menu" x-cloak x-show="open" @click.outside="close()" @focusout="$event.relatedTarget && ! $el.contains($event.relatedTarget) && close()"
         x-transition:enter-start="-translate-y-2 scale-95 opacity-0" x-transition:leave-end="-translate-y-1 scale-95 opacity-0"
         class="origin-top-right transition-[opacity,translate,scale] duration-200 ease-out motion-reduce:transition-none absolute top-[calc(100%+8px)] right-5 flex w-[202px] flex-col gap-6 rounded-lg bg-black/60 px-3.5 py-3 backdrop-blur-[10px] lg:right-15">
         <div class="flex items-center justify-between">
             <p class="font-display text-xs font-bold text-white/40">MENU</p>
-            <button type="button" @click="close()" class="-m-1 p-1" aria-label="메뉴 닫기">
+            <button type="button" @click="leave()" class="-m-1 p-1" aria-label="메뉴 닫기">
                 <img src="{{ asset('images/ui/icon-close-circle.svg') }}" alt="" width="12" height="12">
             </button>
         </div>

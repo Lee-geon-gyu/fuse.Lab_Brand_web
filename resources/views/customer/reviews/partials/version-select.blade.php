@@ -1,7 +1,7 @@
 {{-- 버전 선택 (같은 제목의 다른 버전). 현재 버전 · 요청일을 보여주고 누르면 다른 버전으로 이동 --}}
 @props(['review', 'versions', 'project'])
-<div class="relative" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape.window="menu = false">
-    <button type="button" @click="menu = !menu" :aria-expanded="menu"
+<div class="relative" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape.window="if (menu) { menu = false; $refs.button.focus() }" @focusout="$event.relatedTarget && ! $el.contains($event.relatedTarget) && (menu = false)">
+    <button type="button" x-ref="button" @click="menu = !menu" :aria-expanded="menu"
         class="flex items-center gap-2.5 rounded-lg border border-line py-2 pr-3 pl-3.5 transition hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         <span class="font-mono text-[13px] font-medium whitespace-nowrap text-white">{{ $review->version }}</span>
         <span class="font-mono text-[13px] whitespace-nowrap text-muted">{{ $review->created_at?->format('m.d') }}</span>

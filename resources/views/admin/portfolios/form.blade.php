@@ -35,7 +35,7 @@
                     <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
                         <div class="flex items-center gap-3">
                             <span class="text-sm font-medium text-white">노출 여부</span>
-                            <x-admin.toggle name="is_published" :checked="$published" />
+                            <x-admin.toggle name="is_published" label="노출" :checked="$published" />
                             <span class="text-sm text-sub">노출</span>
                         </div>
                     </div>
@@ -154,7 +154,7 @@
             <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line-strong pt-6">
                 <div class="flex items-center gap-6 text-sm">
                     @if ($editing)
-                        <button type="submit" form="portfolio-delete" class="text-danger hover:underline" x-on:click="confirm('이 포트폴리오를 삭제할까요?') || $event.preventDefault()">삭제</button>
+                        <button type="submit" form="portfolio-delete" class="ac-btn ac-btn--danger" x-on:click="confirm('이 포트폴리오를 삭제할까요?') || $event.preventDefault()">삭제</button>
                         @if (Route::has('portfolio.show'))
                             <a href="{{ route('portfolio.show', $portfolio) }}" target="_blank" rel="noopener" class="text-sub hover:text-white">사이트에서 보기 ↗</a>
                         @endif

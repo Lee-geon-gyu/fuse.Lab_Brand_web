@@ -43,13 +43,13 @@
 </aside>
 
 {{-- 좁은 화면: 위쪽 막대 --}}
-<div x-data="{ open: false }" class="sticky top-0 z-30 border-b border-line bg-black lg:hidden">
+<div x-data="{ open: false }" @keydown.escape.window="if (open) { open = false; $refs.menu.focus() }" class="sticky top-0 z-30 border-b border-line bg-black lg:hidden">
     <div class="flex h-14 items-center justify-between px-5">
         <a href="{{ route('admin.dashboard') }}" class="flex items-baseline gap-2 whitespace-nowrap">
             <span class="font-display text-2xl font-semibold tracking-[-0.5px] text-white">fuse.lab</span>
             <span class="font-mono text-[10px] font-medium tracking-[1px] text-accent">ADMIN</span>
         </a>
-        <button type="button" class="px-2 py-1 text-sm text-sub hover:text-white" :aria-expanded="open" aria-controls="admin-menu-mobile" @click="open = ! open" x-text="open ? '닫기 ×' : '메뉴 ≡'">메뉴 ≡</button>
+        <button type="button" class="px-2 py-1 text-sm text-sub hover:text-white" x-ref="menu" :aria-expanded="open" aria-controls="admin-menu-mobile" @click="open = ! open" x-text="open ? '닫기 ×' : '메뉴 ≡'">메뉴 ≡</button>
     </div>
     <div id="admin-menu-mobile" x-show="open" x-cloak class="flex flex-col gap-1 border-t border-line px-5 pt-2 pb-5">
         @foreach ($items as $item)

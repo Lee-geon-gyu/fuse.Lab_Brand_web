@@ -25,11 +25,12 @@
     @endisset
 </head>
 <body class="@yield('body-class')">
+    <x-skip-link />
     @section('header')
         <x-site.header />
     @show
 
-    <main id="content">
+    <main id="content" tabindex="-1">
         @yield('content')
     </main>
     @isset($page)

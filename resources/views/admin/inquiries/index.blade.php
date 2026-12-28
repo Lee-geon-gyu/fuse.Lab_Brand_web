@@ -32,20 +32,26 @@
                         class="min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-muted focus:outline-none">
                 </label>
                 <x-admin.button variant="outline">검색</x-admin.button>
-                <a href="{{ route('admin.inquiries.index') }}" class="text-[13px] whitespace-nowrap text-sub hover:text-white">초기화</a>
+                <a href="{{ route('admin.inquiries.index') }}" class="ac-btn ac-btn--outline">초기화</a>
             </form>
         </div>
 
         <div class="flex flex-col gap-10 xl:flex-row xl:items-start xl:gap-0">
+            @php
+                // 상세가 옆에 열리면 목록이 좁아지므로 넓은 화면에서만 나머지 칸을 보임
+                $wideOnly = $selected ? 'xl:hidden min-[112.5rem]:block' : '';
+                $phoneOnly = $selected ? 'min-[112.5rem]:block' : 'xl:block';
+                $dateOnly = $selected ? 'xl:hidden min-[90rem]:block' : '';
+            @endphp
             <div class="flex min-w-0 flex-1 flex-col gap-8 xl:pr-10">
                 <div class="flex flex-col">
                     <div class="flex items-center gap-4 border-b border-line-strong px-3 pt-3.5 pb-3 text-xs whitespace-nowrap text-muted sm:gap-6">
                         <span class="w-8 shrink-0">no.</span>
                         <span class="w-16 shrink-0">이름</span>
-                        <span class="hidden w-[110px] shrink-0 md:block">회사</span>
-                        <span class="hidden w-28 shrink-0 lg:block">연락처</span>
+                        <span class="hidden w-[110px] shrink-0 md:block {{ $wideOnly }}">회사</span>
+                        <span class="hidden w-28 shrink-0 {{ $phoneOnly }}">연락처</span>
                         <span class="min-w-0 flex-1">문의 내용</span>
-                        <span class="hidden w-12 shrink-0 sm:block">접수일</span>
+                        <span class="hidden w-12 shrink-0 sm:block {{ $dateOnly }}">접수일</span>
                         <span class="w-[84px] shrink-0">상태</span>
                     </div>
                     @forelse ($inquiries as $inquiry)
@@ -55,10 +61,10 @@
                             @class(['flex items-center gap-4 px-3 py-[18px] whitespace-nowrap sm:gap-6', 'border-l-2 border-accent bg-surface-2' => $active, 'border-b border-line hover:bg-surface-2' => ! $active])>
                             <span class="w-8 shrink-0 truncate font-mono text-[13px] text-sub">{{ $inquiry->id }}</span>
                             <span class="w-16 shrink-0 truncate text-sm text-white" title="{{ $inquiry->name }}">{{ $inquiry->name }}</span>
-                            <span class="hidden w-[110px] shrink-0 truncate text-sm text-white md:block" title="{{ $inquiry->company }}">{{ $inquiry->company ?: '—' }}</span>
-                            <span class="hidden w-28 shrink-0 truncate font-mono text-[13px] text-sub lg:block">{{ $inquiry->phone ?: '—' }}</span>
+                            <span class="hidden w-[110px] shrink-0 truncate text-sm text-white md:block {{ $wideOnly }}" title="{{ $inquiry->company }}">{{ $inquiry->company ?: '—' }}</span>
+                            <span class="hidden w-28 shrink-0 truncate font-mono text-[13px] text-sub {{ $phoneOnly }}">{{ $inquiry->phone ?: '—' }}</span>
                             <span class="min-w-0 flex-1 truncate text-sm text-white" title="{{ $inquiry->message }}">{{ $inquiry->message }}</span>
-                            <span class="hidden w-12 shrink-0 truncate font-mono text-[13px] text-sub sm:block">{{ $inquiry->created_at->format('m.d') }}</span>
+                            <span class="hidden w-12 shrink-0 truncate font-mono text-[13px] text-sub sm:block {{ $dateOnly }}">{{ $inquiry->created_at->format('m.d') }}</span>
                             <span class="flex w-[84px] shrink-0 items-center"><x-admin.inquiry-status :status="$inquiry->status" /></span>
                         </a>
                     @empty
@@ -71,10 +77,10 @@
             </div>
 
             @if ($selected)
-                <aside id="inquiry-detail" aria-label="견적문의 상세" class="flex w-full shrink-0 flex-col gap-7 border-line pt-2 xl:w-[520px] xl:border-l xl:pl-10">
+                <aside id="inquiry-detail" aria-label="견적문의 상세" class="flex w-full shrink-0 flex-col gap-7 border-line pt-2 xl:w-[420px] min-[112.5rem]:w-[520px] xl:border-l xl:pl-10">
                     <div class="flex items-center justify-between text-[13px]">
                         <p class="font-mono text-xs tracking-[1px] text-accent">NO. {{ $selected->id }}</p>
-                        <a href="{{ route('admin.inquiries.index', $keep(['page' => $filters['page'] ?? null])) }}" class="text-sub hover:text-white">닫기 ×</a>
+                        <a href="{{ route('admin.inquiries.index', $keep(['page' => $filters['page'] ?? null])) }}" class="ac-mini">닫기 ×</a>
                     </div>
                     <h2 class="text-[28px] font-medium tracking-[-0.5px] text-white">{{ $selected->name }} 님의 문의</h2>
 
@@ -137,7 +143,7 @@
                         <form method="post" action="{{ route('admin.inquiries.destroy', ['inquiry' => $selected] + $filters) }}" x-data @submit="if (! confirm('이 견적문의를 삭제할까요?')) $event.preventDefault()">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="text-sm text-danger hover:underline">삭제</button>
+                            <button type="submit" class="ac-btn ac-btn--danger">삭제</button>
                         </form>
                     </div>
                 </aside>

@@ -24,8 +24,8 @@
 
     $label = 'text-sm font-medium text-white';
     $field = 'h-[52px] w-full border-b border-white/30 bg-transparent text-base tracking-[-0.32px] text-white outline-none placeholder:text-white/40 focus:border-accent';
-    $outline = 'inline-flex items-center justify-center rounded-[10px] border border-white/60 px-7 py-4 text-base font-medium tracking-[-0.32px] whitespace-nowrap text-white hover:bg-white/10';
-    $primary = 'inline-flex items-center justify-center rounded-[10px] bg-accent px-7 py-4 text-base font-medium tracking-[-0.32px] whitespace-nowrap text-white hover:brightness-110';
+    $outline = 'inline-flex items-center justify-center h-11 rounded-lg border border-white/60 px-6 text-sm font-medium whitespace-nowrap text-white hover:bg-white/10';
+    $primary = 'inline-flex items-center justify-center h-11 rounded-lg bg-accent px-6 text-sm font-medium whitespace-nowrap text-white hover:brightness-110';
 @endphp
 
 @section('content')
@@ -122,9 +122,9 @@
                 </label>
 
                 <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
-                    <button type="submit" form="chatbot-reset" class="text-sm text-danger hover:underline" @click="if (! confirm('저장한 설정과 임시저장을 지우고 기본값으로 되돌릴까요?')) $event.preventDefault()">기본값으로 초기화</button>
+                    <button type="submit" form="chatbot-reset" class="ac-btn ac-btn--danger" @click="if (! confirm('저장한 설정과 임시저장을 지우고 기본값으로 되돌릴까요?')) $event.preventDefault()">기본값으로 초기화</button>
                     <div class="flex flex-wrap items-center gap-3">
-                        <button type="button" class="text-sm text-sub hover:text-white" @click="cancel">취소</button>
+                        <button type="button" class="ac-btn ac-btn--outline" @click="cancel">취소</button>
                         <button type="submit" name="intent" value="draft" class="{{ $outline }}">임시저장</button>
                         <button type="submit" name="intent" value="save" class="{{ $primary }}">저장</button>
                     </div>
@@ -168,7 +168,7 @@
                     </div>
                     <div class="flex items-center gap-4 pb-6">
                         @if ($isConnected)
-                            <button type="submit" form="chatbot-ai-delete" class="text-[13px] text-danger hover:underline" @click="if (! confirm('저장된 API 키를 삭제할까요? 이후에는 규칙 기반 응답으로 답합니다.')) $event.preventDefault()">키 삭제</button>
+                            <button type="submit" form="chatbot-ai-delete" class="ac-btn ac-btn--danger" @click="if (! confirm('저장된 API 키를 삭제할까요? 이후에는 규칙 기반 응답으로 답합니다.')) $event.preventDefault()">키 삭제</button>
                         @endif
                         <button type="submit" class="{{ $primary }}">저장</button>
                     </div>

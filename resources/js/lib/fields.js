@@ -1,7 +1,8 @@
-// 선택 상자·날짜·시간 입력의 펼침 창 (고객 포털·관리자). 값은 원래 입력칸이 그대로 가지므로 폼 전송·검증·x-model 은 손대지 않아도 됨
+// 선택 상자·날짜·월·시간 입력의 펼침 창 (고객 포털·관리자). 값은 원래 입력칸이 그대로 가지므로 폼 전송·검증·x-model 은 손대지 않아도 됨
+import { cycle } from './focus';
 import { markDirty } from './forms';
 
-const DATES = 'input[type="date"], input[type="datetime-local"], input[type="time"]';
+const DATES = 'input[type="date"], input[type="datetime-local"], input[type="time"], input[type="month"]';
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 const PREV = 'M10 3 5 8l5 5';
 const NEXT = 'm6 3 5 5-5 5';
@@ -23,6 +24,13 @@ function el(tag, className, text, attributes = {}) {
     if (tag === 'button') node.type = 'button';
     for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
     return node;
+}
+
+function arrowButton(path, label, run) {
+    const button = el('button', 'fp-cal__move', undefined, { 'aria-label': label });
+    button.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${path}"/></svg>`;
+    button.addEventListener('click', run);
+    return button;
 }
 
 /** 값을 넣고 직접 입력한 것과 같은 이벤트를 보냄 */
@@ -120,7 +128,68 @@ function openSelect(select) {
     focusRow(active);
 }
 
+function openMonth(input, byKeyboard) {
+    const now = iso(new Date()).slice(0, 7);
+    const blocked = (value) => Boolean((input.min && value < input.min) || (input.max && value > input.max));
+    let [year, month] = (input.value || now).split('-').map(Number);
+    const panel = el('div', 'fp fp-date', undefined, { role: 'dialog', id: 'field-panel', 'aria-label': '월 선택' });
+    const body = el('div', 'fp-month');
+    const pick = (value) => {
+        opened.close(true);
+        commit(input, value);
+    };
+
+    const draw = (focus = '') => {
+        const arrow = (path, label, by, edge) => {
+            const button = arrowButton(path, label, () => {
+                year += by;
+                draw(label);
+            });
+            button.disabled = blocked(`${year + by}-${edge}`);
+            return button;
+        };
+        const head = el('div', 'fp-cal__head');
+        head.append(arrow(PREV, '이전 해', -1, '12'), el('p', 'fp-cal__title', year, { 'aria-live': 'polite' }), arrow(NEXT, '다음 해', 1, '01'));
+        const grid = el('div', 'fp-month__grid');
+        for (let i = 1; i <= 12; i++) {
+            const value = `${year}-${pad(i)}`;
+            const button = el('button', 'fp-day', `${i}월`, { 'aria-label': `${year}년 ${i}월`, 'aria-pressed': value === input.value, tabindex: i === month ? 0 : -1 });
+            button.classList.toggle('is-today', value === now);
+            button.disabled = blocked(value);
+            button.addEventListener('click', () => pick(value));
+            grid.append(button);
+        }
+        grid.addEventListener('keydown', (event) => {
+            const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3, PageUp: -12, PageDown: 12 }[event.key];
+            if (!by) return;
+            event.preventDefault();
+            const next = new Date(year, month - 1 + by, 1);
+            if (blocked(iso(next).slice(0, 7))) return;
+            [year, month] = [next.getFullYear(), next.getMonth() + 1];
+            draw('grid');
+        });
+        body.replaceChildren(head, grid);
+        // 해를 옮겨 고를 수 없는 달에 멈추면 Tab 으로 들어갈 칸이 없어지므로 고를 수 있는 첫 달로 옮김
+        if (!grid.querySelector('[tabindex="0"]:enabled')) grid.querySelector('button:enabled')?.setAttribute('tabindex', 0);
+        if (!focus) return;
+        const target = focus === 'grid' ? null : head.querySelector(`[aria-label="${focus}"]:enabled`);
+        (target ?? grid.querySelector('[tabindex="0"]:enabled'))?.focus();
+    };
+
+    const foot = el('div', 'fp-date__foot');
+    const today = el('button', 'fp-text', '이번 달');
+    today.disabled = blocked(now);
+    today.addEventListener('click', () => pick(now));
+    foot.append(today);
+    panel.append(body, foot);
+    draw();
+    show(input, panel);
+    if (byKeyboard) body.querySelector('.fp-day[tabindex="0"]:enabled')?.focus();
+}
+
 function openDate(input, byKeyboard) {
+    // 월 입력을 지원하지 않는 브라우저는 input.type 이 text 라서 속성으로 구분
+    if (input.getAttribute('type') === 'month') return openMonth(input, byKeyboard);
     const hasDay = input.type !== 'time';
     const hasTime = input.type !== 'date';
     const now = new Date();
@@ -142,16 +211,11 @@ function openDate(input, byKeyboard) {
     const drawCalendar = (focus = false) => {
         const [year, month] = [cursor.getFullYear(), cursor.getMonth()];
         const head = el('div', 'fp-cal__head');
-        const arrow = (path, label, by) => {
-            const button = el('button', 'fp-cal__move', undefined, { 'aria-label': label });
-            button.innerHTML = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="${path}"/></svg>`;
-            button.addEventListener('click', () => {
-                cursor = new Date(year, month + by, 1);
-                drawCalendar();
-                calendar.querySelector(`[aria-label="${label}"]`).focus();
-            });
-            return button;
-        };
+        const arrow = (path, label, by) => arrowButton(path, label, () => {
+            cursor = new Date(year, month + by, 1);
+            drawCalendar();
+            calendar.querySelector(`[aria-label="${label}"]`).focus();
+        });
         head.append(arrow(PREV, '이전 달', -1), el('p', 'fp-cal__title', `${year}.${pad(month + 1)}`, { 'aria-live': 'polite' }), arrow(NEXT, '다음 달', 1));
 
         const grid = el('div', 'fp-cal__grid');
@@ -286,6 +350,13 @@ export function startFields() {
             event.stopPropagation();
             return opened.close(true);
         }
+        // 날짜·월 창: Tab 으로 입력칸에서 창 안으로 들어가고 그 안에서 돌다가 Esc 로 나옴
+        if (inside && !opened.key && event.key === 'Tab') {
+            if (field !== opened.field) return cycle(opened.panel, event);
+            if (event.shiftKey) return opened.close();
+            event.preventDefault();
+            return opened.panel.querySelector('.fp-day[tabindex="0"]:enabled, .fp-time__item[tabindex="0"], button:enabled')?.focus();
+        }
         if (opened?.key && field === opened.field) {
             if (event.key === 'Tab') return opened.close();
             if (opened.key(event)) {
@@ -294,11 +365,15 @@ export function startFields() {
             }
             return;
         }
-        if (!field.matches?.(`select, ${DATES}`) || !custom(field) || field.size > 1) return;
+        if (!field.matches?.(`select, ${DATES}`) || !custom(field) || (field.matches('select') && field.size > 1)) return;
         const drop = event.key === 'F4' || (event.altKey && event.key === 'ArrowDown');
         if (field.matches('select') ? drop || event.key === ' ' || event.key === 'Enter' : drop || event.key === ' ') {
             event.preventDefault();
             field.matches('select') ? openSelect(field) : openDate(field, true);
+        } else if (field.matches('input[type="month"]') && event.key !== 'Tab' && !event.ctrlKey && !event.metaKey) {
+            // 직접 타이핑하면 '0002년' 같은 중간 값으로 화면이 넘어가므로 창에서만 고르게 함
+            event.preventDefault();
+            if (event.key === 'Enter' || event.key === 'ArrowDown') openDate(field, true);
         }
     }, true);
 

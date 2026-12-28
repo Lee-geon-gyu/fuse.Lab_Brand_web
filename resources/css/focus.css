@@ -1,0 +1,36 @@
+/* 키보드 초점 표시 (전 영역 공용). 어떤 배경에서도 보이게 흰 선 + 검은 띠로 그리고, 마우스로 누를 때는 나타나지 않음 */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible,
+label:has(> input[type='file']:focus-visible) {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #000;
+}
+
+main:focus,
+main:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+/* 메뉴를 건너뛰는 첫 번째 링크. Tab 을 눌렀을 때만 보임 */
+.skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 300;
+    padding: 12px 20px;
+    border-radius: 8px;
+    background: #fff;
+    color: #111;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.skip-link:not(:focus) {
+    clip-path: inset(50%);
+    pointer-events: none;
+}

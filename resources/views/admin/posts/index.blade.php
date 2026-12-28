@@ -37,7 +37,7 @@
                         <option value="{{ $value }}" @selected(request('field', 'all') === $value)>{{ $label }}</option>
                     @endforeach
                 </x-admin.select>
-                <label class="flex w-full items-center gap-3 border-b border-line-strong py-2.5 sm:w-[360px]">
+                <label class="flex w-full items-center gap-3 border-b border-line-strong py-2.5 focus-within:border-white sm:w-[360px]">
                     <span class="text-[15px] text-muted" aria-hidden="true">⌕</span>
                     <input type="search" name="q" value="{{ request('q') }}" placeholder="검색어를 입력하세요" aria-label="검색어" class="min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-muted focus:outline-none">
                 </label>
@@ -60,9 +60,9 @@
             <div class="ac-bulk" x-show="count > 0" x-cloak>
                 <span class="text-sm font-medium text-accent" x-text="count + '개 선택'"></span>
                 <span class="text-line-strong">|</span>
-                <button type="submit" name="action" value="show" class="text-white">노출</button>
-                <button type="submit" name="action" value="hide" class="text-white">숨김</button>
-                <button type="submit" name="action" value="delete" class="text-danger" x-on:click="confirm('선택한 글을 삭제할까요?') || $event.preventDefault()">삭제</button>
+                <button type="submit" name="action" value="show" class="ac-mini">노출</button>
+                <button type="submit" name="action" value="hide" class="ac-mini">숨김</button>
+                <button type="submit" name="action" value="delete" class="ac-mini ac-mini--danger" x-on:click="confirm('선택한 글을 삭제할까요?') || $event.preventDefault()">삭제</button>
             </div>
 
             <div class="overflow-x-auto">
@@ -102,11 +102,11 @@
                             <p class="ac-cell ac-mono w-[96px] text-[13px] text-sub">{{ ($post->published_at ?? $post->created_at)->format('Y.m.d') }}</p>
                             <p class="ac-cell ac-mono w-[48px] text-right text-[13px] text-sub">{{ number_format($post->views) }}</p>
                             <div class="flex w-[48px] shrink-0 items-center justify-center">
-                                <x-admin.toggle :name="'visible_'.$post->id" :checked="$post->status !== \App\Enums\PostStatus::Draft"
+                                <x-admin.toggle :name="'visible_'.$post->id" :label="$post->title.' 노출'" :checked="$post->status !== \App\Enums\PostStatus::Draft"
                                     x-data="visibilityToggle({{ \Illuminate\Support\Js::from(route('admin.posts.visibility', $post)) }})" x-on:change="save($event)" />
                             </div>
                             <div class="flex w-[40px] shrink-0 items-center justify-end">
-                                <button type="submit" name="_method" value="DELETE" formaction="{{ route('admin.posts.destroy', $post) }}" class="text-[13px] text-muted hover:text-danger"
+                                <button type="submit" name="_method" value="DELETE" formaction="{{ route('admin.posts.destroy', $post) }}" class="ac-mini ac-mini--danger"
                                     x-on:click="confirm('이 글을 삭제할까요?') || $event.preventDefault()">삭제</button>
                             </div>
                         </div>

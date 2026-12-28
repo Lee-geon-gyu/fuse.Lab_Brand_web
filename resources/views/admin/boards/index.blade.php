@@ -76,7 +76,7 @@
                         <p class="ac-cell w-[140px] text-sm text-white" title="{{ $board->key }}">{{ $board->key }}</p>
                         <div class="ac-cell ac-cell--grow flex items-center gap-4">
                             <input form="{{ $fid }}-update" name="name" value="{{ old('name_'.$board->id, $board->name) }}" required maxlength="100" aria-label="{{ $board->key }} 이름" class="ac-input ac-input--sm !w-[240px] min-w-0 max-w-full">
-                            <button type="submit" form="{{ $fid }}-update" class="shrink-0 text-[13px] text-white hover:underline">이름 저장</button>
+                            <button type="submit" form="{{ $fid }}-update" class="ac-mini shrink-0">이름 저장</button>
                         </div>
                         <div class="ac-cell w-[120px]">
                             <span @class(['ac-pill', 'ac-pill--accent' => $isPortfolio])>{{ $board->type->label() }}</span>
@@ -84,14 +84,14 @@
                         <p class="ac-cell w-[80px] text-right text-sm text-white">{{ $count }}{{ $isTable ? '행' : '건' }}</p>
                         <div class="ac-cell flex w-[140px] items-center justify-end gap-3 text-[13px]">
                             @if ($isTable)
-                                <a href="{{ route('admin.boards.table.edit', $board) }}" class="text-white hover:underline">표 편집</a>
+                                <a href="{{ route('admin.boards.table.edit', $board) }}" class="ac-mini">표 편집</a>
                             @endif
                             @if ($board->is_system)
                                 <span class="text-line-strong">삭제 불가</span>
                             @else
                                 <form method="post" action="{{ route('admin.boards.destroy', $board) }}">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="text-danger hover:underline"
+                                    <button type="submit" class="ac-mini ac-mini--danger"
                                         x-data x-on:click="confirm({{ \Illuminate\Support\Js::from('게시판 '.$board->name.' 을(를) 삭제할까요? 글·첨부·표 데이터가 함께 삭제됩니다.') }}) || $event.preventDefault()">삭제</button>
                                 </form>
                             @endif

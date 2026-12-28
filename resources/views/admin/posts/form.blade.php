@@ -74,7 +74,7 @@
                                     <a href="{{ $file->url() }}" target="_blank" rel="noopener" class="min-w-0 flex-1 truncate font-mono text-[13px] text-white hover:underline" :class="removed && 'line-through opacity-50'" title="{{ $file->original_name }}">{{ $file->original_name }}</a>
                                     <span class="shrink-0 font-mono text-xs text-muted">{{ \Illuminate\Support\Number::fileSize($file->size) }}</span>
                                     <input type="hidden" name="remove_attachments[]" value="{{ $file->id }}" :disabled="!removed">
-                                    <button type="button" class="shrink-0 text-[13px] text-muted hover:text-danger" x-on:click="removed = !removed" data-touch x-text="removed ? '취소' : '삭제'">삭제</button>
+                                    <button type="button" class="ac-mini ac-mini--danger shrink-0" x-on:click="removed = !removed" data-touch x-text="removed ? '취소' : '삭제'">삭제</button>
                                 </li>
                             @endforeach
                             <template x-for="f in files" :key="f.name + f.size">
@@ -97,7 +97,7 @@
                     <div class="flex flex-col gap-2.5">
                         <p class="text-[13px] text-muted">노출 여부</p>
                         <div class="flex items-center gap-3">
-                            <x-admin.toggle name="visible" :checked="(bool) $visible" />
+                            <x-admin.toggle name="visible" label="노출" :checked="(bool) $visible" />
                             <span class="text-sm text-white">노출</span>
                         </div>
                     </div>
@@ -145,7 +145,7 @@
                     <div class="flex flex-col gap-2.5">
                         <p class="text-[13px] text-muted">상단 고정</p>
                         <div class="flex items-center gap-3">
-                            <x-admin.toggle name="is_pinned" :checked="(bool) old('is_pinned', $post->is_pinned)" />
+                            <x-admin.toggle name="is_pinned" label="목록 맨 위에 고정" :checked="(bool) old('is_pinned', $post->is_pinned)" />
                             <span class="text-sm text-white">목록 맨 위에 고정</span>
                         </div>
                     </div>
@@ -155,11 +155,11 @@
             <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line-strong pt-6">
                 <div>
                     @if ($editing)
-                        <button type="submit" form="post-delete" class="text-sm text-danger hover:underline" x-on:click="confirm('이 글을 삭제할까요?') || $event.preventDefault()">삭제</button>
+                        <button type="submit" form="post-delete" class="ac-btn ac-btn--danger" x-on:click="confirm('이 글을 삭제할까요?') || $event.preventDefault()">삭제</button>
                     @endif
                 </div>
                 <div class="flex items-center gap-3">
-                    <a href="{{ $listUrl }}" class="text-sm text-sub hover:text-white">취소</a>
+                    <a href="{{ $listUrl }}" class="ac-btn ac-btn--outline">취소</a>
                     <button type="submit" name="intent" value="draft" class="ac-btn ac-btn--outline">임시저장</button>
                     <button type="submit" name="intent" value="save" class="ac-btn">저장</button>
                 </div>

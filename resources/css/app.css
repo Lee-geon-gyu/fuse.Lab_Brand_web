@@ -44,6 +44,7 @@
 @import './admin.css';
 @import './customer.css';
 @import './fields.css';
+@import './focus.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

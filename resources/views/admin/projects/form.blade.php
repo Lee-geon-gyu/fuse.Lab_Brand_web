@@ -152,7 +152,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
             <div>
                 @if ($editing)
-                    <button type="submit" form="project-delete" class="pj-link-danger" onclick="return confirm('프로젝트와 단계·업데이트·산출물·확인 요청이 모두 삭제됩니다. 삭제할까요?')">삭제</button>
+                    <button type="submit" form="project-delete" class="ac-btn ac-btn--danger" onclick="return confirm('프로젝트와 단계·업데이트·산출물·확인 요청이 모두 삭제됩니다. 삭제할까요?')">삭제</button>
                 @endif
             </div>
             <div class="flex gap-3">

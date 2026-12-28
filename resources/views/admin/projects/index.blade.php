@@ -24,13 +24,13 @@
             @if ($status)
                 <input type="hidden" name="status" value="{{ $status->value }}">
             @endif
-            <label class="flex min-w-0 flex-1 items-center gap-2 border-b border-line-strong sm:w-[320px] sm:flex-none">
+            <label class="flex min-w-0 flex-1 items-center gap-2 border-b border-line-strong focus-within:border-white sm:w-[320px] sm:flex-none">
                 <span class="text-sm text-muted" aria-hidden="true">⌕</span>
                 <input type="search" name="q" value="{{ $q }}" placeholder="고객 · 프로젝트명 검색" aria-label="검색" class="min-w-0 flex-1 bg-transparent py-3 text-sm text-white placeholder:text-muted focus:outline-none">
             </label>
             <button type="submit" class="pj-btn pj-btn-ghost">검색</button>
             @if ($q !== '' || $status)
-                <a href="{{ route('admin.projects.index') }}" class="pj-link">초기화</a>
+                <a href="{{ route('admin.projects.index') }}" class="pj-btn pj-btn-ghost">초기화</a>
             @endif
         </form>
     </div>

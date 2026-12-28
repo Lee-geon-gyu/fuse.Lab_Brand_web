@@ -59,7 +59,11 @@
                     </div>
                     <div class="-my-3 -mr-3 flex items-center self-center whitespace-nowrap">
                         <a href="{{ route('admin.dashboard', ['month' => $month->subMonth()->format('Y-m')]) }}" aria-label="이전 달" class="grid size-11 place-items-center rounded-lg text-sub hover:bg-white/10 hover:text-white"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></a>
-                        <p class="font-mono text-[13px] text-white">{{ $month->format('Y.m') }}</p>
+                        <form method="get" action="{{ route('admin.dashboard') }}" class="relative flex h-11 items-center rounded-lg px-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-white hover:bg-white/10">
+                            <span class="font-mono text-[13px] text-white" aria-hidden="true">{{ $month->format('Y.m') }}</span>
+                            <input type="month" name="month" value="{{ $month->format('Y-m') }}" max="{{ now()->format('Y-m') }}" required autocomplete="off" aria-label="조회할 달 선택"
+                                class="absolute inset-0 size-full cursor-pointer opacity-0" onchange="if (this.value) { this.form.requestSubmit(); this.value = this.defaultValue }">
+                        </form>
                         @if ($isCurrentMonth)
                             <span aria-hidden="true" class="grid size-11 place-items-center rounded-lg text-line-strong"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></span>
                         @else
@@ -117,21 +121,21 @@
                     <a href="{{ route('admin.inquiries.index') }}" class="text-[13px] whitespace-nowrap text-sub hover:text-white">전체 보기 →</a>
                 </div>
                 <div class="flex flex-col">
-                    <div class="flex items-center gap-4 border-b border-line-strong pt-3.5 pb-3 text-xs whitespace-nowrap text-muted sm:gap-6">
+                    <div class="flex items-center gap-4 border-b border-line-strong px-3 pt-3.5 pb-3 text-xs whitespace-nowrap text-muted sm:gap-6">
                         <span class="w-8 shrink-0">no.</span>
                         <span class="w-16 shrink-0">작성자</span>
-                        <span class="hidden w-[100px] shrink-0 sm:block xl:hidden 2xl:block">회사명</span>
+                        <span class="hidden w-[100px] shrink-0 sm:block xl:hidden min-[106rem]:block">회사명</span>
                         <span class="min-w-0 flex-1">문의내용</span>
-                        <span class="hidden w-12 shrink-0 sm:block">접수일</span>
+                        <span class="hidden w-12 shrink-0 sm:block xl:hidden min-[90rem]:block">접수일</span>
                         <span class="w-20 shrink-0">상태</span>
                     </div>
                     @forelse ($recentInquiries as $inquiry)
-                        <a href="{{ route('admin.inquiries.show', $inquiry) }}" class="flex items-center gap-4 border-b border-line py-[18px] whitespace-nowrap hover:bg-surface-2 sm:gap-6">
+                        <a href="{{ route('admin.inquiries.show', $inquiry) }}" class="flex items-center gap-4 border-b border-line px-3 py-[18px] whitespace-nowrap hover:bg-surface-2 sm:gap-6">
                             <span class="w-8 shrink-0 truncate font-mono text-[13px] text-sub">{{ $inquiry->id }}</span>
                             <span class="w-16 shrink-0 truncate text-sm text-white" title="{{ $inquiry->name }}">{{ $inquiry->name }}</span>
-                            <span class="hidden w-[100px] shrink-0 truncate text-sm text-white sm:block xl:hidden 2xl:block" title="{{ $inquiry->company }}">{{ $inquiry->company ?: '—' }}</span>
+                            <span class="hidden w-[100px] shrink-0 truncate text-sm text-white sm:block xl:hidden min-[106rem]:block" title="{{ $inquiry->company }}">{{ $inquiry->company ?: '—' }}</span>
                             <span class="min-w-0 flex-1 truncate text-sm text-white" title="{{ $inquiry->message }}">{{ $inquiry->message }}</span>
-                            <span class="hidden w-12 shrink-0 truncate font-mono text-[13px] text-sub sm:block">{{ $inquiry->created_at->format('m.d') }}</span>
+                            <span class="hidden w-12 shrink-0 truncate font-mono text-[13px] text-sub sm:block xl:hidden min-[90rem]:block">{{ $inquiry->created_at->format('m.d') }}</span>
                             <span class="flex w-20 shrink-0 items-center"><x-admin.inquiry-status :status="$inquiry->status" /></span>
                         </a>
                     @empty
@@ -151,7 +155,7 @@
                     @endif
                 </div>
                 <div class="flex flex-col">
-                    <div class="flex items-center gap-4 border-b border-line-strong pt-3.5 pb-3 text-xs whitespace-nowrap text-muted sm:gap-6">
+                    <div class="flex items-center gap-4 border-b border-line-strong px-3 pt-3.5 pb-3 text-xs whitespace-nowrap text-muted sm:gap-6">
                         <span class="w-8 shrink-0">no.</span>
                         <span class="hidden w-24 shrink-0 sm:block">게시판</span>
                         <span class="min-w-0 flex-1">제목</span>
@@ -169,7 +173,7 @@
                                 default => null,
                             };
                         @endphp
-                        <{{ $editUrl ? 'a' : 'div' }} @if ($editUrl) href="{{ $editUrl }}" @endif class="flex items-center gap-4 border-b border-line py-[18px] whitespace-nowrap hover:bg-surface-2 sm:gap-6">
+                        <{{ $editUrl ? 'a' : 'div' }} @if ($editUrl) href="{{ $editUrl }}" @endif class="flex items-center gap-4 border-b border-line px-3 py-[18px] whitespace-nowrap hover:bg-surface-2 sm:gap-6">
                             <span class="w-8 shrink-0 truncate font-mono text-[13px] text-sub">{{ $post->id }}</span>
                             <span class="hidden w-24 shrink-0 truncate text-sm text-white sm:block" title="{{ $post->board?->name }}">{{ $post->board?->name ?? '—' }}</span>
                             <span class="min-w-0 flex-1 truncate text-sm text-white" title="{{ $post->title }}">{{ $post->title }}</span>

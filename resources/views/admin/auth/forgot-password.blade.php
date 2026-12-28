@@ -21,7 +21,7 @@
         @csrf
         <x-admin.input label="가입한 이메일" name="email" type="email" placeholder="manager@fuselab.kr" autocomplete="email" autofocus required :mark="false"
             hint="가입한 이메일로 비밀번호 재설정 링크를 보내 드립니다" />
-        <x-admin.button class="w-full">재설정 메일 받기</x-admin.button>
+        <x-admin.button size="lg" class="w-full">재설정 메일 받기</x-admin.button>
     </form>
 
     <p class="flex gap-2 text-sm">

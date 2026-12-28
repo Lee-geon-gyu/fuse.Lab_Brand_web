@@ -184,6 +184,15 @@ export default {
                     grabCursor: true,
                     watchOverflow: true,
                 });
+                // 화면 밖 슬라이드의 링크로 초점이 들어가면 트랙이 밀리므로 보이는 장만 열어 둠
+                const slides = [...track.querySelectorAll('.swiper-slide')];
+                const sync = () => {
+                    const at = slides.map((slide) => [...slide.querySelectorAll('a')].indexOf(document.activeElement)).find((i) => i >= 0);
+                    slides.forEach((slide, i) => (slide.inert = i !== swiper.realIndex));
+                    if (at !== undefined) slides[swiper.realIndex].querySelectorAll('a')[at]?.focus({ preventScroll: true });
+                };
+                swiper.on('realIndexChange', sync);
+                sync();
             },
             destroy() {
                 swiper?.destroy(true, true);

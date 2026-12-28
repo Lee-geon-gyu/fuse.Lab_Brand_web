@@ -36,7 +36,7 @@
                                 <th class="px-2 pt-3.5 pb-3 text-left font-normal">
                                     <div class="flex items-center gap-2">
                                         <input type="text" x-model="col.label" maxlength="100" placeholder="열 이름" aria-label="열 이름" class="ac-cellinput !font-medium">
-                                        <button type="button" class="shrink-0 text-[13px] text-danger hover:underline" x-on:click="removeColumn(c)" data-touch :disabled="columns.length <= 1" aria-label="열 삭제">삭제</button>
+                                        <button type="button" class="ac-mini ac-mini--danger shrink-0" x-on:click="removeColumn(c)" data-touch :disabled="columns.length <= 1" aria-label="열 삭제">삭제</button>
                                     </div>
                                 </th>
                             </template>
@@ -58,7 +58,7 @@
                                 <template x-for="col in columns" :key="col.key">
                                     <td class="px-2 py-2.5"><input type="text" class="ac-cellinput" maxlength="1000" x-model="row.cells[col.key]" :aria-label="col.label"></td>
                                 </template>
-                                <td class="px-2 py-2.5 text-right"><button type="button" class="text-[13px] text-danger hover:underline" x-on:click="removeRow(r)" data-touch>삭제</button></td>
+                                <td class="px-2 py-2.5 text-right"><button type="button" class="ac-mini ac-mini--danger" x-on:click="removeRow(r)" data-touch>삭제</button></td>
                             </tr>
                         </template>
                         <tr x-show="rows.length === 0"><td :colspan="columns.length + 2" class="px-4 py-12 text-center text-sm text-muted">행이 없습니다. '행 추가' 를 눌러 시작하세요.</td></tr>

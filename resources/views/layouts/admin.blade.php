@@ -15,9 +15,10 @@
     @stack('head')
 </head>
 <body class="admin font-kr">
+    <x-skip-link />
     <div class="flex min-h-screen flex-col lg:flex-row">
         <x-admin.nav />
-        <main class="min-w-0 flex-1 px-5 py-8 lg:px-20 lg:pt-16 lg:pb-24">
+        <main id="content" tabindex="-1" class="min-w-0 flex-1 px-5 py-8 lg:px-20 lg:pt-16 lg:pb-24">
             <div class="mx-auto max-w-[1480px]">
                 @if (session('status'))
                     <p role="status" class="mb-6 border border-line bg-surface-2 px-4 py-3 text-sm text-white">{{ session('status') }}</p>

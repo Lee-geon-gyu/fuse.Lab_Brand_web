@@ -169,7 +169,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
             <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
                 @if ($editing)
-                    <button type="submit" form="review-delete" class="pj-link-danger" onclick="return confirm('확인 요청과 고객 의견이 모두 삭제됩니다. 삭제할까요?')">삭제</button>
+                    <button type="submit" form="review-delete" class="ac-btn ac-btn--danger" onclick="return confirm('확인 요청과 고객 의견이 모두 삭제됩니다. 삭제할까요?')">삭제</button>
                     @if ($review->status !== ReviewStatus::Pending)
                         <label class="flex items-center gap-2 text-[13px] text-sub"><input type="checkbox" name="reopen" value="1" class="ac-check" @checked(old('reopen'))> 저장 후 고객에게 다시 확인 요청 (메일 발송)</label>
                     @endif

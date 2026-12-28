@@ -141,14 +141,15 @@ class DashboardTest extends TestCase
     public function test_month_can_be_selected_and_bad_values_fall_back_to_current_month(): void
     {
         $admin = User::factory()->admin()->create();
+        $current = CarbonImmutable::now()->format('Y-m');
         $past = CarbonImmutable::now()->startOfMonth()->subMonths(3);
         VisitStat::query()->create(['date' => $past->toDateString(), 'visitors' => 77, 'page_views' => 77]);
 
         $this->actingAs($admin)->get(route('admin.dashboard', ['month' => $past->format('Y-m')]))
-            ->assertOk()->assertSee($past->format('Y.m'))
+            ->assertOk()
+            ->assertSee('type="month" name="month" value="'.$past->format('Y-m').'" max="'.$current.'"', false)->assertSee($past->format('Y.m'))
             ->assertViewHas('traffic', fn ($t) => $t['visitors'] === 77);
 
-        $current = CarbonImmutable::now()->format('Y-m');
         foreach (['abc', '2999-01', '2026-13', ['x']] as $bad) {
             $this->actingAs($admin)->get(route('admin.dashboard', ['month' => $bad]))
                 ->assertOk()->assertViewHas('month', fn ($month) => $month->format('Y-m') === $current);

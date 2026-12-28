@@ -37,4 +37,10 @@ export default () => ({
     close() {
         this.open = false;
     },
+    /** 닫고 초점을 메뉴 버튼으로 돌려줌 (Esc · 닫기 버튼) */
+    leave() {
+        if (!this.open) return;
+        this.close();
+        this.$refs.menu.focus({ preventScroll: true });
+    },
 });

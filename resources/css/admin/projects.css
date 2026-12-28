@@ -45,11 +45,11 @@
 }
 
 .pj-link {
-    @apply text-[13px] text-sub hover:text-white;
+    @apply -m-1.5 inline-flex h-8 items-center rounded-md px-1.5 text-sm whitespace-nowrap text-sub hover:bg-white/10 hover:text-white;
 }
 
 .pj-link-danger {
-    @apply text-[13px] text-danger hover:brightness-125;
+    @apply -m-1.5 inline-flex h-8 items-center rounded-md px-1.5 text-sm whitespace-nowrap text-danger hover:bg-danger/15;
 }
 
 /* 표 */
