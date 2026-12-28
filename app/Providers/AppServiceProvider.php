@@ -8,6 +8,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use SocialiteProviders\Kakao\KakaoExtendSocialite;
 use SocialiteProviders\Manager\SocialiteWasCalled;
@@ -24,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::shouldBeStrict(! $this->app->isProduction());
         Paginator::defaultView('components.pagination');
+
+        // 호스팅 앞단이 HTTPS 를 풀어 http 로 넘겨도 링크·이미지 주소는 https 로 만듦
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
 
         // 간편 로그인: 카카오 드라이버 등록, 비밀번호 설정·재설정 메일은 한국어 문구로
         Event::listen(SocialiteWasCalled::class, KakaoExtendSocialite::class);
