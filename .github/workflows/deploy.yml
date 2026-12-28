@@ -135,6 +135,6 @@ jobs:
           check / 200
           check /portfolio 200
           check /admin/login 200
-          check /.env '403|404'
-          check /composer.json '403|404'
+          check /.env '403|404|406'
+          check /composer.json '403|404|406'
           exit $fail
