@@ -65,7 +65,7 @@
 /* ── 목록 ── */
 
 /* 연출이 준비될 때까지 가려 둠 (_motion-gate). 타일은 링크가 아니라 안쪽만 가려 키보드 초점을 지킴 */
-.is-pf-intro :is([data-pf-hero-field], [data-pf-hero-title], [data-pf-hero-foot], [data-pf-list-title], [data-pf-list-sub], [data-pf-tile] > *) {
+.is-pf-intro :is([data-pf-hero-field], [data-pf-hero-title], [data-pf-hero-foot], [data-pf-hero-art], [data-pf-hero-meta], [data-pf-hero-sub], [data-pf-list-title], [data-pf-list-sub], [data-pf-tile] > *) {
     visibility: hidden;
 }
 
@@ -163,17 +163,34 @@
 
 /* ── 상세 ── */
 
-/* 브라우저 프레임 안의 긴 화면 캡처 */
+/* 다음 프로젝트 이름: 외곽선(또는 흐린) 글자 안이 왼쪽부터 --fill 까지 참 */
+.pf-next-fill {
+    background: linear-gradient(90deg, #fff calc(var(--fill) - 22%), var(--pf-purple) calc(var(--fill) - 5%), transparent var(--fill));
+    background-clip: text;
+}
+
+/* 창 뒤로 흐르는 화면 벽: 위아래는 배경으로 녹아듦 */
+.pf-wall {
+    position: absolute;
+    inset: 0;
+    rotate: -5deg;
+    mask-image: linear-gradient(transparent 4%, #000 34%, #000 74%, transparent 97%);
+}
+
+.pf-wall canvas {
+    position: absolute;
+    top: 54%;
+    left: 50%;
+    width: var(--card);
+    border-radius: 10px;
+    backface-visibility: hidden;
+}
+
+/* 브라우저 프레임 안의 긴 화면 캡처: 스크롤은 되지만 막대 자리는 만들지 않음 */
 .pf-browser-screen {
-    scrollbar-width: thin;
-    scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+    scrollbar-width: none;
 }
 
 .pf-browser-screen::-webkit-scrollbar {
-    width: 8px;
-}
-
-.pf-browser-screen::-webkit-scrollbar-thumb {
-    background: rgb(255 255 255 / 0.3);
-    border-radius: 999px;
+    display: none;
 }

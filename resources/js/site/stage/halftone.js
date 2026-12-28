@@ -68,7 +68,7 @@ const loadImage = (src) => new Promise((resolve, reject) => {
 });
 
 /** @param {HTMLElement} host @param {string[]} urls 슬라이드 순서대로의 배경 주소 */
-export async function createHalftone(host, urls, { pointerArea = host, trigger, signal, onLost } = {}) {
+export async function createHalftone(host, urls, { pointerArea = host, trigger, signal, onLost, shade = 0.6 } = {}) {
     const images = await Promise.all(urls.map(loadImage)).catch(() => null);
     if (!images || signal?.aborted || !host.isConnected) {
         return null;
@@ -129,7 +129,7 @@ export async function createHalftone(host, urls, { pointerArea = host, trigger, 
             shader.f('uZoom', state.zoom);
             shader.f('uDir', state.dir);
             shader.f('uTime', time);
-            shader.f('uShade', 0.6);
+            shader.f('uShade', shade);
             shader.f('uAccent', ...PURPLE);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
         },

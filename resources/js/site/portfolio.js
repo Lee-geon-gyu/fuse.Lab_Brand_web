@@ -51,8 +51,8 @@ const portfolioList = ({ url, page, hasMore, shown }) => ({
     },
 });
 
-/** 목록 화면 전체 연출. 움직임 줄이기 설정이면 불러오지 않고 정지 화면 그대로 둠 */
-const portfolioStage = () => {
+/** 화면 전체 연출. 움직임 줄이기 설정이면 불러오지 않고 정지 화면 그대로 둠 */
+const stage = (load) => () => {
     let unmount = null;
 
     return {
@@ -61,8 +61,9 @@ const portfolioStage = () => {
                 return;
             }
             try {
-                const { mountPortfolio } = await import('./stage/portfolio');
-                unmount = await mountPortfolio(this.$el);
+                const root = this.$el;
+                const mount = await load();
+                unmount = await mount(root);
             } catch (error) {
                 document.documentElement.classList.remove('is-pf-intro');
                 console.warn('[stage]', error);
@@ -73,6 +74,9 @@ const portfolioStage = () => {
         },
     };
 };
+
+const portfolioStage = stage(() => import('./stage/portfolio').then((module) => module.mountPortfolio));
+const portfolioDetailStage = stage(() => import('./stage/portfolio-detail').then((module) => module.mountPortfolioDetail));
 
 /** 단어 마퀴: 화면 폭과 상관없이 초당 같은 거리로 흐름 */
 const portfolioMarquee = () => {
@@ -104,4 +108,4 @@ const portfolioMarquee = () => {
     };
 };
 
-export default { portfolioList, portfolioStage, portfolioMarquee };
+export default { portfolioList, portfolioStage, portfolioDetailStage, portfolioMarquee };
