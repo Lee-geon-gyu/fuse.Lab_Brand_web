@@ -54,9 +54,9 @@ export function createProgram(gl, vertex, fragment) {
 /**
  * 캔버스를 host 안에 만들고 보일 때만 그림. WebGL2 를 쓸 수 없으면 null
  * @param {HTMLElement} host 캔버스가 들어갈 요소 (position 이 있어야 함)
- * @param {{ className?: string, bleed?: number, margin?: number, trigger?: Element, onResize?: Function, onDraw: Function, onLost?: Function, setup: Function }} options
+ * @param {{ className?: string, bleed?: number, margin?: number, limit?: number, trigger?: Element, onResize?: Function, onDraw: Function, onLost?: Function, setup: Function }} options
  */
-export function createSurface(host, { className = '', bleed = 0, margin = 100, trigger = host, setup, onResize, onDraw, onLost }) {
+export function createSurface(host, { className = '', bleed = 0, margin = 100, limit = 2, trigger = host, setup, onResize, onDraw, onLost }) {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
     if (!gl) {
@@ -87,7 +87,7 @@ export function createSurface(host, { className = '', bleed = 0, margin = 100, t
         if (!surface.alive || !width || !height) {
             return;
         }
-        surface.ratio = dpr();
+        surface.ratio = Math.min(limit, dpr());
         surface.width = width;
         surface.height = height;
         canvas.width = Math.round(width * surface.ratio);

@@ -170,7 +170,7 @@
                         <p class="min-w-0 flex-1 truncate text-center font-mono text-[11px] font-medium tracking-[0.14em] text-white/50 lg:pr-[52px]">{{ $portfolio->title }}@if ($subtitleBar) — {{ $subtitleBar }}@endif</p>
                     </div>
                     <div class="relative">
-                    <div class="pf-browser-screen aspect-[1400/820] min-h-[240px] overflow-x-hidden overflow-y-auto bg-white" data-pf-screen tabindex="0" role="region" aria-label="{{ $portfolio->title }} 화면 캡처">
+                    <div class="pf-browser-screen aspect-[1400/820] min-h-[240px] overflow-x-hidden overflow-y-auto bg-[#1c1c21]" data-pf-screen tabindex="0" role="region" aria-label="{{ $portfolio->title }} 화면 캡처">
                         <img src="{{ $screenUrl }}" alt="{{ $portfolio->title }} 화면" loading="lazy" class="block w-full" data-pf-screen-img>
                     </div>
                     </div>
