@@ -109,6 +109,60 @@ export function pixelFill(card) {
     };
 }
 
+/** phase 0 → 1 은 검정 위에 보라가 차고, 1 → 2 는 보라가 줄며 뒤가 드러남 */
+function paintCell(ctx, x, y, size, phase) {
+    if (phase < 1) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(x, y, size, size);
+    }
+    const side = Math.round((phase < 1 ? phase : 2 - phase) * size);
+    if (side > 0) {
+        ctx.fillStyle = COLOR;
+        ctx.fillRect(x + (size - side) / 2, y + (size - side) / 2, side, side);
+    }
+}
+
+/**
+ * 검은 화면 열기: 사각형 하나에서 같은 크기의 픽셀이 사방으로 번지고, 지나간 자리에 뒤 화면이 드러남
+ * @param {HTMLElement} host 화면을 덮은 상자 @param {DOMRect} seed 시작 사각형 (한 칸의 크기와 자리가 됨)
+ */
+export function pixelOpen(host, seed) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const state = { progress: 0 };
+    const [width, height] = [host.clientWidth, host.clientHeight];
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    const size = Math.round(seed.width);
+    const [left, top] = [Math.round(seed.left), Math.round(seed.top)];
+    const far = Math.hypot(Math.max(left, width - left), Math.max(top, height - top)) / size;
+    const band = 0.2;
+    canvas.className = 'pixel-reveal';
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    host.append(canvas);
+
+    const cells = [];
+    for (let y = -Math.ceil(top / size); top + y * size < height; y++) {
+        for (let x = -Math.ceil(left / size); left + x * size < width; x++) {
+            cells.push({ x: left + x * size, y: top + y * size, seed: !x && !y, delay: Math.hypot(x, y) / far + noise(x + 200, y + 200) * 0.12 });
+        }
+    }
+    const draw = () => {
+        const reach = state.progress * (1.12 + band * 2);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        for (const cell of cells) {
+            const phase = Math.min(2, Math.max(cell.seed ? 1 : 0, (reach - cell.delay) / band));
+            if (phase < 2) {
+                paintCell(ctx, cell.x, cell.y, size, phase);
+            }
+        }
+    };
+    draw();
+
+    return { state, draw, destroy: () => canvas.remove() };
+}
+
 /**
  * 사진 등장: 아래 모서리에서 보라 픽셀이 번져 지나간 자리에 사진이 드러남
  * @param {HTMLElement} media 사진 상자 @param {boolean} fromRight 오른쪽 아래에서 시작할지
@@ -137,17 +191,8 @@ export function pixelReveal(media, fromRight) {
             for (let x = 0; x * size < width; x++) {
                 const [px, py] = [(x + 0.5) * size, (y + 0.5) * size];
                 const delay = (Math.hypot(fromRight ? width - px : px, height - py) / far) * 0.55 + noise(x, y) * 0.13;
-                // 칸마다 0 → 1 은 보라가 차고, 1 → 2 는 보라가 줄며 사진이 보임
                 const phase = Math.min(2, Math.max(0, ((state.progress - delay) / 0.32) * 2));
-                if (phase < 1) {
-                    ctx.fillStyle = '#000';
-                    ctx.fillRect(x * size, y * size, size, size);
-                }
-                const side = Math.round((phase < 1 ? phase : 2 - phase) * size);
-                if (side > 0) {
-                    ctx.fillStyle = COLOR;
-                    ctx.fillRect(x * size + (size - side) / 2, y * size + (size - side) / 2, side, side);
-                }
+                paintCell(ctx, x * size, y * size, size, phase);
             }
         }
     };

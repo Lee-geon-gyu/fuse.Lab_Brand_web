@@ -40,7 +40,8 @@
 
     {{-- MENU 패널 (345:10386). 시안 자리(top 27)는 아이콘과 겹쳐 헤더 바로 아래, 메뉴 버튼 오른쪽 끝에 맞춤 --}}
     <div id="site-menu" x-cloak x-show="open" @click.outside="close()"
-        class="absolute top-[calc(100%+8px)] right-5 flex w-[202px] flex-col gap-6 rounded-lg bg-black/60 px-3.5 py-3 backdrop-blur-[10px] lg:right-15">
+        x-transition:enter-start="-translate-y-2 scale-95 opacity-0" x-transition:leave-end="-translate-y-1 scale-95 opacity-0"
+        class="origin-top-right transition-[opacity,translate,scale] duration-200 ease-out motion-reduce:transition-none absolute top-[calc(100%+8px)] right-5 flex w-[202px] flex-col gap-6 rounded-lg bg-black/60 px-3.5 py-3 backdrop-blur-[10px] lg:right-15">
         <div class="flex items-center justify-between">
             <p class="font-display text-xs font-bold text-white/40">MENU</p>
             <button type="button" @click="close()" class="-m-1 p-1" aria-label="메뉴 닫기">

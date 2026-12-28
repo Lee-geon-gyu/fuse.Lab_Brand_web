@@ -57,13 +57,13 @@
                         <h2 id="visitors-title" class="shrink-0 font-display text-[32px] font-semibold tracking-[-0.8px] text-white">Visitors</h2>
                         <p class="hidden font-serif text-lg text-muted italic sm:block">Monthly traffic.</p>
                     </div>
-                    <div class="flex items-center gap-4 whitespace-nowrap">
-                        <a href="{{ route('admin.dashboard', ['month' => $month->subMonth()->format('Y-m')]) }}" aria-label="이전 달" class="text-base text-muted hover:text-white">‹</a>
+                    <div class="-my-3 -mr-3 flex items-center self-center whitespace-nowrap">
+                        <a href="{{ route('admin.dashboard', ['month' => $month->subMonth()->format('Y-m')]) }}" aria-label="이전 달" class="grid size-11 place-items-center rounded-lg text-sub hover:bg-white/10 hover:text-white"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></a>
                         <p class="font-mono text-[13px] text-white">{{ $month->format('Y.m') }}</p>
                         @if ($isCurrentMonth)
-                            <span aria-hidden="true" class="text-base text-line-strong">›</span>
+                            <span aria-hidden="true" class="grid size-11 place-items-center rounded-lg text-line-strong"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></span>
                         @else
-                            <a href="{{ route('admin.dashboard', ['month' => $month->addMonth()->format('Y-m')]) }}" aria-label="다음 달" class="text-base text-muted hover:text-white">›</a>
+                            <a href="{{ route('admin.dashboard', ['month' => $month->addMonth()->format('Y-m')]) }}" aria-label="다음 달" class="grid size-11 place-items-center rounded-lg text-sub hover:bg-white/10 hover:text-white"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></a>
                         @endif
                     </div>
                 </div>

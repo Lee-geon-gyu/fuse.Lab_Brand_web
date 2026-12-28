@@ -38,10 +38,6 @@
     height: 100%;
 }
 
-.intro .stage-canvas--veil {
-    z-index: 0;
-}
-
 .intro__glow {
     position: absolute;
     inset: 80.6% 0 0;
@@ -49,7 +45,7 @@
     background: linear-gradient(180deg, rgba(91, 24, 241, 0), rgba(91, 24, 241, 0.12));
 }
 
-/* 시안: 글자 24px · 32px, 사각형 20px 12개를 32px 간격으로 */
+/* 사각형 20px 12개를 32px 간격으로 */
 .intro__center {
     position: absolute;
     top: 50%;
@@ -62,21 +58,21 @@
 }
 
 .intro__text {
-    font-family: 'Handjet Variable', var(--font-mono);
-    font-size: 24px;
-    font-variation-settings: 'ELGR' 1, 'ELSH' 2;
+    font-family: 'JetBrains Mono Variable', monospace;
+    font-size: 16px;
     font-weight: 500;
     line-height: 36px;
     letter-spacing: -0.02em;
     color: rgba(255, 255, 255, 0.5);
     white-space: nowrap;
+    /* 글꼴이 준비되면 loader.js 가 나타나게 함 */
+    opacity: 0;
 }
 
 .intro__count {
     display: inline-block;
-    min-width: 2.2em;
-    margin-left: 0.2em;
-    font-size: 32px;
+    min-width: 4ch;
+    font-size: 20px;
     font-weight: inherit;
     color: #fff;
 }
@@ -86,10 +82,17 @@
     gap: 12px;
 }
 
+@media (max-width: 479.98px) {
+    .intro__bar {
+        gap: 6px;
+    }
+}
+
 .intro__bar i {
     width: 20px;
     height: 20px;
     background: rgb(calc(var(--tone) * 255) calc(var(--tone) * 255) calc(var(--tone) * 255));
+    opacity: 0.12;
 }
 
 /* ---------- 섹션별 ---------- */

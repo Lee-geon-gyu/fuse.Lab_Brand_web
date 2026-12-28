@@ -138,7 +138,7 @@
                         <input type="file" :name="`pages[${index}][image]`" accept="image/png,image/jpeg,image/webp,image/gif" @change="pickImage($event, page)"
                             class="block w-full text-sm text-sub file:mr-4 file:cursor-pointer file:rounded-lg file:border file:border-line-strong file:bg-transparent file:px-4 file:py-2 file:text-[13px] file:text-white">
                         <label x-show="page.image_url && !page.preview" class="flex items-center gap-2 text-[13px] text-sub">
-                            <input type="checkbox" :name="`pages[${index}][remove_image]`" value="1"> 이미지 지우기
+                            <input type="checkbox" :name="`pages[${index}][remove_image]`" value="1" class="ac-check"> 이미지 지우기
                         </label>
                         <span class="pj-hint !mt-0">JPG · PNG · WEBP · GIF, 10MB 이하</span>
                     </div>
@@ -171,7 +171,7 @@
                 @if ($editing)
                     <button type="submit" form="review-delete" class="pj-link-danger" onclick="return confirm('확인 요청과 고객 의견이 모두 삭제됩니다. 삭제할까요?')">삭제</button>
                     @if ($review->status !== ReviewStatus::Pending)
-                        <label class="flex items-center gap-2 text-[13px] text-sub"><input type="checkbox" name="reopen" value="1" @checked(old('reopen'))> 저장 후 고객에게 다시 확인 요청 (메일 발송)</label>
+                        <label class="flex items-center gap-2 text-[13px] text-sub"><input type="checkbox" name="reopen" value="1" class="ac-check" @checked(old('reopen'))> 저장 후 고객에게 다시 확인 요청 (메일 발송)</label>
                     @endif
                 @else
                     <p class="text-[13px] text-muted">만들면 고객에게 확인 요청 메일이 발송됩니다 (고객이 이메일 알림을 켠 경우).</p>

@@ -99,6 +99,7 @@ npm run dev                       # Vite 개발 서버 (HMR, http://localhost:51
 | `config/pages.php` | 서브페이지 관리 설정: 소스 직접 편집 `SUBPAGE_SOURCE_EDIT`(운영 기본 false 권장)·허용 환경 `SUBPAGE_SOURCE_ENVIRONMENTS`(기본 `local,testing`), 문구 스캔 폴더, 백업 개수 |
 | `resources/css/{site,admin,customer}/*.css` | Tailwind 로 표현하기 어려운 기능별 스타일. 영역 파일(`site.css` 등)이 모아서 `app.css` 로 들어감 |
 | `resources/fonts/` | 외곽선 글자 전용 `Geist Outline` (@fontsource/geist 600·700 의 겹친 윤곽을 합친 사본). 외곽선만 그리는 Geist 글자는 `--font-outline` 을 씀 |
+| `resources/js/lib/fields.js`, `resources/css/fields.css` | 고객·관리자 공통: `<select>`·날짜·시간 입력을 누르면 직접 만든 창을 띄움. 화면에는 기본 `<select>`·`<input type="date">` 를 그대로 쓰면 됨 (터치 기기는 기본 입력기) |
 | `resources/js/{site,customer,admin}.js` | 영역별 진입점. 기능 모듈 `resources/js/{영역}/{기능}.js` 가 Alpine 컴포넌트 묶음을 default export 하면 진입점이 등록 |
 | `public/images/` | Figma 에서 받은 정적 에셋 (`brand/`, `ui/`, 화면별 폴더) |
 | `public/motion/` | 히어로 모션그래픽 사본 (직접 수정 금지, `scripts/sync-motion.sh`) |

@@ -3,7 +3,6 @@
 
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
-@import '@fontsource-variable/handjet/full.css';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jetbrains-mono';
 @import '@fontsource-variable/noto-sans-kr';
@@ -44,6 +43,7 @@
 @import './site.css';
 @import './admin.css';
 @import './customer.css';
+@import './fields.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
