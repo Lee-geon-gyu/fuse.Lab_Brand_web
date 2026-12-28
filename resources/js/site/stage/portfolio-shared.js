@@ -50,24 +50,23 @@ export function fillTitle(title, { rise = true, ...vars } = {}) {
         .from(dots, { scale: 0, transformOrigin: '50% 76%', duration: 0.5, ease: 'power3.out', clearProps: 'transform' }, '-=0.3');
 }
 
-/** 제목 속 사진 등장: 가운데에서 네모가 커져 옆으로 펼쳐진 뒤 모서리가 둥글어짐. 자리는 처음부터 잡혀 있어 옆 글자가 밀리지 않음 */
+/** 제목 속 사진 등장: 네모가 커지다 높이가 차면 그대로 옆으로 펼쳐지며 둥글어짐. 폭을 한 곡선으로 늘려 중간에 멈칫하지 않음 */
 export function openPill(pill, vars = {}) {
     const [width, height] = [pill.offsetWidth, pill.offsetHeight];
-    const shape = { size: 0, stretch: 0, round: 0 };
+    const shape = { width: 0 };
     const paint = () => {
-        const half = (shape.size * height) / 2;
-        const side = (width / 2 - half) * (1 - shape.stretch);
-        pill.style.clipPath = `inset(${height / 2 - half}px ${side}px round ${shape.round * half}px)`;
+        const wide = shape.width * width;
+        const tall = Math.min(height, wide);
+        const round = Math.max(0, wide - height) / Math.max(1, width - height);
+        pill.style.clipPath = `inset(${(height - tall) / 2}px ${(width - wide) / 2}px round ${(round * height) / 2}px)`;
     };
     // 둥근 모서리는 끝날 때까지 clip-path 가 대신함
     pill.style.borderRadius = '0';
     paint();
 
     return gsap.timeline({ ...vars, onUpdate: paint, onComplete: () => Object.assign(pill.style, { clipPath: '', borderRadius: '' }) })
-        .to(shape, { size: 1, duration: 0.55, ease: 'power3.out' })
-        .to(shape, { stretch: 1, duration: 0.8, ease: 'power3.inOut' }, 0.2)
-        .to(shape, { round: 1, duration: 0.6, ease: 'power2.inOut' }, 0.75)
-        .from(pill.querySelector('img'), { scale: 1.5, duration: 1.5, ease: 'expo.out', clearProps: 'transform' }, 0.1);
+        .to(shape, { width: 1, duration: 1, ease: 'power2.inOut' })
+        .from(pill.querySelector('img'), { scale: 1.5, duration: 1.4, ease: 'power3.out', clearProps: 'transform' }, 0);
 }
 
 /** 제목 속 사진이 주기적으로 바뀜. 화면 밖에서는 쉼. delay 는 처음 바뀌기까지의 시간(초) */
