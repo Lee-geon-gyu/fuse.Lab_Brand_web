@@ -90,10 +90,10 @@ export function splitKerned(element, options) {
 }
 
 /** 섹션 큰 제목·이탤릭 부제: 글자가 줄 아래에서 솟아오름 */
-export function revealHeadings(root) {
-    root.querySelectorAll('.home-title').forEach((title) => {
+export function revealHeadings(root, titles = '.home-title', subs = '.home-sub') {
+    root.querySelectorAll(titles).forEach((title) => {
         const split = splitKerned(title, { type: 'lines,chars', mask: 'lines' });
-        const sub = title.parentElement.querySelector('.home-sub');
+        const sub = title.parentElement.querySelector(subs);
         const timeline = gsap.timeline({
             scrollTrigger: { trigger: title, start: 'top 88%', once: true },
             onComplete: () => split.revert(),

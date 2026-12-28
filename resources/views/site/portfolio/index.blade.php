@@ -5,24 +5,31 @@
 @section('description', slot_value('portfolio.meta.description', '브랜드와 서비스의 목적에 맞춰 설계하고 실제로 작동하도록 구현한 fuse.lab 포트폴리오'))
 @section('body-class', 'pf-page')
 
+@push('head')
+    @include('site.portfolio._motion-gate')
+@endpush
+
 @section('content')
+    <div x-data="portfolioStage">
     {{-- hero --}}
-    <section class="relative flex min-h-[640px] flex-col justify-between overflow-hidden px-5 pt-[140px] pb-10 lg:h-[1000px] lg:min-h-0 lg:px-15 lg:pt-[300px] lg:pb-[88px]">
-        <img src="{{ asset('images/portfolio/dot-field.svg') }}" alt="" aria-hidden="true"
-            class="pointer-events-none absolute -top-[10vw] -left-[19vw] w-[104vw] max-w-none -rotate-6 select-none">
+    <section data-pf-hero class="relative flex min-h-[640px] flex-col justify-between overflow-hidden px-5 pt-[140px] pb-10 lg:h-[1000px] lg:min-h-0 lg:px-15 lg:pt-[300px] lg:pb-[88px]">
+        <div data-pf-hero-field class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <img src="{{ asset('images/portfolio/dot-field.svg') }}" alt=""
+                class="absolute -top-[10vw] -left-[19vw] w-[104vw] max-w-none -rotate-6 select-none">
+        </div>
 
         <h1 data-pf-hero-title class="relative font-display text-[min(9.375vw,180px)] leading-none font-bold tracking-[-0.04em]">
-            <span class="flex items-center gap-[0.2em] whitespace-nowrap">
-                <span>{{ slot('portfolio.hero.title1', 'Selected') }}</span>
-                <span class="relative block h-[0.889em] w-[1.667em] shrink-0 overflow-hidden rounded-full bg-surface-2">
+            <span data-pf-rise class="flex items-center gap-[0.2em] whitespace-nowrap">
+                <span data-pf-word>{{ slot('portfolio.hero.title1', 'Selected') }}</span>
+                <span data-pf-pill class="relative block h-[0.889em] w-[1.667em] shrink-0 overflow-hidden rounded-full bg-surface-2">
                     <img src="{{ asset('images/portfolio/hero-inline.webp') }}" alt="" width="600" height="320" class="absolute inset-0 size-full object-cover">
                 </span>
-                <span>{{ slot('portfolio.hero.title2', 'works') }}</span>
+                <span data-pf-word>{{ slot('portfolio.hero.title2', 'works') }}</span>
             </span>
-            <span class="flex items-baseline gap-[0.2em] whitespace-nowrap text-white/[0.22]">
-                <span>{{ slot('portfolio.hero.title3', 'that') }}</span>
-                <span class="font-serif font-normal tracking-[-0.02em] italic">{{ slot('portfolio.hero.title4', 'actually') }}</span>
-                <span>{{ slot('portfolio.hero.title5', 'ship') }}<span class="text-[#5b18f1]">.</span></span>
+            <span data-pf-rise class="flex items-baseline gap-[0.2em] whitespace-nowrap text-white/[0.22]">
+                <span data-pf-word>{{ slot('portfolio.hero.title3', 'that') }}</span>
+                <span data-pf-word class="font-serif font-normal tracking-[-0.02em] italic">{{ slot('portfolio.hero.title4', 'actually') }}</span>
+                <span data-pf-word>{{ slot('portfolio.hero.title5', 'ship') }}<span data-pf-dot class="text-[#5b18f1]">.</span></span>
             </span>
         </h1>
 
@@ -56,9 +63,9 @@
     {{-- marquee --}}
     @php($words = array_values(array_filter(array_map('trim', explode(',', slot_value('portfolio.marquee.words', 'WEB, BRANDING, UI/UX, FRONTEND, MVP'))))))
     @if ($words)
-        @php($copies = max(2, (int) ceil(8 / count($words))))
+        @php($copies = max(4, (int) ceil(8 / count($words))))
         {{-- Swiper 마퀴: 같은 줄(슬라이드)을 이어 붙여 loop + autoplay(delay 0)로 일정한 속도로 흐름 (portfolio.js portfolioMarquee) --}}
-        <section class="pf-marquee swiper overflow-hidden border-y border-white/12" aria-hidden="true">
+        <section class="pf-marquee swiper overflow-hidden border-y border-white/12" x-data="portfolioMarquee" aria-hidden="true">
             <div class="swiper-wrapper py-12 font-display lg:py-16 text-[clamp(40px,4.583vw,88px)] leading-none font-bold tracking-[-0.03em] whitespace-nowrap">
                 @foreach (range(1, $copies) as $copy)
                     <div class="swiper-slide flex items-center gap-[0.455em] pr-[0.455em]">
@@ -77,13 +84,13 @@
         x-data="portfolioList(@js(['url' => route('portfolio.index', array_filter(['category' => $category?->value])), 'page' => $currentPage, 'hasMore' => $hasMore, 'shown' => $items->count()]))">
         <div class="mb-12 flex items-end justify-between gap-6 lg:mb-20">
             <div class="flex min-w-0 flex-col gap-2">
-                <h2 class="font-display text-[clamp(48px,6.25vw,120px)] leading-none font-bold tracking-[-0.04em]">{{ slot('portfolio.list.title', 'More works') }}</h2>
-                <p class="font-serif text-[clamp(20px,2.292vw,44px)] leading-[normal] text-white/90 italic">{{ slot('portfolio.list.subtitle', 'Built, shipped, and still running.') }}</p>
+                <h2 data-pf-list-title class="font-display text-[clamp(48px,6.25vw,120px)] leading-none font-bold tracking-[-0.04em]">{{ slot('portfolio.list.title', 'More works') }}</h2>
+                <p data-pf-list-sub class="font-serif text-[clamp(20px,2.292vw,44px)] leading-[normal] text-white/90 italic">{{ slot('portfolio.list.subtitle', 'Built, shipped, and still running.') }}</p>
             </div>
             <p class="shrink-0 font-mono text-[11px] tracking-[0.14em] text-white/50" x-text="String(shown ? 1 : 0).padStart(2, '0') + ' — ' + String(shown).padStart(2, '0')">{{ $items->isEmpty() ? '00 — 00' : '01 — '.str_pad($items->count(), 2, '0', STR_PAD_LEFT) }}</p>
         </div>
 
-        <div x-ref="grid" class="grid grid-cols-1 gap-x-[30px] sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+        <div x-ref="grid" data-pf-grid class="grid grid-cols-1 gap-x-[30px] sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
             @include('site.portfolio._items', ['items' => $items, 'start' => 0])
         </div>
 
@@ -107,4 +114,5 @@
         'italic' => slot('portfolio.cta.italic', 'next'),
         'button' => slot('portfolio.cta.button', '프로젝트 문의하기'),
     ])
+    </div>
 @endsection

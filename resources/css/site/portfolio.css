@@ -64,6 +64,30 @@
 
 /* ── 목록 ── */
 
+/* 연출이 준비될 때까지 가려 둠 (_motion-gate). 타일은 링크가 아니라 안쪽만 가려 키보드 초점을 지킴 */
+.is-pf-intro :is([data-pf-hero-field], [data-pf-hero-title], [data-pf-hero-foot], [data-pf-list-title], [data-pf-list-sub], [data-pf-tile] > *) {
+    visibility: hidden;
+}
+
+/* 제목 채우기: 흐린 글자(시안의 22%) 위로 흰색이 --fill 까지 차고, 차오르는 끝은 보라 */
+.pf-fill [data-pf-word] {
+    color: rgb(255 255 255 / 0.22);
+}
+
+.pf-fill.is-inking [data-pf-word] {
+    --fill: 0%;
+    /* 줄 높이 1 의 상자 밖으로 나가는 y·p 꼬리와 이탤릭 끝까지 칠해지게 상자만 넓힘 */
+    margin: -0.25em -0.1em;
+    padding: 0.25em 0.1em;
+    background: linear-gradient(90deg, #fff calc(var(--fill) - 22%), var(--pf-purple) calc(var(--fill) - 5%), rgb(255 255 255 / 0.22) var(--fill));
+    background-clip: text;
+    color: transparent;
+}
+
+.pf-fill [data-pf-dot] {
+    display: inline-block;
+}
+
 /* 마퀴 (Swiper): 슬라이드(같은 줄)가 일정한 속도로 이어지도록 이동 곡선을 linear 로 */
 .pf-marquee .swiper-wrapper {
     transition-timing-function: linear;

@@ -1,4 +1,6 @@
 // site/portfolio 기능의 Alpine 컴포넌트 { 이름: factory }
+import { reducedMotion } from '../lib/motion';
+import { createSlider, modules } from '../lib/slider';
 
 /**
  * 포트폴리오 목록의 'Load more +'.
@@ -29,7 +31,10 @@ const portfolioList = ({ url, page, hasMore, shown }) => ({
                 throw new Error(`HTTP ${res.status}`);
             }
 
-            this.$refs.grid.insertAdjacentHTML('beforeend', await res.text());
+            const html = await res.text();
+            const before = this.$refs.grid.children.length;
+            this.$refs.grid.insertAdjacentHTML('beforeend', html);
+            this.$dispatch('portfolio-added', [...this.$refs.grid.children].slice(before));
             this.page = next;
             this.hasMore = res.headers.get('X-Has-More') === '1';
             this.shown = this.$refs.grid.children.length;
@@ -46,4 +51,57 @@ const portfolioList = ({ url, page, hasMore, shown }) => ({
     },
 });
 
-export default { portfolioList };
+/** 목록 화면 전체 연출. 움직임 줄이기 설정이면 불러오지 않고 정지 화면 그대로 둠 */
+const portfolioStage = () => {
+    let unmount = null;
+
+    return {
+        async init() {
+            if (reducedMotion()) {
+                return;
+            }
+            try {
+                const { mountPortfolio } = await import('./stage/portfolio');
+                unmount = await mountPortfolio(this.$el);
+            } catch (error) {
+                document.documentElement.classList.remove('is-pf-intro');
+                console.warn('[stage]', error);
+            }
+        },
+        destroy() {
+            unmount?.();
+        },
+    };
+};
+
+/** 단어 마퀴: 화면 폭과 상관없이 초당 같은 거리로 흐름 */
+const portfolioMarquee = () => {
+    const PIXELS_PER_SECOND = 110;
+    let swiper = null;
+
+    return {
+        init() {
+            if (reducedMotion()) {
+                return;
+            }
+            const el = this.$el;
+            const pace = () => (el.querySelector('.swiper-slide').offsetWidth / PIXELS_PER_SECOND) * 1000;
+            swiper = createSlider(el, {
+                modules: [modules.Autoplay],
+                loop: true,
+                speed: pace(),
+                autoplay: { delay: 0, disableOnInteraction: false },
+                slidesPerView: 'auto',
+                allowTouchMove: false,
+                keyboard: { enabled: false },
+                a11y: { enabled: false },
+                on: { resize: (self) => (self.params.speed = pace()) },
+            });
+        },
+        destroy() {
+            swiper?.destroy(true, true);
+        },
+    };
+};
+
+export default { portfolioList, portfolioStage, portfolioMarquee };

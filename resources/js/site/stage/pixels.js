@@ -199,3 +199,52 @@ export function pixelReveal(media, fromRight) {
 
     return { state, draw, destroy: () => canvas.remove() };
 }
+
+/**
+ * 사진 바꾸기: 왼쪽에서 보라 픽셀이 차올라 지금 사진을 덮고, 줄어들며 다음 사진이 드러남
+ * @param {HTMLElement} media 사진 상자 @param {HTMLImageElement} next 디코딩이 끝난 다음 사진
+ */
+export function pixelSwap(media, next) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const state = { progress: 0 };
+    const [width, height] = [media.clientWidth, media.clientHeight];
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    const size = Math.max(4, Math.round(height / 12));
+    // object-cover 와 같은 자리
+    const scale = Math.max(width / next.naturalWidth, height / next.naturalHeight);
+    const [left, top] = [(width - next.naturalWidth * scale) / 2, (height - next.naturalHeight * scale) / 2];
+    canvas.className = 'pixel-reveal';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    media.append(canvas);
+
+    const draw = () => {
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        const squares = [];
+        ctx.save();
+        ctx.beginPath();
+        for (let y = 0; y * size < height; y++) {
+            for (let x = 0; x * size < width; x++) {
+                const delay = ((x * size) / width) * 0.5 + noise(x, y) * 0.16;
+                const phase = Math.min(2, Math.max(0, ((state.progress - delay) / 0.34) * 2));
+                if (phase >= 1) {
+                    ctx.rect(x * size, y * size, size, size);
+                }
+                const side = Math.round((phase < 1 ? phase : 2 - phase) * size);
+                if (side > 0) {
+                    squares.push([x * size + (size - side) / 2, y * size + (size - side) / 2, side]);
+                }
+            }
+        }
+        ctx.clip();
+        ctx.drawImage(next, left, top, next.naturalWidth * scale, next.naturalHeight * scale);
+        ctx.restore();
+        ctx.fillStyle = COLOR;
+        squares.forEach(([x, y, side]) => ctx.fillRect(x, y, side, side));
+    };
+
+    return { state, draw, destroy: () => canvas.remove() };
+}
