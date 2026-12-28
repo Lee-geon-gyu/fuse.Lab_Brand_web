@@ -136,7 +136,8 @@ export async function playLoader(root) {
         .to(rain.state, { alpha: 1, duration: 0.5 }, 0)
         .to(progress, { value: 92, duration: 1.7, ease: 'power1.inOut', onUpdate: paint }, 0);
     const skip = (event) => {
-        if (event.type === 'wheel' || event.type === 'touchmove') {
+        // Tab 은 가려진 헤더를 초점이 지나가 버리므로 막음
+        if (event.type === 'wheel' || event.type === 'touchmove' || event.key === 'Tab') {
             event.preventDefault();
         }
         intro.timeScale(4);
