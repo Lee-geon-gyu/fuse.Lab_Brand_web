@@ -36,6 +36,22 @@ export function techScene(root) {
     return () => context.revert();
 }
 
+/** 면으로 된 글씨를 펜 경로가 지나간 자리만 보여 주며 씀. 획마다 길이에 맞춰 시간을 나누고, 다 쓰면 원본만 남김 */
+function writeWithPen(timeline, shape, mask) {
+    const pens = [...mask.querySelectorAll('path')];
+    const lengths = pens.map((pen) => pen.getTotalLength() + 60);
+    const total = lengths.reduce((sum, length) => sum + length, 0);
+    shape.setAttribute('mask', `url(#${mask.id})`);
+    gsap.set(pens, { drawSVG: '0%' });
+    let at = 0;
+    pens.forEach((pen, i) => {
+        const duration = (lengths[i] / total) * 3;
+        timeline.to(pen, { drawSVG: '100%', duration, ease: 'sine.inOut' }, at);
+        at += duration;
+    });
+    timeline.call(() => shape.removeAttribute('mask'), null, at);
+}
+
 /** 팀: 점으로 된 지평선이 떠오르고 서명이 써짐 */
 export function teamScene(root) {
     const section = root.querySelector('.team');
@@ -56,11 +72,12 @@ export function teamScene(root) {
                 .fromTo(member.querySelector('.home-bars'), { '--lit': '0%' }, { '--lit': '100%', duration: 0.9, ease: 'power1.inOut' }, 0.5 + turn);
             const image = member.querySelector('.member__sign');
             gsap.set(image, { clipPath: 'inset(-20% 100% -20% -10%)' });
-            // 선으로 된 서명은 획을 따라 그리고, 면으로 된 서명은 왼쪽부터 닦아 내듯 보여 줌
+            // 선으로 된 서명은 획을, 면으로 된 서명은 파일에 넣어 둔 펜 경로(mask)를 따라 그림. 둘 다 없으면 왼쪽부터 닦아 내듯 보여 줌
             fetch(image.src, { signal: controller.signal }).then((res) => res.text()).then((text) => {
                 const svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
-                const strokes = svg.querySelectorAll('path[stroke]');
-                if (!strokes.length || svg.querySelector('path[fill]:not([fill="none"])')) {
+                const mask = svg.querySelector('mask');
+                const filled = svg.querySelector('path[fill]:not([fill="none"])');
+                if (mask ? !filled : filled || !svg.querySelector('path[stroke]')) {
                     throw new Error('filled');
                 }
                 svg.setAttribute('class', image.getAttribute('class'));
@@ -68,6 +85,11 @@ export function teamScene(root) {
                 svg.setAttribute('aria-hidden', 'true');
                 self.add(() => {
                     image.replaceWith(svg);
+                    if (mask) {
+                        writeWithPen(timeline, filled, mask);
+
+                        return;
+                    }
                     timeline.fromTo(svg.querySelectorAll('path'), { drawSVG: '0%' }, { drawSVG: '100%', duration: 2.2, ease: 'power2.inOut', stagger: 1.7 }, 0);
                 });
             }).catch(() => {
