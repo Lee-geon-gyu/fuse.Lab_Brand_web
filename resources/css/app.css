@@ -114,7 +114,8 @@
         navigation: auto;
     }
 
-    .site-header {
+    /* 헤더 전체에 걸면 헤더 안의 backdrop-filter 가 화면을 흐리지 못하므로 로고·메뉴 줄에만 검 */
+    .site-header__bar {
         view-transition-name: site-header;
     }
 }

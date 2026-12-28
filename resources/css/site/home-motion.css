@@ -126,7 +126,7 @@
 }
 
 .hero[data-light='true'] .hero__barcode,
-[data-hero-light] .site-header > div:first-child :is(img, nav) {
+[data-hero-light] .site-header__bar :is(img, nav) {
     filter: invert(1);
 }
 

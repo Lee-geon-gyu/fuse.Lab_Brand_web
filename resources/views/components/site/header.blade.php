@@ -15,7 +15,9 @@
 <header x-data="siteHeader" @keydown.escape.window="leave()" @pageshow.window="$event.persisted && close()"
     @focusin="fold(false)" :class="folded && '-translate-y-full'"
     class="site-header fixed inset-x-0 top-0 z-50 h-20 bg-white/5 transition-[translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none">
-    <div class="relative flex h-full items-center justify-between px-5 lg:px-15">
+    {{-- 헤더 자체에 흐림을 주면 안쪽 MENU 패널의 흐림이 먹지 않아 따로 깖 (일정 길이 내려가면 보임) --}}
+    <div class="pointer-events-none absolute inset-0 bg-black/45 opacity-0 backdrop-blur-lg transition-opacity duration-300 motion-reduce:transition-none" :class="blurred && 'opacity-100!'" aria-hidden="true"></div>
+    <div class="site-header__bar relative flex h-full items-center justify-between px-5 lg:px-15">
         <a href="{{ route('home') }}" class="shrink-0" aria-label="fuse.lab 홈">
             <img src="{{ asset('images/brand/logo-header.svg') }}" alt="fuse.lab" width="177" height="36"
                 class="h-7 w-auto lg:h-[36.494px]">
