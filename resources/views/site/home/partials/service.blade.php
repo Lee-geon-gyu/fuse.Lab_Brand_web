@@ -8,7 +8,7 @@
         ['label' => slot_value('home.service.5.label', 'Three.js 기반 3D 인터랙티브 웹 제작'), 'title' => slot_value('home.service.5.title', "Three.js 기반\n3D 인터랙티브 웹 제작"), 'desc' => slot_value('home.service.5.desc', '공간을 탐색하고 반응하는 몰입형 3D 웹 경험을 구현합니다.')],
     ];
 @endphp
-<section id="services" class="service" x-data="serviceList({{ count($services) }})" @service-set="set($event.detail)" aria-labelledby="service-title">
+<section id="services" class="service" x-data="serviceList({{ count($services) }})" @service-set="set($event.detail)" @service-fill="fill = $event.detail" aria-labelledby="service-title">
     <div class="service__inner">
         <div>
             <header>

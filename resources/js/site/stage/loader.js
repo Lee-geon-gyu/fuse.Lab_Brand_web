@@ -1,5 +1,5 @@
 // 로더: 양옆의 16진수 글자가 흐르다가 100% 에서 가운데로 빨려 들고, 합쳐진 사각형이 열리며 히어로가 나옴
-import { gsap, SplitText } from './scene';
+import { gsap, splitKerned } from './scene';
 import { createVeil } from './veil';
 
 const GLYPHS = '0123456789ABCDEF';
@@ -120,7 +120,7 @@ function createRain(canvas) {
 }
 
 function heroEntrance(root) {
-    const split = SplitText.create(root.querySelector('.hero__wordmark'), { type: 'chars' });
+    const split = splitKerned(root.querySelector('.hero__wordmark'), { type: 'chars' });
     const meta = root.querySelectorAll('.hero__headline, .hero__sub, .hero__index, .hero__barcode, .hero__scroll');
 
     return gsap.timeline({ onComplete: () => split.revert() })

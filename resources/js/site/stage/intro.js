@@ -1,6 +1,6 @@
 // 히어로 → 슬로건
 import { createDotField, dotState } from './dots';
-import { gsap, lazyMount, SplitText, stuck, WIDE } from './scene';
+import { gsap, lazyMount, splitKerned, SplitText, stuck, WIDE } from './scene';
 import { createVeil } from './veil';
 
 // 장막이 걷히는 스크롤 길이 (화면 높이 비율). home-motion.css .slogan 의 47vh 와 같은 값
@@ -15,7 +15,7 @@ export function heroScene(root) {
     const mm = gsap.matchMedia();
 
     mm.add(WIDE, () => {
-        const split = SplitText.create(wordmark, { type: 'chars', charsClass: 'hero__char' });
+        const split = splitKerned(wordmark, { type: 'chars', charsClass: 'hero__char' });
         const veil = createVeil(stage, { trigger: hero, className: 'stage-canvas--veil' });
         const at = Math.max(0, split.chars.findIndex((char) => char.textContent === '.'));
         const dot = split.chars[at];
@@ -96,8 +96,9 @@ export function sloganScene(root, scatter) {
         const { wide } = context.conditions;
         const split = SplitText.create(section.querySelectorAll('.slogan__text > span:not(.slogan__art):not(.slogan__dot)'), { type: 'words,chars', aria: 'none' });
         const state = dotState({ gather: 0, spread: 380, shimmer: 0.3, force: 70, reach: 150, float: 26 });
-        const dim = section.querySelector('.slogan__dim');
-        const dimChars = split.chars.filter((char) => dim.contains(char));
+        // 글자·이미지·마침표를 읽는 순서대로 하나씩 켬
+        const order = [...split.chars, art, period].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+        gsap.set(order, { opacity: 0.22 });
 
         const unmount = lazyMount(section, () => createDotField(stage, {
             state,
@@ -127,8 +128,8 @@ export function sloganScene(root, scatter) {
             scrollTrigger: wide ? { ...stuck(section, stage), start: () => `top+=${held(REVEAL)} top`, scrub: 0.5 } : { trigger: stage, start: 'top 55%', end: 'bottom 55%', scrub: 0.5 },
         });
         timeline
-            .to(dimChars, { color: '#fff', duration: 0.12, stagger: { amount: 0.5 } }, 0.04)
-            .to(state, { morph: 1, duration: 0.5, ease: 'power1.in' }, 0.38)
+            .to(order, { opacity: 1, duration: 0.1, stagger: { amount: 0.72 } }, 0.02)
+            .to(state, { morph: 1, duration: 0.46, ease: 'power1.in' }, 0.4)
             // 다 모인 뒤 문장을 잠시 그대로 보여 줌
             .set({}, {}, 1.02);
 

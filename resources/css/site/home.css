@@ -49,6 +49,27 @@
     mask: var(--bars) center / 100% 100% no-repeat;
 }
 
+/* 등록해 두어야 비율이 뛰지 않고 이어서 변함 */
+@property --lit {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 20%;
+}
+
+.service__count .home-bars {
+    transition: --lit 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .service__count .home-bars {
+        transition: none;
+    }
+}
+
+.member .home-bars {
+    --lit: 100%;
+}
+
 .home-bars--fine {
     width: 96px;
     height: 11.2px;
@@ -264,10 +285,6 @@
     color: #fff;
 }
 
-.slogan__dim {
-    color: rgba(255, 255, 255, 0.22);
-}
-
 /* Playfair 는 글상자가 Geist 보다 위로 커서 2번째 줄을 밀어냄 → 줄 높이 계산에서 뺌 (시안 줄 간격 145.6 유지) */
 .slogan__dim em {
     font-family: var(--font-serif);
@@ -455,7 +472,7 @@
     color: transparent;
     white-space: nowrap;
     pointer-events: none;
-    -webkit-text-stroke: 1.5px #fff;
+    -webkit-text-stroke: var(--outline-w) rgb(255 255 255 / var(--outline-a));
 }
 
 .story__word--solid {
@@ -678,10 +695,10 @@
         gap: 24px;
     }
 
-    /* 카드(약 600px)보다 낮은 칸 높이로 좌우를 엇갈리게 겹쳐 놓음 */
+    /* 카드(약 600px)보다 낮은 칸 높이로 좌우를 엇갈리게 겹쳐 놓음. 시안(320)은 스크롤할 때 위아래 카드가 붙어 보여 넓힘 */
     .step {
         width: min(560px, calc(50% - 12px));
-        height: 320px;
+        height: 352px;
     }
 
     .step:last-child {

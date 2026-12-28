@@ -54,10 +54,45 @@ export function lazyMount(trigger, create, onReady) {
     };
 }
 
+/** 글자를 나누면 사라지는 커닝을 여백으로 되살림. 되돌릴 때(revert) 자간이 변해 보이지 않음 */
+export function splitKerned(element, options) {
+    const origin = [];
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    while (walker.nextNode()) {
+        let at = 0;
+        for (const letter of walker.currentNode.data) {
+            range.setStart(walker.currentNode, at);
+            range.setEnd(walker.currentNode, (at += letter.length));
+            if (letter.trim()) {
+                origin.push(range.getBoundingClientRect().left);
+            }
+        }
+    }
+    const split = SplitText.create(element, options);
+    const boxes = split.chars.map((char) => char.getBoundingClientRect());
+    if (boxes.length === origin.length) {
+        const size = parseFloat(getComputedStyle(element).fontSize);
+        let before = 0;
+        split.chars.forEach((char, i) => {
+            const gap = origin[i] - boxes[i].left;
+            char.style.marginLeft = `${(gap - before) / size}em`;
+            before = gap;
+            // 줄 끝에서 여백 합을 상쇄해 줄 폭을 지킴 (가운데 정렬이 밀리지 않게)
+            if (i === boxes.length - 1 || boxes[i + 1].left < boxes[i].left) {
+                char.style.marginRight = `${-gap / size}em`;
+                before = 0;
+            }
+        });
+    }
+
+    return split;
+}
+
 /** 섹션 큰 제목·이탤릭 부제: 글자가 줄 아래에서 솟아오름 */
 export function revealHeadings(root) {
     root.querySelectorAll('.home-title').forEach((title) => {
-        const split = SplitText.create(title, { type: 'lines,chars', mask: 'lines' });
+        const split = splitKerned(title, { type: 'lines,chars', mask: 'lines' });
         const sub = title.parentElement.querySelector('.home-sub');
         const timeline = gsap.timeline({
             scrollTrigger: { trigger: title, start: 'top 88%', once: true },

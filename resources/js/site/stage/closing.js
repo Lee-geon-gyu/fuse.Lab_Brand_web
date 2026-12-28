@@ -1,11 +1,14 @@
 // 기술 스택 · 팀 · 가이드라인 · 디더 격자 · 문의
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { createDotField, dotsFromImages, dotState, loadDots } from './dots';
+import { pixelFill } from './pixels';
 import { gsap, lazyMount, ScrollTrigger, stuck, WIDE } from './scene';
 
 gsap.registerPlugin(DrawSVGPlugin);
 
+/** 바코드: 솟아오른 뒤 스크롤한 만큼 왼쪽부터 밝게 참 */
 function wave(bars) {
+    gsap.to(bars, { backgroundColor: '#e6e6e6', ease: 'none', duration: 0.2, stagger: { amount: 1 }, scrollTrigger: { trigger: bars[0], start: 'top 82%', end: 'top 22%', scrub: 0.5 } });
     gsap.from(bars, { scaleY: 0, duration: 0.7, ease: 'back.out(2.5)', stagger: { each: 0.025, from: 'random' }, scrollTrigger: { trigger: bars[0], start: 'top 90%', once: true } });
 }
 
@@ -15,14 +18,14 @@ export function techScene(root) {
     const context = gsap.context(() => {
         const icons = section.querySelectorAll('.tech__card img');
         const skew = gsap.quickTo(icons, 'skewX', { duration: 0.5, ease: 'power3' });
-        const clamp = gsap.utils.clamp(-22, 22);
+        const clamp = gsap.utils.clamp(-4, 4);
         const calm = gsap.delayedCall(0.12, () => skew(0)).pause();
         ScrollTrigger.create({
             trigger: section,
             start: 'top bottom',
             end: 'bottom top',
             onUpdate: (self) => {
-                skew(clamp(self.getVelocity() / -140));
+                skew(clamp(self.getVelocity() / -700));
                 calm.restart(true);
             },
         });
@@ -43,11 +46,14 @@ export function teamScene(root) {
 
     const context = gsap.context((self) => {
         gsap.to(state, { gather: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top 85%', end: 'top 5%', scrub: 0.8 } });
-        section.querySelectorAll('.member').forEach((member, i) => {
+        const members = [...section.querySelectorAll('.member')];
+        members.forEach((member, i) => {
+            // 한 줄에 나란히 있으면 앞사람 바코드가 다 찬 뒤 다음 사람 차례
+            const turn = member.offsetTop === members[0].offsetTop ? i * 0.75 : 0;
             const timeline = gsap.timeline({ scrollTrigger: { trigger: member, start: 'top 72%', once: true }, delay: i * 0.18 });
             timeline
                 .from(member.querySelectorAll('.member__meta, .member__name, .member__desc'), { y: 34, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.09 }, 0.25)
-                .fromTo(member.querySelector('.home-bars'), { '--lit': '0%' }, { '--lit': '20%', duration: 1.2, ease: 'power3.inOut' }, 0.5);
+                .fromTo(member.querySelector('.home-bars'), { '--lit': '0%' }, { '--lit': '100%', duration: 0.9, ease: 'power1.inOut' }, 0.5 + turn);
             const image = member.querySelector('.member__sign');
             gsap.set(image, { clipPath: 'inset(-20% 100% -20% -10%)' });
             // 선으로 된 서명은 획을 따라 그리고, 면으로 된 서명은 왼쪽부터 닦아 내듯 보여 줌
@@ -101,10 +107,8 @@ export function guideScene(root) {
             const move = (event) => {
                 const rect = card.getBoundingClientRect();
                 const [u, v] = [(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height];
-                card.style.setProperty('--mx', `${u * 100}%`);
-                card.style.setProperty('--my', `${v * 100}%`);
-                rx((0.5 - v) * 16);
-                ry((u - 0.5) * 16);
+                rx((0.5 - v) * 8);
+                ry((u - 0.5) * 8);
             };
             const leave = () => {
                 rx(0);
@@ -123,6 +127,11 @@ export function guideScene(root) {
     });
     mm.add('(max-width: 1099.98px)', () => {
         cards.forEach((card) => gsap.from(card, { y: 70, opacity: 0, rotationX: -25, transformPerspective: 700, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: card, start: 'top 92%', once: true } }));
+    });
+    mm.add('(hover: hover) and (pointer: fine)', () => {
+        const undo = cards.map(pixelFill);
+
+        return () => undo.forEach((fn) => fn());
     });
     mm.add('all', () => wave(section.querySelectorAll('.tech__bars i')));
 

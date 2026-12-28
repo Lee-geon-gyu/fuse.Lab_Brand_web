@@ -233,8 +233,9 @@ export function createCloud(host, { pointerArea = host, trigger, bleed = 0 } = {
             gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         },
         onDraw({ gl, canvas, width, height, ratio }, time) {
-            const px = pointer.power * ((pointer.x + bleed) / width - 0.5);
-            const py = pointer.power * ((pointer.y + bleed) / height - 0.5);
+            // 왼쪽 목록처럼 먼 곳을 가리켜도 옆면만 보일 만큼 돌지 않게 -1~1 로 눌러 담음
+            const px = pointer.power * Math.tanh((pointer.x + bleed) / width - 0.5);
+            const py = pointer.power * Math.tanh((pointer.y + bleed) / height - 0.5);
             // 여백(bleed)을 넓혀도 모양 크기는 그대로 두는 비율
             const fit = (height - bleed * 2 + FRAME) / height;
             shader.use();
@@ -244,7 +245,7 @@ export function createCloud(host, { pointerArea = host, trigger, bleed = 0 } = {
             shader.f('uAspect', width / height);
             shader.f('uScale', 0.72 * fit);
             shader.f('uHeight', (canvas.height / Math.max(1, ratio)) * ratio * fit);
-            shader.f('uTurn', Math.sin(time * 0.45) * 0.42 + px * 1.5 + state.turn, 0.16 + Math.sin(time * 0.31) * 0.1 + py * 0.9);
+            shader.f('uTurn', Math.sin(time * 0.45) * 0.26 + px * 0.32 + state.turn, 0.16 + Math.sin(time * 0.31) * 0.08 + py * 0.22);
             shader.f('uAccent', ...PURPLE);
             gl.drawArrays(gl.POINTS, 0, COUNT);
         },

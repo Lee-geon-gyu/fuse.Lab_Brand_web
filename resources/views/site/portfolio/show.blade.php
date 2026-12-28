@@ -196,7 +196,7 @@
             <div class="absolute inset-x-0 bottom-0 -z-10 h-[55%] bg-gradient-to-b from-[#09090c]/0 via-[#09090c]/95 to-[#09090c]"></div>
 
             <p class="font-mono text-xs font-medium tracking-[0.14em] text-white/70">{{ slot('portfolio-detail.next.label', 'NEXT PROJECT') }} — {{ str_pad($nextPosition, 2, '0', STR_PAD_LEFT) }}</p>
-            <p data-pf-next-title @class(['-ml-[0.04em] max-w-full font-display text-[length:var(--pf-next)] font-bold tracking-[-0.06em]', 'pf-outline' => $next->hasLatinWordmark(), 'text-white/30' => ! $next->hasLatinWordmark(), 'whitespace-nowrap leading-none' => ! $wrapNext, 'line-clamp-3 leading-[1.1] break-keep' => $wrapNext]) style="--pf-next: min({{ $nextVw }}vw, 300px); --pf-stroke-w: 1.5px; --pf-stroke-c: rgb(255 255 255 / 0.6)">{{ $nextWord }}</p>
+            <p data-pf-next-title @class(['-ml-[0.04em] max-w-full font-display text-[length:var(--pf-next)] font-bold tracking-[-0.06em]', 'pf-outline' => $next->hasLatinWordmark(), 'text-white/30' => ! $next->hasLatinWordmark(), 'whitespace-nowrap leading-none' => ! $wrapNext, 'line-clamp-3 leading-[1.1] break-keep' => $wrapNext]) style="--pf-next: min({{ $nextVw }}vw, 300px); --pf-stroke-w: var(--outline-w); --pf-stroke-c: rgb(255 255 255 / calc(0.6 * var(--outline-a)))">{{ $nextWord }}</p>
             <div class="flex items-end justify-between">
                 <p class="font-mono text-xs font-medium tracking-[0.14em] text-white/70">{{ str_pad($nextPosition, 2, '0', STR_PAD_LEFT) }} / {{ str_pad($total, 2, '0', STR_PAD_LEFT) }}</p>
                 <span data-pf-next-arrow class="flex size-20 items-center justify-center rounded-full bg-[#5b18f1] transition group-hover:scale-105 lg:size-[122px]">

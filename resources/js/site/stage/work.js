@@ -2,7 +2,8 @@
 import { createCloud } from './cloud';
 import { dotsFromImages, dotState } from './dots';
 import { createHalftone } from './halftone';
-import { gsap, lazyMount, ScrollTrigger, SplitText, stuck, WIDE } from './scene';
+import { pixelReveal } from './pixels';
+import { gsap, lazyMount, ScrollTrigger, splitKerned, stuck, WIDE } from './scene';
 
 /** 스토리: 멈춰 선 채 스크롤로 프로젝트가 넘어가고 배경 사진은 망점으로 이어 붙음 */
 export function storyScene(root) {
@@ -194,16 +195,26 @@ export function processScene(root) {
         return unmount;
     });
 
+    const veils = [];
     const context = gsap.context(() => {
-        section.querySelectorAll('.step').forEach((step) => {
+        section.querySelectorAll('.step').forEach((step, i) => {
             const media = step.querySelector('.step__media');
             const image = media.querySelector('img');
             const bars = step.querySelector('.home-bars');
             const lit = bars.style.getPropertyValue('--lit');
-            const title = SplitText.create(step.querySelector('.step__title'), { type: 'lines,chars', mask: 'lines' });
+            const title = splitKerned(step.querySelector('.step__title'), { type: 'lines,chars', mask: 'lines' });
+            const veil = pixelReveal(media, i % 2 === 1);
+            veils.push(veil);
+            // 시작 전에는 검은 상자가 뒤의 점 글자를 가리지 않게 숨겨 둠
+            gsap.set(media, { visibility: 'hidden' });
+            // 둥근 모서리에 사진이 가는 선으로 비치지 않게 등장하는 동안만 가장자리를 잘라 둠
+            const edge = `inset(1.5px round ${getComputedStyle(media).borderRadius})`;
             gsap.timeline({ scrollTrigger: { trigger: step, start: 'top 80%', once: true }, onComplete: () => title.revert() })
-                .fromTo(media, { clipPath: 'inset(100% 0% 0% 0% round 0px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.25, ease: 'expo.inOut', clearProps: 'clipPath' }, 0)
-                .from(image, { scale: 1.45, duration: 1.7, ease: 'expo.out' }, 0.25)
+                .to(veil.state, { progress: 1, duration: 1.5, ease: 'power1.inOut', onStart: () => gsap.set(media, { visibility: 'visible', clipPath: edge }), onUpdate: veil.draw, onComplete: () => {
+                    veil.destroy();
+                    gsap.set(media, { clearProps: 'clipPath,visibility' });
+                } }, 0)
+                .from(image, { scale: 1.25, duration: 2, ease: 'expo.out' }, 0.2)
                 .from(step.querySelector('.step__meta'), { opacity: 0, x: -24, duration: 0.7, ease: 'power3.out' }, 0.75)
                 .fromTo(bars, { '--lit': '0%' }, { '--lit': lit, duration: 1.4, ease: 'power3.inOut' }, 0.8)
                 .from(title.chars, { yPercent: 110, duration: 0.8, ease: 'expo.out', stagger: 0.022 }, 0.85)
@@ -215,6 +226,7 @@ export function processScene(root) {
     return () => {
         mm.revert();
         context.revert();
+        veils.forEach((veil) => veil.destroy());
     };
 }
 
@@ -254,6 +266,7 @@ export function serviceScene(root) {
     const mm = gsap.matchMedia();
     mm.add(WIDE, () => {
         let step = -1;
+        let jumped = false;
         const range = ScrollTrigger.create({
             ...stuck(section, inner),
             onUpdate: (self) => {
@@ -262,12 +275,21 @@ export function serviceScene(root) {
                     step = next;
                     section.dispatchEvent(new CustomEvent('service-set', { detail: next }));
                 }
+                // 눌러서 옮겨 온 직후에는 고른 항목까지 찬 상태를 그대로 둠
+                if (!jumped) {
+                    section.dispatchEvent(new CustomEvent('service-fill', { detail: self.progress }));
+                }
+                jumped = false;
             },
         });
+        if (range.progress === 0) {
+            section.dispatchEvent(new CustomEvent('service-fill', { detail: 0 }));
+        }
         const jump = (event) => {
             const index = rows.indexOf(event.currentTarget);
             if (range.isActive) {
                 step = index;
+                jumped = true;
                 window.scrollTo({ top: range.start + ((index + 0.5) / rows.length) * (range.end - range.start), behavior: 'instant' });
             }
         };

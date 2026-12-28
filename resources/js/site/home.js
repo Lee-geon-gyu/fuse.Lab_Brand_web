@@ -220,18 +220,21 @@ export default {
     serviceList: (count = 5) => ({
         active: 0,
         count,
+        // 바코드가 찬 비율 (0~1)
+        fill: 1 / count,
         set(index) {
             if (index === this.active) {
                 return;
             }
             this.active = index;
+            this.fill = (index + 1) / this.count;
             this.$root.dispatchEvent(new CustomEvent('service-change', { detail: index }));
         },
         label() {
             return `${pad(this.active + 1)} / ${pad(this.count)}`;
         },
         lit() {
-            return `${((this.active + 1) / this.count) * 100}%`;
+            return `${this.fill * 100}%`;
         },
     }),
 
