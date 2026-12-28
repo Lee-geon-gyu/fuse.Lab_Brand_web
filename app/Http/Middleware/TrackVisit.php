@@ -27,10 +27,10 @@ class TrackVisit
         $today = now()->toDateString();
         $isNewVisitor = $request->cookie(self::COOKIE) !== $today;
 
-        DB::statement(
-            'INSERT INTO visit_stats (date, visitors, page_views) VALUES (?, ?, 1)
-             ON DUPLICATE KEY UPDATE visitors = visitors + VALUES(visitors), page_views = page_views + 1',
-            [$today, $isNewVisitor ? 1 : 0],
+        DB::table('visit_stats')->upsert(
+            [['date' => $today, 'visitors' => $isNewVisitor ? 1 : 0, 'page_views' => 1]],
+            ['date'],
+            ['visitors' => DB::raw('visitors + VALUES(visitors)'), 'page_views' => DB::raw('page_views + 1')],
         );
 
         if ($isNewVisitor) {

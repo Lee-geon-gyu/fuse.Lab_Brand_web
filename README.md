@@ -52,9 +52,9 @@ tar -xzf database/dumps/storage-uploads.tar.gz   # 업로드 이미지 풀기 (�
 
 크론·SSH·composer 가 없는 호스팅 기준
 
-1. 처음 한 번: 서버 `/www/.env` 를 FTP 로 올림 (`.env.example` 참고: `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, DB 접속 정보, `MAIL_*`, `DEPLOY_TOKEN`, `SUBPAGE_SOURCE_EDIT=false` 권장)
-2. GitHub 저장소 Secrets: `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `FTP_REMOTE_DIR`, `FTP_PROTOCOL`(선택), `DEPLOY_TOKEN` / Variables: `DEPLOY_URL`
-3. `deploy` 브랜치에 push → `.github/workflows/deploy.yml` 이 composer·npm 빌드 → FTP 업로드 → `POST /_deploy/migrate`(마이그레이션·storage:link·캐시) → 라이브 확인
+1. 처음 한 번: 서버 `/www/.env` 를 FTP 로 올림 (`.env.example` 참고: `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, DB 접속 정보, `MAIL_*`, `DEPLOY_TOKEN`, `SUBPAGE_SOURCE_EDIT=false` 권장). 이전 사이트 테이블이 남아 있는 DB 면 `DB_PREFIX=renew_` 를 넣어 이름이 겹치지 않게 함 (배포 뒤에는 바꾸지 않음)
+2. GitHub 저장소 Secrets: `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `FTP_REMOTE_DIR`(`/www/`, 끝에 `/` 필수), `FTP_PROTOCOL`(선택), `DEPLOY_TOKEN` / Variables: `DEPLOY_URL`. 로컬 `.env`(`FTP_*`)와 `.env.production`(`DEPLOY_TOKEN`, `APP_URL`)에 적어 두고 Git Bash 에서 `./scripts/set-deploy-secrets.sh` 를 실행하면 한 번에 등록됨
+3. (선택) Actions 화면에서 `deploy` 브랜치로 수동 실행하며 `dry_run` 을 켜면 올릴 목록만 확인. `deploy` 브랜치에 push → `.github/workflows/deploy.yml` 이 composer·npm 빌드 → FTP 업로드 → `POST /_deploy/migrate`(마이그레이션·storage:link·캐시) → 라이브 확인
 4. 첫 배포 뒤 기본 관리자 만들기: 서버 `.env` 에 `ADMIN_SIGNUP_CODE` (승인 코드)를 정하고 `/admin/signup` 에서 그 코드로 가입 (가입하면 바로 로그인 가능). 코드를 비워 두면 회원가입이 닫힘. 이후 관리자 정지·재사용은 관리자 화면 '관리자 계정'에서
 
 웹 루트(`/www`)에 앱 전체가 올라가며 루트 `.htaccess` 가 모든 요청을 `public/` 으로 넘김

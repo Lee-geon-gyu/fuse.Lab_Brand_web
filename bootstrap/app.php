@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: fn () => require __DIR__.'/../routes/deploy.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
@@ -40,9 +41,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // 관리자(admin)·고객(web) 가드 분리: auth 미들웨어보다 먼저 관리자 영역의 기본 가드를 admin 으로 바꿈
         $middleware->prependToPriorityList(AuthenticatesRequests::class, UseAdminGuard::class);
-
-        // 배포 후 마이그레이션 호출은 토큰으로 보호하므로 CSRF 제외
-        $middleware->validateCsrfTokens(except: ['_deploy/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

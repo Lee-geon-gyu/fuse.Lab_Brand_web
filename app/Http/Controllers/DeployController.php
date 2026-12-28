@@ -35,8 +35,10 @@ class DeployController extends Controller
     private function commands(): array
     {
         $commands = [
-            ['optimize:clear', []],
+            // 첫 배포에는 cache 테이블이 없으므로 캐시는 마이그레이션 뒤에 비움
+            ['optimize:clear', ['--except' => 'cache']],
             ['migrate', ['--force' => true]],
+            ['cache:clear', []],
         ];
 
         if (! file_exists(public_path('storage'))) {

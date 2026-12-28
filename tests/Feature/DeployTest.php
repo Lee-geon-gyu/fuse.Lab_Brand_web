@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class DeployTest extends TestCase
@@ -14,6 +15,14 @@ class DeployTest extends TestCase
 
         config(['app.deploy_token' => 'secret-token']);
         $this->postJson('/_deploy/migrate', [], ['X-Deploy-Token' => 'wrong'])->assertNotFound();
+    }
+
+    public function test_endpoint_does_not_need_database_tables(): void
+    {
+        $middleware = Route::getRoutes()->getByName('deploy.migrate')->gatherMiddleware();
+
+        // web(세션)·throttle(캐시)은 첫 배포에 아직 없는 테이블을 읽음
+        $this->assertSame([], $middleware);
     }
 
     public function test_runs_migrations_with_token_and_stops_on_failure(): void

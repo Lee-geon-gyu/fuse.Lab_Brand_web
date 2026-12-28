@@ -6,13 +6,20 @@
 #              DEPLOY_TOKEN (운영 .env 의 DEPLOY_TOKEN 과 같은 값)
 #   Variables: DEPLOY_URL (예: https://fuselab.example)
 # 운영 .env 는 서버에만 둠 (처음 한 번 FTP 로 직접 업로드)
+# 수동 실행(workflow_dispatch)의 dry_run 은 올릴 목록만 보여 주고 서버는 건드리지 않음
 
 name: Deploy to Cafe24
 
 on:
-  push:
-    branches: [deploy]
+  # 이전 사이트 교체가 확정되면 켬
+  # push:
+  #   branches: [deploy]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 목록만 확인 (업로드 안 함)
+        type: boolean
+        default: true
 
 concurrency:
   group: deploy-cafe24
@@ -25,8 +32,25 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/deploy'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 첫 배포는 vendor/ 까지 전부 올라가 오래 걸림
+    timeout-minutes: 120
     steps:
+      - name: 저장소 설정 확인
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_DIR }}
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+        run: |
+          fail=0
+          for name in FTP_HOST FTP_USER FTP_PASSWORD FTP_REMOTE_DIR DEPLOY_TOKEN DEPLOY_URL; do
+            [ -n "${!name}" ] || { echo "::error::$name 이 비어 있음"; fail=1; }
+          done
+          [[ "$FTP_REMOTE_DIR" == */ ]] || { echo "::error::FTP_REMOTE_DIR 은 / 로 끝나야 함 (예: /www/)"; fail=1; }
+          exit $fail
+
       - uses: actions/checkout@v4
 
       - uses: shivammathur/setup-php@v2
@@ -46,6 +70,13 @@ jobs:
       - name: 프론트 빌드
         run: npm ci && npm run build
 
+      # .gitignore 만 든 폴더는 올라가지 않아 서버에 안 생기므로 빈 파일을 넣어 둠
+      - name: 쓰기 폴더 준비
+        run: |
+          for dir in storage/framework/views storage/framework/cache storage/logs storage/app bootstrap/cache; do
+            mkdir -p "$dir" && touch "$dir/keep"
+          done
+
       - name: FTP 배포 (변경분만, 상태 파일 기준)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -54,6 +85,8 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
           server-dir: ${{ secrets.FTP_REMOTE_DIR }}
+          dry-run: ${{ inputs.dry_run || false }}
+          timeout: 120000
           exclude: |
             **/.git*
             **/.git*/**
@@ -78,13 +111,22 @@ jobs:
             storage/framework/views/*.php
 
       - name: 마이그레이션·캐시 갱신
+        if: ${{ !inputs.dry_run }}
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+          DEPLOY_URL: ${{ vars.DEPLOY_URL }}
         run: |
-          site="${{ vars.DEPLOY_URL }}"
-          curl -fsS -X POST -H "X-Deploy-Token: ${{ secrets.DEPLOY_TOKEN }}" -H 'Accept: application/json' "$site/_deploy/migrate"
+          code=$(curl -sS --max-time 120 -o result.json -w '%{http_code}' -X POST -H "X-Deploy-Token: $DEPLOY_TOKEN" -H 'Accept: application/json' "${DEPLOY_URL%/}/_deploy/migrate")
+          head -c 3000 result.json; echo
+          [ "$code" != 404 ] || echo "::error::404: 서버 .env 가 없거나 DEPLOY_TOKEN 이 저장소 값과 다름"
+          [ "$code" = 200 ]
 
       - name: 라이브 확인
+        if: ${{ !inputs.dry_run }}
+        env:
+          DEPLOY_URL: ${{ vars.DEPLOY_URL }}
         run: |
-          site="${{ vars.DEPLOY_URL }}"
+          site="${DEPLOY_URL%/}"
           fail=0
           check() {
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$site$1")
