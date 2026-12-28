@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\RemembersList;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PageStoreRequest;
 use App\Http\Requests\Admin\PageUpdateRequest;
@@ -17,6 +18,8 @@ use Illuminate\View\View;
 
 class PageController extends Controller
 {
+    use RemembersList;
+
     private const TABS = ['slots', 'html', 'css', 'js', 'source', 'settings'];
 
     /** 목록: 기존(Blade) 페이지 + 만든 페이지. ?kind=blade|custom 으로 거름 */
@@ -30,6 +33,8 @@ class PageController extends Controller
             ->get();
 
         $kind = in_array($request->query('kind'), ['blade', 'custom'], true) ? $request->query('kind') : null;
+
+        $this->rememberList($request, 'admin.pages.index');
 
         return view('admin.pages.index', [
             'pages' => $kind ? $pages->where('kind', $kind) : $pages,
@@ -91,6 +96,7 @@ class PageController extends Controller
 
         return view('admin.pages.edit', [
             'page' => $page,
+            'listUrl' => $this->listUrl('admin.pages.index'),
             'tabs' => $tabs,
             'tab' => $tab,
             'foundKeys' => $found,
@@ -152,7 +158,7 @@ class PageController extends Controller
 
         $page->delete();
 
-        return redirect()->route('admin.pages.index')->with('status', "‘{$page->title}’ 페이지를 삭제했습니다.");
+        return redirect($this->listUrl('admin.pages.index'))->with('status', "‘{$page->title}’ 페이지를 삭제했습니다.");
     }
 
     /** @return list<string> 이 페이지에서 보이는 탭 */

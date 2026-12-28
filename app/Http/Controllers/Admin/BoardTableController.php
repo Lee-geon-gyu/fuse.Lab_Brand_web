@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\BoardType;
 use App\Enums\PostStatus;
+use App\Http\Controllers\Admin\Concerns\RemembersList;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BoardTableRequest;
 use App\Models\Board;
@@ -16,6 +17,8 @@ use Illuminate\View\View;
 /** 표(table) 게시판 편집: 열 정의는 boards.columns, 행은 posts.data 에 저장 */
 class BoardTableController extends Controller
 {
+    use RemembersList;
+
     public function edit(Board $board): View
     {
         $this->ensureTable($board);
@@ -26,7 +29,8 @@ class BoardTableController extends Controller
 
         return view('admin.boards.table', [
             'board' => $board,
-            'table' => ['columns' => $board->columns ?? [], 'rows' => $rows],
+            'table' => $this->oldTable() ?? ['columns' => $board->columns ?? [], 'rows' => $rows],
+            'listUrl' => $this->listUrl('admin.posts.index'),
         ]);
     }
 
@@ -78,6 +82,20 @@ class BoardTableController extends Controller
         });
 
         return redirect()->route('admin.boards.table.edit', $board)->with('status', '표를 저장했습니다.');
+    }
+
+    /** 검증에 실패해 돌아온 경우 입력하던 표를 되살림 */
+    private function oldTable(): ?array
+    {
+        $old = json_decode((string) session()->getOldInput('table'), true);
+        if (! is_array($old['columns'] ?? null) || ! is_array($old['rows'] ?? null)) {
+            return null;
+        }
+
+        return [
+            'columns' => array_values($old['columns']),
+            'rows' => array_map(fn ($row) => ['id' => $row['id'] ?? null, 'cells' => (object) ($row['cells'] ?? [])], array_values($old['rows'])),
+        ];
     }
 
     private function ensureTable(Board $board): void

@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ProjectFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /** 산출물 내려받기: 본인 프로젝트의 파일만 (아니면 404). 외부 링크 산출물은 그 주소로 이동 */
@@ -29,6 +30,12 @@ class PortalFileController extends Controller
 
         $extension = pathinfo($file->path, PATHINFO_EXTENSION);
 
-        return $disk->download($file->path, $extension ? "{$file->title}.{$extension}" : $file->title);
+        $name = str_replace(['/', '\\'], '-', $file->title);
+        // 제목에 이미 확장자가 있으면 덧붙이지 않음
+        if ($extension && ! Str::endsWith(Str::lower($name), '.'.Str::lower($extension))) {
+            $name .= ".{$extension}";
+        }
+
+        return $disk->download($file->path, $name);
     }
 }

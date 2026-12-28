@@ -3,8 +3,13 @@
 
 @section('description', slot_value('home.meta.description', '아이디어를 작동하는 제품으로. 브랜드 웹사이트·UI/UX·MVP 개발 스튜디오 fuse.lab'))
 
+@push('head')
+    @include('site.home.partials.loader-gate')
+@endpush
+
 @section('content')
-    <div class="home">
+    <div class="home" x-data="homeStage">
+        @include('site.home.partials.loader')
         @include('site.home.partials.hero')
         @include('site.home.partials.slogan')
         @include('site.home.partials.portfolio', ['portfolios' => $portfolios])

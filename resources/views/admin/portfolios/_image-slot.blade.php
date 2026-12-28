@@ -14,7 +14,7 @@
                 <span x-text="url ? '이미지 변경' : '이미지 업로드'"></span>
                 <input type="file" name="{{ $field }}" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" x-ref="file" x-on:change="pick($event)">
             </label>
-            <button type="button" class="text-danger hover:underline" x-show="url" x-cloak x-on:click="remove()">이미지 삭제</button>
+            <button type="button" class="text-danger hover:underline" x-show="url" x-cloak x-on:click="remove()" data-touch>이미지 삭제</button>
         </div>
     </div>
     <input type="hidden" name="{{ $removeField }}" :value="removed ? 1 : 0">

@@ -1,4 +1,4 @@
-{{-- 사이트 공통 헤더 (Figma `header` 345:10294). 메인 히어로 위에 겹치도록 fixed. 오른쪽 메뉴 아이콘을 누르면 MENU 패널이 열림 --}}
+{{-- 사이트 공통 헤더 (Figma `header` 345:10294). 메인 히어로 위에 겹치도록 fixed. 오른쪽 메뉴 아이콘을 누르면 MENU 패널이 열림. 아래로 스크롤하면 위로 접힘 --}}
 @php
     $links = [
         ['label' => 'Home', 'href' => route('home')],
@@ -7,12 +7,14 @@
         ['label' => 'Why Us', 'href' => route('home').'#why-us'],
         ['label' => 'Contact', 'href' => route('home').'#contact'],
     ];
-    $user = auth()->user();
+    // 고객 로그인이 먼저, 없으면 관리자 가드를 확인
+    $user = auth('web')->user() ?? auth('admin')->user();
     $isAdmin = (bool) $user?->isAdmin();
     $accountUrl = $isAdmin ? route('admin.dashboard') : ($user ? route('customer.home') : route('login'));
 @endphp
-<header x-data="siteHeader" @keydown.escape.window="close()"
-    class="site-header fixed inset-x-0 top-0 z-50 h-20 bg-white/5">
+<header x-data="siteHeader" @keydown.escape.window="close()" @pageshow.window="$event.persisted && close()"
+    @focusin="fold(false)" :class="folded && '-translate-y-full'"
+    class="site-header fixed inset-x-0 top-0 z-50 h-20 bg-white/5 transition-[translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none">
     <div class="relative flex h-full items-center justify-between px-5 lg:px-15">
         <a href="{{ route('home') }}" class="shrink-0" aria-label="fuse.lab 홈">
             <img src="{{ asset('images/brand/logo-header.svg') }}" alt="fuse.lab" width="177" height="36"
@@ -27,18 +29,18 @@
         </nav>
 
         <div class="flex items-center gap-1.5">
-            <a href="{{ $accountUrl }}" class="p-2.5" aria-label="{{ $user ? '마이페이지' : '로그인' }}">
+            <a href="{{ $accountUrl }}" class="p-2.5" aria-label="{{ $user ? ($isAdmin ? '관리자' : '마이페이지') : '로그인' }}">
                 <img src="{{ asset('images/ui/icon-user.svg') }}" alt="" width="24" height="24">
             </a>
-            <button type="button" class="p-2.5" @click="show()" :aria-expanded="open" aria-controls="site-menu" aria-label="메뉴">
+            <button type="button" class="p-2.5" @click.stop="toggle()" :aria-expanded="open" aria-controls="site-menu" aria-label="메뉴">
                 <img src="{{ asset('images/ui/icon-menu.svg') }}" alt="" width="24" height="24">
             </button>
         </div>
     </div>
 
-    {{-- MENU 패널 (345:10386). 1920 기준 top 27 · right 58 · 폭 202. 계정 메뉴 아래에 DARK 토글을 세로로 쌓음 --}}
+    {{-- MENU 패널 (345:10386). 시안 자리(top 27)는 아이콘과 겹쳐 헤더 바로 아래, 메뉴 버튼 오른쪽 끝에 맞춤 --}}
     <div id="site-menu" x-cloak x-show="open" @click.outside="close()"
-        class="absolute top-4 right-5 flex w-[202px] flex-col gap-6 rounded-lg bg-black/20 px-3.5 py-2 backdrop-blur-[10px] lg:top-[27px] lg:right-[58px]">
+        class="absolute top-[calc(100%+8px)] right-5 flex w-[202px] flex-col gap-6 rounded-lg bg-black/60 px-3.5 py-3 backdrop-blur-[10px] lg:right-15">
         <div class="flex items-center justify-between">
             <p class="font-display text-xs font-bold text-white/40">MENU</p>
             <button type="button" @click="close()" class="-m-1 p-1" aria-label="메뉴 닫기">
@@ -69,12 +71,7 @@
                 @endif
             </ul>
 
-            {{-- 테마 표기 토글: 라이트 시안이 없어 상태 표기와 data-theme 지정만 함 --}}
-            <button type="button" @click="toggleTheme()" :aria-pressed="theme === 'light'" aria-label="테마 전환"
-                class="flex w-[118px] items-center justify-center gap-2.5 rounded-full bg-white/10 px-[11px] py-2 transition-colors hover:bg-white/20">
-                <span class="size-5 shrink-0 rounded-full" :class="theme === 'dark' ? 'bg-white' : 'border-2 border-white'"></span>
-                <span class="font-display text-base leading-[normal] font-bold tracking-[-0.04em]" x-text="theme === 'dark' ? 'DARK' : 'LIGHT'">DARK</span>
-            </button>
+            {{-- 라이트 시안이 없어 DARK/LIGHT 토글은 두지 않음 --}}
         </div>
     </div>
 </header>

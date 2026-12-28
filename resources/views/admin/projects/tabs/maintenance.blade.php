@@ -2,6 +2,18 @@
 @use('App\Enums\RequestStatus')
 @php
     $typeLabels = ['design' => '디자인 수정', 'bug' => '오류 수정', 'content' => '내용 변경', 'etc' => '기타'];
+    // 고객이 적은 주소: http(s) 만 링크, 스킴이 없으면 https 를 붙이고 그 외는 글자만
+    $href = function (?string $url): ?string {
+        $url = trim((string) $url);
+        if (! preg_match('~^https?://~i', $url)) {
+            if (preg_match('~^[a-z][a-z0-9+.\-]*:(?!\d+([/?#]|$))~i', $url)) {
+                return null;
+            }
+            $url = 'https://'.ltrim($url, '/');
+        }
+
+        return preg_match('~^https?://[^\s/?#]+\.[^\s/?#]+([/?#]|$)|^https?://localhost([:/?#]|$)~iu', $url) ? $url : null;
+    };
 @endphp
 
 <section>
@@ -19,7 +31,11 @@
                         @endforeach
                     </div>
                     <p class="mt-3 text-[13px] break-all text-sub">
-                        <a href="{{ $request->page_url }}" target="_blank" rel="noopener noreferrer" class="hover:text-white">{{ $request->page_url }} ↗</a>
+                        @if ($link = $href($request->page_url))
+                            <a href="{{ $link }}" target="_blank" rel="noopener noreferrer" class="hover:text-white">{{ $request->page_url }} ↗</a>
+                        @else
+                            {{ $request->page_url }}
+                        @endif
                     </p>
                     <p class="mt-2 text-sm leading-7 whitespace-pre-line text-sub">{{ $request->body }}</p>
                     @if ($request->attachments->isNotEmpty())

@@ -1,7 +1,10 @@
 /* site/pages: 관리자가 만든 서브페이지(/page/{slug}) 출력 */
+/* 고정 헤더(80px) 바로 아래에 붙음 */
 .page-preview {
     position: sticky;
-    top: 0;
+    top: var(--header-space);
+    transition: top 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    margin-top: 80px;
     z-index: 40;
     padding: 10px 20px;
     background: #8b5cff;
@@ -14,4 +17,8 @@
 .page-custom__body {
     min-height: 60vh;
     padding-top: 80px;
+}
+
+.page-preview + .page-custom__body {
+    padding-top: 0;
 }

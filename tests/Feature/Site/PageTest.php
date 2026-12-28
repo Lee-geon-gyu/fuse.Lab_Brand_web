@@ -57,7 +57,7 @@ class PageTest extends TestCase
 
         $this->actingAs(User::factory()->admin()->create())->get('/page/about')
             ->assertOk()
-            ->assertSee('비공개 페이지입니다')
+            ->assertSee('비공개 미리보기')
             ->assertSee('<b>안녕</b>', false);
     }
 

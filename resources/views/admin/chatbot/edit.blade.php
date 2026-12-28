@@ -40,7 +40,7 @@
                 <p class="border border-line bg-surface-2 px-4 py-3 text-sm text-sub">임시저장한 내용을 불러왔어요. 사용자 위젯에는 <strong class="font-medium text-white">저장</strong>해야 반영됩니다.</p>
             @endif
 
-            <form id="chatbot-form" method="post" action="{{ route('admin.chatbot.update') }}" enctype="multipart/form-data" class="flex flex-col gap-8" novalidate>
+            <form id="chatbot-form" method="post" action="{{ route('admin.chatbot.update') }}" enctype="multipart/form-data" class="flex flex-col gap-8" novalidate data-guard @if ($errors->hasAny(['name', 'greeting', 'icon', 'icon_file', 'color', 'tone', 'welcome'])) data-dirty @endif>
                 @csrf
                 @method('PUT')
                 {{-- 입력창에서 Enter 를 누르면 임시저장이 아니라 저장이 되도록 --}}
@@ -65,10 +65,10 @@
                         <div class="flex flex-wrap items-center gap-3">
                             <input type="hidden" name="icon" :value="form.icon">
                             @foreach (\App\Services\Chatbot\ChatbotSettings::ICON_PRESETS as $preset)
-                                <button type="button" class="cbadmin-icon" :aria-pressed="form.icon === @js($preset)" @click="form.icon = @js($preset)" aria-label="아이콘 {{ $preset }}">{{ $preset }}</button>
+                                <button type="button" class="cbadmin-icon" :aria-pressed="form.icon === @js($preset)" @click="form.icon = @js($preset)" data-touch aria-label="아이콘 {{ $preset }}">{{ $preset }}</button>
                             @endforeach
                             <template x-if="form.customUrl">
-                                <button type="button" class="cbadmin-icon" :aria-pressed="form.icon === 'custom'" @click="form.icon = 'custom'" aria-label="업로드한 아이콘">
+                                <button type="button" class="cbadmin-icon" :aria-pressed="form.icon === 'custom'" @click="form.icon = 'custom'" data-touch aria-label="업로드한 아이콘">
                                     <img :src="form.customUrl" alt="" class="size-full object-cover">
                                 </button>
                             </template>
@@ -84,7 +84,7 @@
                         <p class="{{ $label }}">테마 색상</p>
                         <div class="flex flex-wrap items-center gap-2.5">
                             @foreach (\App\Services\Chatbot\ChatbotSettings::COLOR_PRESETS as $preset)
-                                <button type="button" class="cbadmin-swatch" style="background: {{ $preset }}" :aria-pressed="form.color === '{{ $preset }}'" @click="setColor('{{ $preset }}')" aria-label="테마 색상 {{ $preset }}"></button>
+                                <button type="button" class="cbadmin-swatch" style="background: {{ $preset }}" :aria-pressed="form.color === '{{ $preset }}'" @click="setColor('{{ $preset }}')" data-touch aria-label="테마 색상 {{ $preset }}"></button>
                             @endforeach
                             <label class="flex gap-2 border-b border-line-strong py-2 font-mono text-sm focus-within:border-accent">
                                 <span class="text-muted">#</span>
@@ -148,7 +148,7 @@
                     </p>
                 </div>
 
-                <form id="chatbot-ai-form" method="post" action="{{ route('admin.chatbot.ai.update') }}" class="flex flex-wrap items-end gap-6" autocomplete="off">
+                <form id="chatbot-ai-form" method="post" action="{{ route('admin.chatbot.ai.update') }}" class="flex flex-wrap items-end gap-6" autocomplete="off" data-guard @if ($errors->hasAny(['api_key', 'model'])) data-dirty @endif>
                     @csrf
                     @method('PUT')
                     <label class="flex min-w-[240px] flex-1 flex-col gap-2">

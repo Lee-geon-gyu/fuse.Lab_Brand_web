@@ -13,13 +13,24 @@
         .code span { color: #8b5cff; }
         p { margin: 0; color: #a3a3a3; font-size: 18px; line-height: 1.6; }
         a { color: #fff; text-underline-offset: 4px; }
+        .links { display: flex; flex-wrap: wrap; gap: 12px 28px; }
     </style>
 </head>
 <body>
     <main>
         <h1 class="code">@yield('code')<span>.</span></h1>
         <p>@yield('message')</p>
-        <p><a href="{{ url('/') }}">fuse.lab 홈으로 →</a></p>
+        @php
+            [$home, $homeLabel] = match (true) {
+                request()->is('admin', 'admin/*') => [url('/admin'), '대시보드로'],
+                request()->is('my', 'my/*') => [url('/my'), '마이페이지로'],
+                default => [url('/'), 'fuse.lab 홈으로'],
+            };
+        @endphp
+        <p class="links">
+            <a href="{{ $home }}">{{ $homeLabel }} →</a>
+            <a href="{{ $home }}" onclick="if (history.length > 1) { history.back(); return false; }">이전 화면으로</a>
+        </p>
     </main>
 </body>
 </html>

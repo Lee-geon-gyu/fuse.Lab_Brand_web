@@ -3,6 +3,7 @@
 // - finalCheck: C 최종 검수 (기기 전환·체크리스트·오류 신고·최종 승인)
 // - maintenanceForm: D 유지보수 (탭·첨부 끌어다 놓기)
 import { sendJson } from '../lib/alpine';
+import { markDirty } from '../lib/forms';
 
 /** 문서에서 의견을 달 수 있는 문단 단위 (innermost 가 anchor 번호의 기준) */
 const BLOCKS = 'p, h2, h3, h4, li, tr, blockquote, figure, .rv-sitemap';
@@ -10,8 +11,67 @@ const BLOCKS = 'p, h2, h3, h4, li, tr, blockquote, figure, .rv-sitemap';
 const COMPOSER_WIDTH = 320;
 const PIN_GAP = 32;
 
-function reviewWorkspace(config) {
+/** 고른 탭·기기를 방문 기록을 늘리지 않고 주소에 남김 */
+function remember(name, value) {
+    const url = new URL(window.location.href);
+    url.searchParams.set(name, value);
+    window.history.replaceState(window.history.state, '', url);
+}
+
+const recall = (name) => new URLSearchParams(window.location.search).get(name);
+
+/** 창을 방문 기록 한 칸으로 다뤄 뒤로 가기로 닫히게 함. names 는 창의 열림 상태 속성 */
+function modals(names) {
     return {
+        expired: false,
+        returnUrl: '',
+        leaving: false,
+
+        initModals() {
+            // 창을 연 채 새로고침하면 남는 기록을 정리
+            if (window.history.state?.rvModal) window.history.back();
+            window.addEventListener('popstate', () => {
+                names.forEach((name) => name !== window.history.state?.rvModal && (this[name] = false));
+            });
+        },
+        openModal(name) {
+            this[name] = true;
+            if (window.history.state?.rvModal !== name) window.history.pushState({ ...window.history.state, rvModal: name }, '');
+        },
+        closeModal() {
+            const open = names.filter((name) => this[name]);
+            if (!open.length) return;
+            open.forEach((name) => (this[name] = false));
+            if (window.history.state?.rvModal) window.history.back();
+        },
+        /** 제출 뒤 새로 불러오기: 창의 기록을 먼저 지워 뒤로 가기에 남지 않게 함 */
+        async reload(dirtyKey) {
+            this.leaving = true;
+            markDirty(dirtyKey, false);
+            if (window.history.state?.rvModal) {
+                await new Promise((resolve) => {
+                    window.addEventListener('popstate', resolve, { once: true });
+                    window.history.back();
+                    setTimeout(resolve, 1000);
+                });
+            }
+            window.location.reload();
+        },
+        fail(e) {
+            this.error = e.message;
+            if (e.status === 401 || e.status === 419) {
+                this.expired = true;
+                this.returnUrl = window.location.pathname + window.location.search;
+            }
+        },
+    };
+}
+
+/** getter 를 살린 채 합침 */
+const mix = (base, extra) => Object.defineProperties(base, Object.getOwnPropertyDescriptors(extra));
+
+function reviewWorkspace(config) {
+    return mix(modals(['confirmOpen', 'signOpen']), {
         kind: config.kind,
         open: config.open,
         pages: config.pages,
@@ -21,6 +81,7 @@ function reviewWorkspace(config) {
         pageId: config.pages[0]?.id ?? null,
         activeId: null,
         composer: null,
+        drafts: {},
         mode: 'request',
         confirmOpen: false,
         signOpen: false,
@@ -32,6 +93,10 @@ function reviewWorkspace(config) {
         spyId: config.pages[0]?.id ?? null,
 
         init() {
+            this.initModals();
+            this.$watch('dirty', (value) => markDirty('review', value));
+            const screen = Number(recall('screen'));
+            if (this.kind === 'design' && this.pages.some((p) => p.id === screen)) this.pageId = screen;
             if (this.kind === 'document') {
                 this.$nextTick(() => {
                     this.markBlocks();
@@ -55,7 +120,9 @@ function reviewWorkspace(config) {
         openFromQuery() {
             const action = new URLSearchParams(window.location.search).get('do');
             if (!this.open || !['approve', 'request'].includes(action)) return;
-            window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+            const url = new URL(window.location.href);
+            url.searchParams.delete('do');
+            window.history.replaceState(window.history.state, '', url);
             if (action === 'approve') {
                 this.ask('approve');
             } else if (this.draftCount === 0 && this.overall.trim() === '') {
@@ -63,6 +130,28 @@ function reviewWorkspace(config) {
             } else {
                 this.ask('request');
             }
+        },
+
+        // ---------- 작성 중 ----------
+        /** 저장된 내용과 다르게 쓰고 있는 의견인지 */
+        isChanged(composer) {
+            if (!composer) return false;
+            const saved = this.comments.find((c) => c.id === composer.id)?.body ?? '';
+            return composer.body.trim() !== '' && composer.body.trim() !== saved.trim();
+        },
+        pendingDraft() {
+            return [this.composer, ...Object.values(this.drafts)].find((c) => this.isChanged(c));
+        },
+        get dirty() {
+            return !this.leaving && this.open && (Boolean(this.pendingDraft()) || this.overall.trim() !== (config.overall ?? '').trim());
+        },
+        /** 보내기·서명 전에 어느 화면이든 등록하지 않은 의견이 있으면 그 화면으로 안내 */
+        blockedByDraft() {
+            const draft = this.pendingDraft();
+            if (!draft) return false;
+            if (this.kind === 'design') this.setPage(draft.pageId);
+            this.error = '작성 중인 의견을 먼저 등록하거나 취소해 주세요.';
+            return true;
         },
 
         // ---------- 목록 ----------
@@ -232,9 +321,16 @@ function reviewWorkspace(config) {
 
         // ---------- 화면(B): 핀 ----------
         setPage(pageId) {
+            if (pageId === this.pageId) return;
+            // 쓰던 의견은 화면별로 두었다가 돌아오면 다시 띄움
+            if (this.isChanged(this.composer)) this.drafts[this.composer.pageId] = this.composer;
             this.pageId = pageId;
-            this.composer = null;
+            this.composer = this.drafts[pageId] ?? null;
+            delete this.drafts[pageId];
             this.error = '';
+            remember('screen', pageId);
+            // 화면이 보인 뒤에 작성 카드 위치를 다시 계산
+            if (this.composer) this.$nextTick(() => this.composer && (this.composer = { ...this.composer }));
         },
         shotPointer(event) {
             if (!this.open || event.target.closest('[data-composer], [data-pin]')) return;
@@ -280,6 +376,14 @@ function reviewWorkspace(config) {
         edit(c) {
             if (!c.editable) return;
             this.pick(c.id);
+            if (this.composer?.id === c.id) {
+                this.focusComposer();
+                return;
+            }
+            if (this.isChanged(this.composer)) {
+                this.error = '작성 중인 의견을 먼저 등록하거나 취소해 주세요.';
+                return;
+            }
             this.error = '';
             this.composer = { id: c.id, body: c.body, pageId: c.page_id, anchor: c.anchor, quote: c.quote, x: c.x, y: c.y };
             this.focusComposer();
@@ -317,7 +421,7 @@ function reviewWorkspace(config) {
                 this.activeId = data.id;
                 this.composer = null;
             } catch (e) {
-                this.error = e.message;
+                this.fail(e);
             } finally {
                 this.busy = false;
             }
@@ -330,9 +434,12 @@ function reviewWorkspace(config) {
                 const data = await sendJson(this.itemUrl(c.id), { method: 'DELETE' });
                 this.comments = data.comments;
                 if (this.composer?.id === c.id) this.composer = null;
+                for (const [page, draft] of Object.entries(this.drafts)) {
+                    if (draft.id === c.id) delete this.drafts[page];
+                }
                 if (this.activeId === c.id) this.activeId = null;
             } catch (e) {
-                this.error = e.message;
+                this.fail(e);
             } finally {
                 this.busy = false;
             }
@@ -344,16 +451,23 @@ function reviewWorkspace(config) {
         // ---------- 결정: 수정 요청 보내기 · 승인 · 서명 ----------
         ask(mode) {
             this.error = '';
+            if (this.blockedByDraft()) return;
             if (mode === 'request' && !this.canSend) {
                 this.error = '보낼 의견이 없습니다. 의견을 남기거나 전체 의견을 입력해 주세요.';
                 return;
             }
-            if (this.composer?.body?.trim()) {
-                this.error = '작성 중인 의견을 먼저 등록하거나 취소해 주세요.';
+            this.mode = mode;
+            this.openModal('confirmOpen');
+        },
+        askSign() {
+            this.error = '';
+            if (this.blockedByDraft()) return;
+            // 서명은 전체 의견을 보내지 않으므로 조용히 버려지지 않게 막음
+            if (this.overall.trim() !== (config.overall ?? '').trim()) {
+                this.error = '전체 의견은 서명과 함께 보낼 수 없습니다. 수정 요청으로 보내거나 지운 뒤 서명해 주세요.';
                 return;
             }
-            this.mode = mode;
-            this.confirmOpen = true;
+            this.openModal('signOpen');
         },
         async decide() {
             if (this.busy) return;
@@ -363,9 +477,9 @@ function reviewWorkspace(config) {
                 await sendJson(this.urls.decision, {
                     body: { action: this.mode === 'approve' ? 'approve' : 'request_changes', overall_comment: this.overall.trim() || null },
                 });
-                window.location.reload();
+                await this.reload('review');
             } catch (e) {
-                this.error = e.message;
+                this.fail(e);
                 this.busy = false;
             }
         },
@@ -423,18 +537,20 @@ function reviewWorkspace(config) {
             this.error = '';
             try {
                 await sendJson(this.urls.signature, { body: { signature: this.$refs.pad.toDataURL('image/png') } });
-                window.location.reload();
+                await this.reload('review');
             } catch (e) {
-                this.error = e.message;
+                this.fail(e);
                 this.busy = false;
             }
         },
         drawing: false,
-    };
+    });
 }
 
 function finalCheck(config) {
-    return {
+    const blank = (device) => ({ title: '', device, page: '', body: '' });
+
+    return mix(modals(['issueOpen', 'confirmOpen']), {
         open: config.open,
         items: config.items,
         issues: config.issues,
@@ -447,11 +563,22 @@ function finalCheck(config) {
         sourceMenu: false,
         issueOpen: false,
         confirmOpen: false,
-        form: { title: '', device: 'pc', page: '', body: '' },
+        form: blank('pc'),
         errors: {},
         error: '',
         busy: false,
 
+        init() {
+            this.initModals();
+            if (['pc', 'tablet', 'mobile'].includes(recall('device'))) this.device = recall('device');
+            this.sourceIndex = Math.max(0, this.sources.findIndex((s) => s.key === recall('source')));
+            this.$watch('device', (value) => remember('device', value));
+            this.$watch('sourceIndex', (index) => remember('source', this.sources[index].key));
+            this.$watch('dirty', (value) => markDirty('issue', value));
+        },
+        get dirty() {
+            return !this.leaving && this.open && (this.form.title + this.form.body).trim() !== '';
+        },
         get checked() {
             return this.items.filter((item) => item.checked).length;
         },
@@ -467,17 +594,30 @@ function finalCheck(config) {
                 const data = await sendJson(this.urls.checklist.replace('__ID__', item.id), { method: 'PATCH', body: { checked: next } });
                 this.sync(data);
             } catch (e) {
-                this.error = e.message;
+                this.fail(e);
             } finally {
                 this.busy = false;
             }
         },
         openIssue() {
-            this.form = { title: '', device: this.device, page: '', body: '' };
+            // 뒤로 가기로 닫았다가 다시 열면 쓰던 내용을 그대로 둠
+            if ((this.form.title + this.form.body).trim() === '') this.form = blank(this.device);
             this.errors = {};
             this.error = '';
-            this.issueOpen = true;
+            this.openModal('issueOpen');
             this.$nextTick(() => this.$refs.issueTitle?.focus());
+        },
+        cancelIssue() {
+            this.form = blank(this.device);
+            this.closeModal();
+        },
+        askApprove() {
+            this.error = '';
+            if (this.dirty) {
+                this.error = '작성 중인 오류 신고가 있습니다. 신고하거나 취소한 뒤 승인해 주세요.';
+                return;
+            }
+            this.openModal('confirmOpen');
         },
         async submitIssue() {
             if (this.busy) return;
@@ -486,10 +626,12 @@ function finalCheck(config) {
             this.error = '';
             try {
                 this.sync(await sendJson(this.urls.issues, { body: this.form }));
-                this.issueOpen = false;
+                this.form = blank(this.device);
+                this.closeModal();
             } catch (e) {
                 this.errors = e.data?.errors ?? {};
-                this.error = Object.keys(this.errors).length ? '' : e.message;
+                this.fail(e);
+                if (Object.keys(this.errors).length) this.error = '';
             } finally {
                 this.busy = false;
             }
@@ -500,11 +642,11 @@ function finalCheck(config) {
             this.error = '';
             try {
                 await sendJson(this.urls.decision, { body: { action: 'approve' } });
-                window.location.reload();
+                await this.reload('issue');
             } catch (e) {
-                this.error = e.message;
+                this.fail(e);
                 this.busy = false;
-                this.confirmOpen = false;
+                this.closeModal();
             }
         },
         sync(data) {
@@ -513,7 +655,7 @@ function finalCheck(config) {
             this.canApprove = data.can_approve;
             this.blocker = data.blocker;
         },
-    };
+    });
 }
 
 function maintenanceForm(config) {
@@ -526,6 +668,10 @@ function maintenanceForm(config) {
         limit: (config.limitMb ?? 10) * 1024 * 1024,
         typeError: false,
 
+        init() {
+            if (recall('tab') === 'list') this.tab = 'list';
+            this.$watch('tab', (value) => remember('tab', value));
+        },
         add(list) {
             this.fileError = '';
             for (const file of list) {
@@ -558,6 +704,8 @@ function maintenanceForm(config) {
             const transfer = new DataTransfer();
             this.files.forEach((file) => transfer.items.add(file));
             this.$refs.input.files = transfer.files;
+            // 끌어다 놓기는 change 이벤트가 없어 직접 알림
+            if (this.files.length) markDirty(this.$refs.form);
         },
         size(file) {
             return file.size >= 1024 * 1024 ? `${(file.size / 1024 / 1024).toFixed(1)}MB` : `${Math.max(1, Math.round(file.size / 1024))}KB`;

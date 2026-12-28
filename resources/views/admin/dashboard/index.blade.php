@@ -29,7 +29,7 @@
             </div>
             <div class="flex min-w-0 flex-col gap-3 border-t border-line-strong pt-6 pr-6 xl:pl-8">
                 <p class="flex gap-2 whitespace-nowrap"><span class="font-mono text-xs text-muted">02</span><span class="text-sm font-medium text-sub">챗봇 사용률</span></p>
-                <p class="font-display text-5xl font-semibold tracking-[-3px] text-white lg:text-[72px] lg:leading-[80px]">{{ number_format($t['chatbotRate'], 1) }}%</p>
+                <p class="font-display text-5xl font-semibold tracking-[-3px] text-white lg:text-[72px] lg:leading-[80px] whitespace-nowrap">{{ number_format($t['chatbotRate'], 1) }}%</p>
                 <p class="flex flex-wrap items-center gap-x-2 text-[13px]"><span class="font-medium text-white">{{ number_format($t['conversations']) }}명</span><span class="text-muted">방문자 중 챗봇을 연 비율</span></p>
             </div>
             <div class="flex min-w-0 flex-col gap-3 border-t border-line-strong pt-6 pr-6 xl:pl-8">
@@ -120,7 +120,7 @@
                     <div class="flex items-center gap-4 border-b border-line-strong pt-3.5 pb-3 text-xs whitespace-nowrap text-muted sm:gap-6">
                         <span class="w-8 shrink-0">no.</span>
                         <span class="w-16 shrink-0">작성자</span>
-                        <span class="hidden w-[100px] shrink-0 sm:block">회사명</span>
+                        <span class="hidden w-[100px] shrink-0 sm:block xl:hidden 2xl:block">회사명</span>
                         <span class="min-w-0 flex-1">문의내용</span>
                         <span class="hidden w-12 shrink-0 sm:block">접수일</span>
                         <span class="w-20 shrink-0">상태</span>
@@ -129,7 +129,7 @@
                         <a href="{{ route('admin.inquiries.show', $inquiry) }}" class="flex items-center gap-4 border-b border-line py-[18px] whitespace-nowrap hover:bg-surface-2 sm:gap-6">
                             <span class="w-8 shrink-0 truncate font-mono text-[13px] text-sub">{{ $inquiry->id }}</span>
                             <span class="w-16 shrink-0 truncate text-sm text-white" title="{{ $inquiry->name }}">{{ $inquiry->name }}</span>
-                            <span class="hidden w-[100px] shrink-0 truncate text-sm text-white sm:block" title="{{ $inquiry->company }}">{{ $inquiry->company ?: '—' }}</span>
+                            <span class="hidden w-[100px] shrink-0 truncate text-sm text-white sm:block xl:hidden 2xl:block" title="{{ $inquiry->company }}">{{ $inquiry->company ?: '—' }}</span>
                             <span class="min-w-0 flex-1 truncate text-sm text-white" title="{{ $inquiry->message }}">{{ $inquiry->message }}</span>
                             <span class="hidden w-12 shrink-0 truncate font-mono text-[13px] text-sub sm:block">{{ $inquiry->created_at->format('m.d') }}</span>
                             <span class="flex w-20 shrink-0 items-center"><x-admin.inquiry-status :status="$inquiry->status" /></span>
@@ -155,22 +155,28 @@
                         <span class="w-8 shrink-0">no.</span>
                         <span class="hidden w-24 shrink-0 sm:block">게시판</span>
                         <span class="min-w-0 flex-1">제목</span>
-                        <span class="hidden w-12 shrink-0 sm:block">등록일</span>
-                        <span class="hidden w-10 shrink-0 text-right sm:block">조회</span>
-                        <span class="w-10 shrink-0 text-right">노출</span>
+                        <span class="hidden w-12 shrink-0 sm:block xl:hidden 2xl:block">등록일</span>
+                        <span class="hidden w-10 shrink-0 text-right sm:block xl:hidden 2xl:block">조회</span>
+                        <span class="w-12 shrink-0 text-right">노출</span>
                     </div>
                     @forelse ($recentPosts as $post)
-                        @php $visible = in_array($post->status, [\App\Enums\PostStatus::Published, \App\Enums\PostStatus::Scheduled], true) && (! $post->published_at || $post->published_at->isPast()); @endphp
-                        <div class="flex items-center gap-4 border-b border-line py-[18px] whitespace-nowrap sm:gap-6">
+                        @php
+                            $visible = in_array($post->status, [\App\Enums\PostStatus::Published, \App\Enums\PostStatus::Scheduled], true) && (! $post->published_at || $post->published_at->isPast());
+                            $state = $visible ? '노출' : ($post->status === \App\Enums\PostStatus::Scheduled ? '예약' : '숨김');
+                            $editUrl = match ($post->board?->type) {
+                                \App\Enums\BoardType::List => route('admin.posts.edit', $post),
+                                \App\Enums\BoardType::Table => route('admin.boards.table.edit', $post->board),
+                                default => null,
+                            };
+                        @endphp
+                        <{{ $editUrl ? 'a' : 'div' }} @if ($editUrl) href="{{ $editUrl }}" @endif class="flex items-center gap-4 border-b border-line py-[18px] whitespace-nowrap hover:bg-surface-2 sm:gap-6">
                             <span class="w-8 shrink-0 truncate font-mono text-[13px] text-sub">{{ $post->id }}</span>
                             <span class="hidden w-24 shrink-0 truncate text-sm text-white sm:block" title="{{ $post->board?->name }}">{{ $post->board?->name ?? '—' }}</span>
                             <span class="min-w-0 flex-1 truncate text-sm text-white" title="{{ $post->title }}">{{ $post->title }}</span>
-                            <span class="hidden w-12 shrink-0 truncate font-mono text-[13px] text-sub sm:block">{{ $post->created_at->format('m.d') }}</span>
-                            <span class="hidden w-10 shrink-0 truncate text-right font-mono text-[13px] text-sub sm:block">{{ number_format($post->views) }}</span>
-                            <span class="flex w-10 shrink-0 items-center justify-end" role="img" aria-label="{{ $visible ? '노출 중' : '노출 안 함' }}">
-                                <img src="{{ asset('images/ui/admin-toggle-'.($visible ? 'on' : 'off').'.svg') }}" alt="" width="36" height="20" class="h-5 w-9 max-w-none">
-                            </span>
-                        </div>
+                            <span class="hidden w-12 shrink-0 truncate font-mono text-[13px] text-sub sm:block xl:hidden 2xl:block">{{ $post->created_at->format('m.d') }}</span>
+                            <span class="hidden w-10 shrink-0 truncate text-right font-mono text-[13px] text-sub sm:block xl:hidden 2xl:block">{{ number_format($post->views) }}</span>
+                            <span @class(['w-12 shrink-0 text-right text-[13px]', 'text-white' => $visible, 'text-muted' => ! $visible])>{{ $state }}</span>
+                        </{{ $editUrl ? 'a' : 'div' }}>
                     @empty
                         <p class="border-b border-line py-10 text-center text-sm text-muted">등록된 게시글이 없습니다.</p>
                     @endforelse

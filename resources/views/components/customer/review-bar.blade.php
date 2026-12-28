@@ -18,7 +18,7 @@
         </nav>
     @endisset
     @isset($right)
-        <div class="flex shrink-0 items-center gap-5">
+        <div class="flex shrink-0 items-center gap-5 max-lg:ml-auto">
             {{ $right }}
         </div>
     @endisset

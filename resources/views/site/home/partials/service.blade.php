@@ -8,7 +8,7 @@
         ['label' => slot_value('home.service.5.label', 'Three.js 기반 3D 인터랙티브 웹 제작'), 'title' => slot_value('home.service.5.title', "Three.js 기반\n3D 인터랙티브 웹 제작"), 'desc' => slot_value('home.service.5.desc', '공간을 탐색하고 반응하는 몰입형 3D 웹 경험을 구현합니다.')],
     ];
 @endphp
-<section id="services" class="service" x-data="serviceList({{ count($services) }})" aria-labelledby="service-title">
+<section id="services" class="service" x-data="serviceList({{ count($services) }})" @service-set="set($event.detail)" aria-labelledby="service-title">
     <div class="service__inner">
         <div>
             <header>
@@ -39,13 +39,15 @@
             <div class="service__visual">
                 <img src="{{ asset('images/home/service-visual.webp') }}" alt="" width="780" height="497" loading="lazy">
             </div>
-            @foreach ($services as $service)
-                <div class="flex flex-col items-center gap-6" @unless ($loop->first) style="display: none" @endunless
-                    x-show="active === {{ $loop->index }}" x-transition.opacity.duration.300ms>
-                    <h3 class="service__title">{{ $service['title'] }}</h3>
-                    <p class="service__desc">{{ $service['desc'] }}</p>
-                </div>
-            @endforeach
+            <div class="service__texts">
+                @foreach ($services as $service)
+                    <div class="flex flex-col items-center gap-6" @unless ($loop->first) style="display: none" @endunless
+                        x-show="active === {{ $loop->index }}" x-transition.opacity.duration.300ms>
+                        <h3 class="service__title">{{ $service['title'] }}</h3>
+                        <p class="service__desc">{{ $service['desc'] }}</p>
+                    </div>
+                @endforeach
+            </div>
         </div>
     </div>
 </section>

@@ -110,7 +110,7 @@
                         <p class="text-sm leading-6 whitespace-pre-line text-white">{{ $selected->message }}</p>
                     </div>
 
-                    <form method="post" id="inquiry-update" action="{{ route('admin.inquiries.update', ['inquiry' => $selected] + $filters) }}" class="flex flex-col gap-3 border-t border-line-strong pt-5">
+                    <form method="post" id="inquiry-update" action="{{ route('admin.inquiries.update', ['inquiry' => $selected] + $filters) }}" class="flex flex-col gap-3 border-t border-line-strong pt-5" data-guard @if ($errors->hasAny(['status', 'admin_memo'])) data-dirty @endif>
                         @csrf
                         @method('PATCH')
                         <div class="flex items-center gap-4">

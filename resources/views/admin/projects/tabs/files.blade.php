@@ -1,11 +1,11 @@
 {{-- 산출물 탭: 업로드 파일(비공개 local 디스크) 또는 외부 링크 --}}
 @use('App\Enums\ProjectStep')
 
-<div class="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_380px]">
-    <section>
+<div class="grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <section class="min-w-0">
         <h2 class="pj-section-title">Files<em>Deliverables.</em></h2>
-        <div class="mt-6 overflow-x-auto">
-            <table class="pj-table min-w-[640px]">
+        <div class="relative mt-6 overflow-x-auto">
+            <table class="pj-table pj-table-stack md:min-w-[640px]">
                 <thead>
                     <tr>
                         <th scope="col">제목</th>
@@ -19,11 +19,11 @@
                 <tbody>
                     @forelse ($files as $file)
                         <tr>
-                            <td class="max-w-0 truncate" title="{{ $file->title }}">{{ $file->title }}</td>
-                            <td class="font-mono text-[11px] text-sub">{{ $file->kind ?? '—' }}</td>
-                            <td class="max-w-0 truncate text-sub">{{ $file->step_no ? sprintf('%02d', $file->step_no->value).' '.$file->step_no->label() : '—' }}</td>
-                            <td class="font-mono text-[11px] text-muted">{{ $file->path ? Number::fileSize($file->size) : '링크' }}</td>
-                            <td class="font-mono text-[11px] whitespace-nowrap text-muted">{{ $file->created_at->format('y.m.d') }}</td>
+                            <td class="max-w-0 truncate" title="{{ $file->title }}" data-label="제목">{{ $file->title }}</td>
+                            <td class="font-mono text-[11px] text-sub" data-label="형식">{{ $file->kind ?? '—' }}</td>
+                            <td class="max-w-0 truncate text-sub" data-label="단계">{{ $file->step_no ? sprintf('%02d', $file->step_no->value).' '.$file->step_no->label() : '—' }}</td>
+                            <td class="font-mono text-[11px] text-muted" data-label="크기">{{ $file->path ? Number::fileSize($file->size) : '링크' }}</td>
+                            <td class="font-mono text-[11px] whitespace-nowrap text-muted" data-label="등록일">{{ $file->created_at->format('y.m.d') }}</td>
                             <td>
                                 <div class="flex items-center justify-end gap-4 whitespace-nowrap">
                                     <a href="{{ route('admin.projects.files.download', [$project, $file]) }}" @if (! $file->path) target="_blank" rel="noopener" @endif class="pj-link">{{ $file->path ? '받기' : '열기 ↗' }}</a>
@@ -50,7 +50,7 @@
             <label class="pj-label" for="file-title">제목<span class="pj-req">*</span></label>
             <input id="file-title" type="text" name="title" value="{{ old('title') }}" required maxlength="255" class="pj-input">
         </div>
-        <div class="grid grid-cols-2 gap-6">
+        <div class="flex flex-col gap-6">
             <div>
                 <span class="pj-label">단계</span>
                 <x-admin.select name="step_no">

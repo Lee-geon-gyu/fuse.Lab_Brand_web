@@ -16,7 +16,7 @@
         :tagline="$editing ? $project->title : 'Start with a client.'"
         description="고객 이메일로 기존 고객을 고르거나 새 고객 계정을 만들어 초대합니다. 만들면 7개 단계가 자동으로 생깁니다." />
 
-    <form method="post" action="{{ $editing ? route('admin.projects.update', $project) : route('admin.projects.store') }}" class="mt-10 flex flex-col gap-10">
+    <form method="post" action="{{ $editing ? route('admin.projects.update', $project) : route('admin.projects.store') }}" class="mt-10 flex flex-col gap-10" data-guard @if ($errors->any()) data-dirty @endif>
         @csrf
         @if ($editing)
             @method('put')
@@ -156,7 +156,7 @@
                 @endif
             </div>
             <div class="flex gap-3">
-                <a href="{{ $editing ? route('admin.projects.show', $project) : route('admin.projects.index') }}" class="pj-btn pj-btn-ghost">{{ $editing ? '취소' : '목록' }}</a>
+                <a href="{{ $editing ? route('admin.projects.show', $project) : $listUrl }}" class="pj-btn pj-btn-ghost">{{ $editing ? '취소' : '목록' }}</a>
                 <button type="submit" class="pj-btn pj-btn-primary">{{ $editing ? '저장' : '프로젝트 만들기' }}</button>
             </div>
         </div>

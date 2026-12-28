@@ -1,5 +1,15 @@
 /* 사용자 사이트 스타일. 기능별 파일로 나눔 */
 @import './site/home.css';
+@import './site/home-motion.css';
 @import './site/portfolio.css';
 @import './site/chatbot.css';
 @import './site/pages.css';
+
+/* 헤더가 차지하는 높이. 접히면 0 (resources/js/site/header.js) */
+:root {
+    --header-space: 80px;
+}
+
+:root[data-header-folded] {
+    --header-space: 0px;
+}

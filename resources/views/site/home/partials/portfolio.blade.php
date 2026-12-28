@@ -2,7 +2,7 @@
 @php
     $indexUrl = route('portfolio.index');
 @endphp
-<section id="portfolio" class="story" x-data="storySlider" aria-label="{{ slot('home.portfolio.label', '포트폴리오 스토리') }}">
+<section id="portfolio" class="story" style="--slides: {{ max(1, $portfolios->count()) }}" x-data="storySlider" aria-label="{{ slot('home.portfolio.label', '포트폴리오 스토리') }}">
     @if ($portfolios->isEmpty())
         <div class="story__empty">
             <div>

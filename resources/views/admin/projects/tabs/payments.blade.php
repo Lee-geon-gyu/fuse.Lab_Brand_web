@@ -14,8 +14,8 @@
 
     <section>
         <h2 class="pj-section-title">Payments<em>Milestones.</em></h2>
-        <div class="mt-6 overflow-x-auto">
-            <table class="pj-table min-w-[820px]">
+        <div class="relative mt-6 overflow-x-auto">
+            <table class="pj-table pj-table-stack md:min-w-[820px]">
                 <thead>
                     <tr>
                         <th scope="col">항목</th>
@@ -29,10 +29,10 @@
                 <tbody>
                     @forelse ($payments as $payment)
                         <tr>
-                            <td class="max-w-0 truncate" title="{{ $payment->label }}">{{ $payment->label }}</td>
-                            <td class="text-right font-mono text-[13px]">{{ number_format($payment->amount) }}</td>
-                            <td class="max-w-0 truncate text-sub" title="{{ $payment->due_note }}">{{ $payment->due_note ?: '—' }}</td>
-                            <td>
+                            <td class="max-w-0 truncate" title="{{ $payment->label }}" data-label="항목">{{ $payment->label }}</td>
+                            <td class="text-right font-mono text-[13px]" data-label="금액">{{ number_format($payment->amount) }}</td>
+                            <td class="max-w-0 truncate text-sub" title="{{ $payment->due_note }}" data-label="결제 시점">{{ $payment->due_note ?: '—' }}</td>
+                            <td data-label="상태">
                                 <form id="payment-{{ $payment->id }}" method="post" action="{{ route('admin.projects.payments.update', [$project, $payment]) }}">
                                     @csrf
                                     @method('put')
@@ -43,7 +43,7 @@
                                     @endforeach
                                 </x-admin.select>
                             </td>
-                            <td><input type="date" name="paid_on" form="payment-{{ $payment->id }}" value="{{ $payment->paid_on?->format('Y-m-d') }}" class="pj-input !py-1.5 text-[13px]" aria-label="결제일"></td>
+                            <td data-label="결제일"><input type="date" name="paid_on" form="payment-{{ $payment->id }}" value="{{ $payment->paid_on?->format('Y-m-d') }}" class="pj-input !py-1.5 text-[13px]" aria-label="결제일"></td>
                             <td>
                                 <div class="flex items-center justify-end gap-4">
                                     <button type="submit" form="payment-{{ $payment->id }}" class="pj-link">저장</button>

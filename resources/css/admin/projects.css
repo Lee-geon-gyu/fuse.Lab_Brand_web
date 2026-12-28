@@ -73,6 +73,48 @@
     box-shadow: inset 2px 0 0 var(--color-accent);
 }
 
+/* 좁은 화면: 행을 '항목 이름 · 값' 묶음으로 쌓음 */
+@media (max-width: 767px) {
+    .pj-table-stack,
+    .pj-table-stack tbody,
+    .pj-table-stack tr,
+    .pj-table-stack td {
+        display: block;
+        width: 100%;
+    }
+
+    .pj-table-stack thead {
+        display: none;
+    }
+
+    .pj-table-stack tr {
+        @apply border-b border-line py-3;
+    }
+
+    .pj-table-stack tbody td {
+        @apply flex items-center justify-between gap-4 border-0 px-1 py-1.5 text-right;
+        max-width: none;
+    }
+
+    .pj-table-stack td[data-label]::before {
+        content: attr(data-label);
+        @apply shrink-0 text-left font-mono text-[11px] text-muted;
+    }
+
+    .pj-table-stack tbody td[data-label] {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .pj-table-stack td:not([data-label]) {
+        @apply justify-end;
+    }
+
+    .pj-table-stack tbody td[colspan] {
+        @apply justify-center text-center;
+    }
+}
+
 /* 패널·구분 */
 .pj-panel {
     @apply border border-line bg-surface p-5;

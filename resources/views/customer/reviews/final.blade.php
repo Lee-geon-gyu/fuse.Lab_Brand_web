@@ -9,7 +9,7 @@
 @section('content')
     <div x-data="finalCheck(@js($config))" @class(['flex min-h-0 flex-1 flex-col', 'rv-readonly' => ! $open])
         x-init="$watch('device', (value) => { if (! issueOpen) form.device = value })">
-        <x-customer.review-bar :project="$project->title" :step="sprintf('STEP %02d', $review->step_no->value)" :step-name="$review->step_no->label()">
+        <x-customer.review-bar :project="$project->title" :back-url="route('customer.home', ['project' => $project->id])" :step="sprintf('STEP %02d', $review->step_no->value)" :step-name="$review->step_no->label()">
             <x-slot:center>
                 @foreach ($devices as $device)
                     <button type="button" @click="device = '{{ $device->value }}'" class="shrink-0 transition hover:text-white"
@@ -57,8 +57,8 @@
                         @endif
                     </div>
                     @if ($sources->isNotEmpty())
-                        <template x-if="source">
-                            <iframe :src="source.url" :title="source.label + ' 미리보기'" loading="lazy" referrerpolicy="no-referrer" class="block h-[703px] w-full border-0 bg-white"></iframe>
+                        <template x-for="current in (source ? [source] : [])" :key="current.key">
+                            <iframe :src="current.url" :title="current.label + ' 미리보기'" loading="lazy" referrerpolicy="no-referrer" class="block h-[703px] w-full border-0 bg-white"></iframe>
                         </template>
                     @elseif ($fallbackImage)
                         <img src="{{ $fallbackImage }}" alt="검수 화면" class="block h-[703px] w-full object-cover object-top">
@@ -76,7 +76,9 @@
                         <h2 class="font-display text-[32px] leading-normal font-semibold tracking-[-0.96px]">Final check</h2>
                         <p class="font-serif text-xl text-sub italic">Before we go live.</p>
                     </div>
-                    <p class="text-sm leading-[1.55] tracking-[-0.28px] text-sub">{{ slot('customer.review.final.hint', '오픈 전 마지막 확인입니다. 항목을 직접 확인하고 체크해주세요.') }}</p>
+                    @if ($open)
+                        <p class="text-sm leading-[1.55] tracking-[-0.28px] text-sub">{{ slot('customer.review.final.hint', '오픈 전 마지막 확인입니다. 항목을 직접 확인하고 체크해주세요.') }}</p>
+                    @endif
 
                     <div class="flex items-center justify-between pt-6 pb-2 whitespace-nowrap">
                         <h3 class="text-base font-bold tracking-[-0.32px]">체크리스트</h3>
@@ -118,15 +120,17 @@
                 </div>
 
                 <div class="flex flex-col gap-3.5">
-                    <p class="text-[13px] leading-[1.55] tracking-[-0.26px] text-muted">
-                        {{ slot('customer.review.final.note', '체크리스트를 모두 확인하고 신고한 오류가 처리되면 최종 승인할 수 있습니다.') }}
-                        @if ($project->opens_on)
-                            승인 후 {{ $project->opens_on->format('m.d') }} 오픈이 진행됩니다.
-                        @endif
-                    </p>
+                    @if ($open)
+                        <p class="text-[13px] leading-[1.55] tracking-[-0.26px] text-muted">
+                            {{ slot('customer.review.final.note', '체크리스트를 모두 확인하고 신고한 오류가 처리되면 최종 승인할 수 있습니다.') }}
+                            @if ($project->opens_on)
+                                승인 후 {{ $project->opens_on->format('m.d') }} 오픈이 진행됩니다.
+                            @endif
+                        </p>
+                    @endif
                     @if ($open)
                         <p x-show="error && !confirmOpen" x-cloak x-text="error" class="text-[13px] leading-normal tracking-[-0.26px] text-danger" role="alert"></p>
-                        <x-customer.button class="w-full disabled:opacity-35!" x-bind:disabled="!canApprove" x-bind:title="blocker" @click="confirmOpen = true">최종 승인 · 오픈 진행</x-customer.button>
+                        <x-customer.button class="w-full disabled:opacity-35!" x-bind:disabled="!canApprove" x-bind:title="blocker" @click="askApprove()">최종 승인 · 오픈 진행</x-customer.button>
                     @else
                         <p class="rounded-[10px] border border-line px-4 py-3.5 text-sm leading-[1.55] tracking-[-0.28px] text-sub">
                             <span class="font-medium text-white">{{ $review->status->label() }}</span>
@@ -142,7 +146,7 @@
         @if ($open)
             {{-- 오류 신고 --}}
             <div x-show="issueOpen" x-cloak x-transition.opacity role="dialog" aria-modal="true" aria-labelledby="rv-issue-title"
-                class="fixed inset-0 z-50 flex overflow-y-auto bg-black/72 p-4" @keydown.escape.window="issueOpen = false" @click.self="issueOpen = false">
+                class="fixed inset-0 z-50 flex overflow-y-auto bg-black/72 p-4" @keydown.escape.window="closeModal()" @click.self="closeModal()">
                 <form class="m-auto flex w-full max-w-[600px] flex-col gap-6 rounded-2xl border border-line bg-[#111] px-5 pt-8 pb-6 sm:px-10 sm:pt-10 sm:pb-8" @submit.prevent="submitIssue()">
                     <h2 id="rv-issue-title" class="text-[26px] leading-normal font-bold tracking-[-0.78px]">오류 신고하기</h2>
 
@@ -177,7 +181,7 @@
 
                     <p x-show="error" x-cloak x-text="error" class="text-[13px] leading-normal tracking-[-0.26px] text-danger" role="alert"></p>
                     <div class="flex items-center justify-end gap-2.5">
-                        <x-customer.button variant="outline" @click="issueOpen = false">취소</x-customer.button>
+                        <x-customer.button variant="outline" @click="cancelIssue()">취소</x-customer.button>
                         <x-customer.button type="submit" x-bind:disabled="busy">신고하기</x-customer.button>
                     </div>
                 </form>
@@ -185,17 +189,18 @@
 
             {{-- 최종 승인 확인 --}}
             <div x-show="confirmOpen" x-cloak x-transition.opacity role="dialog" aria-modal="true" aria-labelledby="rv-final-title"
-                class="fixed inset-0 z-50 flex overflow-y-auto bg-black/72 p-4" @keydown.escape.window="confirmOpen = false" @click.self="confirmOpen = false">
+                class="fixed inset-0 z-50 flex overflow-y-auto bg-black/72 p-4" @keydown.escape.window="closeModal()" @click.self="closeModal()">
                 <div class="m-auto w-full max-w-[600px] rounded-2xl border border-line bg-[#111] px-5 pt-8 pb-6 sm:px-10 sm:pt-10 sm:pb-8">
                     <h2 id="rv-final-title" class="text-[26px] leading-normal font-bold tracking-[-0.78px]">{{ slot('customer.review.final.confirm_title', '최종 승인하고 오픈을 진행할까요?') }}</h2>
                     <p class="pt-2.5 text-[15px] leading-[1.6] tracking-[-0.3px] text-sub">{{ slot('customer.review.final.confirm_desc', '승인하면 담당자에게 알려 오픈 작업이 진행됩니다. 승인 뒤에는 체크리스트와 오류 신고를 바꿀 수 없습니다.') }}</p>
                     <p x-show="error" x-cloak x-text="error" class="pt-4 text-[13px] leading-normal tracking-[-0.26px] text-danger" role="alert"></p>
                     <div class="flex items-center justify-end gap-2.5 pt-8">
-                        <x-customer.button variant="outline" @click="confirmOpen = false">취소</x-customer.button>
+                        <x-customer.button variant="outline" @click="closeModal()">취소</x-customer.button>
                         <x-customer.button @click="approve()" x-bind:disabled="busy">최종 승인</x-customer.button>
                     </div>
                 </div>
             </div>
         @endif
+        @include('customer.reviews.partials.expired')
     </div>
 @endsection

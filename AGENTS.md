@@ -18,7 +18,7 @@ fuse.lab 브랜드 웹사이트. Figma 시안을 퍼블리싱하고 Laravel 위�
 | 사이트 | 헤더 · 히어로 (`header`, 최종의 Hero 6 보다 최신. MENU 패널 열린 상태 포함) | `345:10294` |
 | 사이트 | 포트폴리오 목록 / 호버 상태 | `333:10358` / `333:9300` |
 | 사이트 | 포트폴리오 상세 | `333:8772` |
-| 사이트 | 로더 (`loader최종`, 섹션 `로더 시안`. 애니메이션과 함께 나중에 구현) | `333:18141` / `333:18087` |
+| 사이트 | 로더 (`loader최종`, 섹션 `로더 시안`. 세션당 한 번, `resources/js/site/stage/loader.js`) | `333:18141` / `333:18087` |
 | 고객 | 로그인 · 회원가입 | `333:16249` · `333:16285` |
 | 고객 | 마이페이지 | `333:15712` |
 | 고객 | A 문서 확인 · B 화면 리뷰(핀 작성 · 수정 요청 확인) · C 최종 검수 · D 유지보수 | `333:16028` · `333:15954` · `333:15987` · `333:16130` · `333:16184` |
@@ -39,7 +39,9 @@ fuse.lab 브랜드 웹사이트. Figma 시안을 퍼블리싱하고 Laravel 위�
 
 - PHP 8.4, Laravel 13, MariaDB 10.11 (운영 카페24 MariaDB 10.x 호환: 11.x 전용 기능 금지)
 - Blade + Tailwind CSS 4 + Alpine.js, Vite 빌드. 슬라이드는 **Swiper**(`resources/js/lib/slider.js`), 애니메이션은 **GSAP**+ScrollTrigger(`resources/js/lib/motion.js`)로 통일하고 다른 방식(직접 만든 캐러셀·IntersectionObserver 등장 효과·CSS keyframes 연출)은 쓰지 않음. CSS transition 은 hover·열고 닫기 같은 단순 상태 변화에만. 글꼴은 npm(@fontsource, pretendard)으로 자체 호스팅
-  - 지금은 시안 대조를 위해 화면 애니메이션(스크롤 등장·로더·카운트·마퀴 자동 흐름 등)을 모두 빼 둔 상태. 나중에 한꺼번에 다시 넣음
+  - 메인 연출은 `resources/js/site/stage/`(장면별 파일 + 원시 WebGL2)와 `resources/css/site/home-motion.css`. 메인에서만 따로 불러옴
+  - 장면 고정은 ScrollTrigger pin 대신 CSS `position: sticky` + 고정 높이. 문서 높이가 처음부터 정해져 뒤로 가기·`/#services` 위치가 어긋나지 않음. 스무스 스크롤 라이브러리도 같은 이유로 쓰지 않음
+  - `prefers-reduced-motion`·WebGL 실패·JS 없음이면 시안 그대로의 정적 화면이 나와야 함
 - 간편 로그인: laravel/socialite (+ socialiteproviders/kakao)
 - 챗봇 AI: Anthropic Messages API (`Http` 클라이언트), 실패 시 규칙 기반 응답
 
@@ -79,7 +81,7 @@ npm run dev                       # Vite 개발 서버 (HMR, http://localhost:51
 
 | 경로 | 내용 |
 | --- | --- |
-| `routes/site/*.php` | 사용자 사이트 기능별 (`home`, `portfolio.*`, `pages.show`, `inquiries.store`, `chatbot.*`). 화면 GET 에는 `track-visit` |
+| `routes/site/*.php` | 사용자 사이트 기능별 (`home`, `portfolio.*`, `pages.show`, `privacy`, `terms`, `inquiries.store`, `chatbot.*`). 화면 GET 에는 `track-visit` |
 | `routes/customer/*.php` | 고객 포털 기능별 (`login`, `register`, `logout`, `social.*`, `customer.*` = `/my`) |
 | `routes/admin/*.php` | 관리자 콘솔 기능별 (`/admin`, 이름 `admin.*`). `routes/web.php` 가 폴더의 파일을 모두 불러옴 |
 | `app/Http/Controllers/{Site,Customer,Admin}/` | 영역별 컨트롤러 |
@@ -88,12 +90,15 @@ npm run dev                       # Vite 개발 서버 (HMR, http://localhost:51
 | `app/Services/` | 여러 컨트롤러가 쓰는 도메인 로직 (챗봇, 슬롯 스캔 `Services/Pages` 등) |
 | `app/Support/Slots.php`, `app/helpers.php` | 관리자가 바꾸는 화면 문구 `slot()` |
 | `app/Support/AuthSession.php`, `app/Http/Middleware/UseAdminGuard.php` | 관리자(`admin`)·고객(`web`) 로그인 가드 분리 |
+| `app/Http/Middleware/PreventPrivateCache.php` | 로그인한 사람의 HTML·로그인 화면을 `no-store` 로 (로그아웃·저장 뒤 뒤로 가기에 옛 화면이 안 보이게) |
+| `app/Http/Middleware/ReplaceHistory.php`, `resources/js/lib/forms.js` | 고객·관리자 POST 폼 공통: fetch 로 보내고 현재 방문 기록을 결과 화면으로 바꿔치기. `data-native`(기본 제출), `data-push`(결과를 새 기록으로), `data-guard`(작성 중 이탈 확인) |
 | `resources/views/layouts/` | `site`(사용자), `customer`(마이페이지: site + 고객 서브내비), `customer-auth`(고객 로그인·가입), `review`(고객 확인 화면 A~D 전체 화면), `admin`(관리자 메뉴 포함), `admin-auth`(관리자 로그인·가입·비밀번호 재설정) |
-| `resources/views/components/{site,admin,customer,chatbot}/` | Figma 컴포넌트에 대응하는 Blade 컴포넌트 (`chatbot/widget` 은 사용자 위젯과 관리자 미리보기가 같이 씀) |
+| `resources/views/components/{site,admin,customer,chatbot}/` | Figma 컴포넌트에 대응하는 Blade 컴포넌트 (`chatbot/widget` 은 사용자 위젯과 관리자 미리보기가 같이 씀. `customer/terms-body`·`terms-modal` 은 회원가입·문의 폼·`/privacy`·`/terms` 가 같이 쓰는 약관 본문과 보기 창) |
 | `lang/ko/` | 한국어 검증·인증 메시지 (`APP_LOCALE=ko`) |
 | `resources/views/{site,customer,admin}/` | 화면 |
 | `config/pages.php` | 서브페이지 관리 설정: 소스 직접 편집 `SUBPAGE_SOURCE_EDIT`(운영 기본 false 권장)·허용 환경 `SUBPAGE_SOURCE_ENVIRONMENTS`(기본 `local,testing`), 문구 스캔 폴더, 백업 개수 |
 | `resources/css/{site,admin,customer}/*.css` | Tailwind 로 표현하기 어려운 기능별 스타일. 영역 파일(`site.css` 등)이 모아서 `app.css` 로 들어감 |
+| `resources/fonts/` | 외곽선 글자 전용 `Geist Outline` (@fontsource/geist 600·700 의 겹친 윤곽을 합친 사본). 외곽선만 그리는 Geist 글자는 `--font-outline` 을 씀 |
 | `resources/js/{site,customer,admin}.js` | 영역별 진입점. 기능 모듈 `resources/js/{영역}/{기능}.js` 가 Alpine 컴포넌트 묶음을 default export 하면 진입점이 등록 |
 | `public/images/` | Figma 에서 받은 정적 에셋 (`brand/`, `ui/`, 화면별 폴더) |
 | `public/motion/` | 히어로 모션그래픽 사본 (직접 수정 금지, `scripts/sync-motion.sh`) |

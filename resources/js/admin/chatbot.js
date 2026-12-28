@@ -1,4 +1,5 @@
 // admin/chatbot 기능의 Alpine 컴포넌트 { 이름: factory }
+import { markDirty } from '../lib/forms';
 
 /** 테마 색의 밝기 (0~1). 서버 ChatbotSettings::luminance 와 같은 식 */
 function luminance(hex) {
@@ -68,6 +69,7 @@ export default {
             this.hex = this.saved.color.slice(1).toUpperCase();
             this.fileName = '';
             this.$refs.file.value = '';
+            markDirty(this.$refs.file.form, false);
         },
     }),
 };

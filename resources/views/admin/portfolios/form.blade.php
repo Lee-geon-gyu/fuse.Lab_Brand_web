@@ -19,7 +19,7 @@
 
         @include('admin.posts._errors')
 
-        <form id="portfolio-form" method="post" enctype="multipart/form-data" x-data="portfolioForm({{ mb_strlen((string) $overview) }})"
+        <form id="portfolio-form" method="post" enctype="multipart/form-data" x-data="portfolioForm({{ mb_strlen((string) $overview) }})" data-guard @if ($errors->any()) data-dirty @endif
             action="{{ $editing ? route('admin.portfolios.update', $portfolio) : route('admin.portfolios.store') }}" class="flex flex-col gap-10">
             @csrf
             @if ($editing) @method('PUT') @endif
@@ -161,7 +161,7 @@
                     @endif
                 </div>
                 <div class="flex gap-3">
-                    <a href="{{ route('admin.portfolios.index', ['board' => $boardKey]) }}" class="ac-btn ac-btn--outline">목록</a>
+                    <a href="{{ $listUrl }}" class="ac-btn ac-btn--outline">목록</a>
                     <button type="submit" class="ac-btn">저장</button>
                 </div>
             </div>

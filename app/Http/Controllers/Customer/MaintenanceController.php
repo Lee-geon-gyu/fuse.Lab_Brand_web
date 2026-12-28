@@ -9,6 +9,7 @@ use App\Http\Requests\Customer\MaintenanceStoreRequest;
 use App\Models\MaintenanceRequest;
 use App\Models\Project;
 use App\Services\Reviews\ReviewNotifier;
+use App\View\Components\Customer\Subnav;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -21,6 +22,8 @@ class MaintenanceController extends Controller
     public function index(Request $request, Project $project): View
     {
         abort_unless($request->user()->can('view', $project), 404);
+
+        Subnav::remember($project);
 
         $requests = $project->maintenanceRequests()->get()->map(fn (MaintenanceRequest $item) => [
             'date' => $item->created_at?->format('m.d'),

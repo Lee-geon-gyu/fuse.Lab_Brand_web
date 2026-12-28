@@ -7,7 +7,7 @@
 
 @section('content')
     @unless ($page->is_published)
-        <p class="page-preview" role="status">비공개 페이지입니다. 관리자에게만 보입니다.</p>
+        <p class="page-preview" role="status">비공개 미리보기 — 관리자에게만 보입니다.</p>
     @endunless
     <div class="page-custom__body">{!! $page->html !!}</div>
 @endsection

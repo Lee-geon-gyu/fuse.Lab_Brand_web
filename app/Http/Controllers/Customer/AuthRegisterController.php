@@ -74,6 +74,6 @@ class AuthRegisterController extends Controller
         $codes->forget($data['email']);
         $session->start($request, $user, true);
 
-        return redirect()->route('customer.home')->with('status', '가입이 완료되었습니다.');
+        return redirect()->intended(route('customer.home'))->with('status', '가입이 완료되었습니다.');
     }
 }

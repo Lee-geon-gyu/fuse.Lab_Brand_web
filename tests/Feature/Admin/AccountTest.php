@@ -55,7 +55,7 @@ class AccountTest extends TestCase
         $this->assertSame(UserStatus::Suspended, $target->fresh()->status);
 
         // 정지된 뒤에는 기존 세션도 관리자 화면을 쓸 수 없음
-        $this->actingAs($target->fresh())->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
+        $this->actingAs($target->fresh())->get(route('admin.dashboard'))->assertRedirect(route('admin.login'))->assertSessionHas('error');
     }
 
     public function test_admin_cannot_suspend_themselves(): void

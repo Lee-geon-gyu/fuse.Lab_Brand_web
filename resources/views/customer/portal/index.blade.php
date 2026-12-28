@@ -12,6 +12,10 @@
     {{-- 진행률 카운트 · 진행 막대 · 구역 등장은 portalPage(GSAP) 가 맡음 --}}
     <div>
 
+    @if (session('status'))
+        <p class="mx-5 mt-8 rounded-[10px] border border-line-strong px-4 py-3 text-sm leading-[1.5] text-white md:mx-10 xl:mx-30" role="status">{{ session('status') }}</p>
+    @endif
+
     {{-- 프로젝트 현황 --}}
     <section class="px-5 pt-12 md:px-10 xl:px-30 xl:pt-[72px]">
         <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">

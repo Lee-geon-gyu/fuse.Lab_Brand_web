@@ -15,7 +15,8 @@ class PageController extends Controller
         $page = Page::query()->where('kind', 'custom')->where('key', $slug)->firstOrFail();
 
         if (! $page->is_published) {
-            $user = $request->user();
+            // 사이트의 기본 가드는 고객(web)이라 관리자 가드를 지정해 확인
+            $user = $request->user('admin');
             abort_unless($user?->isAdmin() && $user->isActive(), 404);
         }
 

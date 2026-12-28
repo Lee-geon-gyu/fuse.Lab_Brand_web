@@ -57,6 +57,7 @@
 
 /* 속이 빈 큰 글자 */
 .pf-outline {
+    font-family: var(--font-outline);
     color: transparent;
     -webkit-text-stroke: var(--pf-stroke-w, 2px) var(--pf-stroke-c, #fff);
 }

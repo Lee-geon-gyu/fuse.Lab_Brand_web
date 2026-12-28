@@ -38,6 +38,13 @@ class ReviewContentSync
     {
         $paths = $review->pages()->whereNotNull('image_path')->pluck('image_path')->all();
         Storage::disk(self::DISK)->delete($paths);
+
+        // 서명은 비공개·공개 디스크 어느 쪽에든 있을 수 있음
+        if ($review->signature_path) {
+            foreach (['local', 'public'] as $disk) {
+                Storage::disk($disk)->delete($review->signature_path);
+            }
+        }
     }
 
     private function syncPages(Review $review, array $rows): void

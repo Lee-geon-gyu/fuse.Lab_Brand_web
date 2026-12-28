@@ -18,7 +18,7 @@
         $selected = old('types', []);
     @endphp
     <div x-data="maintenanceForm({ max: 5, limitMb: 10 })" class="flex min-h-0 flex-1 flex-col">
-        <x-customer.review-bar :project="$project->title" :step="sprintf('STEP %02d', \App\Enums\ProjectStep::Maintenance->value)" :step-name="\App\Enums\ProjectStep::Maintenance->label()">
+        <x-customer.review-bar :project="$project->title" :back-url="route('customer.home', ['project' => $project->id])" :step="sprintf('STEP %02d', \App\Enums\ProjectStep::Maintenance->value)" :step-name="\App\Enums\ProjectStep::Maintenance->label()">
             <x-slot:right>
                 <div class="flex items-center gap-8 text-[15px] font-medium tracking-[-0.3px] whitespace-nowrap">
                     <button type="button" @click="tab = 'form'" class="transition hover:text-white"
@@ -65,7 +65,7 @@
                         <p class="pt-1.5 text-sm leading-[1.6] tracking-[-0.28px] text-sub">{{ slot('customer.maintenance.ended.desc', '추가 수정이나 운영이 필요하면 담당자에게 문의해 주세요. 견적 안내 후 진행됩니다. 지난 요청은 요청 내역에서 볼 수 있습니다.') }}</p>
                     </div>
                 @else
-                    <form method="POST" action="{{ route('customer.maintenance.store', $project) }}" enctype="multipart/form-data" novalidate @submit="validate($event)"
+                    <form method="POST" action="{{ route('customer.maintenance.store', $project) }}" enctype="multipart/form-data" novalidate data-guard x-ref="form" @submit="validate($event)"
                         class="mt-9 flex w-full max-w-[760px] flex-col gap-7">
                         @csrf
                         @error('period')

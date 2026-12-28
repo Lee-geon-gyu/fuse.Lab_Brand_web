@@ -17,9 +17,11 @@
     </header>
 
     <div class="process__body">
-        <div class="process__art" aria-hidden="true">
-            <img src="{{ asset('images/home/process-in-the.svg') }}" alt="" class="process__art-in" loading="lazy">
-            <img src="{{ asset('images/home/process-making.svg') }}" alt="" class="process__art-making" loading="lazy">
+        <div class="process__art-rail" aria-hidden="true">
+            <div class="process__art">
+                <img src="{{ asset('images/home/process-in-the.svg') }}" alt="" class="process__art-in" loading="lazy">
+                <img src="{{ asset('images/home/process-making.svg') }}" alt="" class="process__art-making" loading="lazy">
+            </div>
         </div>
 
         <ol class="process__list">

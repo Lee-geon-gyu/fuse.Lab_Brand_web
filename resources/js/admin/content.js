@@ -1,5 +1,6 @@
 // admin/content 기능의 Alpine 컴포넌트 { 이름: factory }
 import { sendJson } from '../lib/alpine';
+import { markDirty } from '../lib/forms';
 
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
@@ -7,6 +8,10 @@ const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ??
 function bulkSelect() {
     return {
         count: 0,
+        init() {
+            // 뒤로 가기 등으로 브라우저가 되살린 체크 상태까지 셈
+            this.$nextTick(() => this.sync());
+        },
         sync() {
             this.count = this.$root.querySelectorAll('input[name="selected[]"]:checked').length;
         },
@@ -90,6 +95,7 @@ function fileDrop() {
             if (!event.dataTransfer?.files.length) return;
             this.$refs.file.files = event.dataTransfer.files;
             this.refresh();
+            markDirty(this.$refs.file.form);
         },
         size(bytes) {
             if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + 'MB';

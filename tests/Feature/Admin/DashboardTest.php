@@ -135,7 +135,7 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('문의6번')->assertSee('문의2번')->assertDontSee('문의1번')
             ->assertSee('글제목6')->assertSee('글제목2')->assertDontSee('글제목1<')
-            ->assertSee('노출 안 함')->assertSee('노출 중');
+            ->assertSee('>숨김</span>', false)->assertSee('>노출</span>', false);
     }
 
     public function test_month_can_be_selected_and_bad_values_fall_back_to_current_month(): void

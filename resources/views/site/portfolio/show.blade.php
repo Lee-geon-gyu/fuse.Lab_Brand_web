@@ -39,9 +39,12 @@
             <img src="{{ $heroUrl }}" alt="" class="absolute inset-0 -z-10 size-full object-cover">
         @endif
         <div class="absolute inset-0 -z-10 bg-black/20"></div>
+        {{-- 좁은 화면: 밝은 배경에서도 상단 글자가 읽히게 --}}
+        <div class="absolute inset-x-0 top-0 -z-10 h-80 bg-gradient-to-b from-[#09090c]/85 via-[#09090c]/70 via-65% to-[#09090c]/0 lg:hidden"></div>
         <div class="absolute inset-x-0 bottom-0 -z-10 h-[60%] bg-gradient-to-b from-[#09090c]/0 to-[#09090c]"></div>
 
         <div data-pf-hero-meta class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 font-mono leading-[normal] text-[11px] font-medium tracking-[0.14em] text-white/85 lg:text-base">
+            <a href="{{ $backUrl }}" class="basis-full transition-colors hover:text-white lg:basis-auto">{{ slot('portfolio-detail.hero.back', '← 목록으로') }}</a>
             <p>{{ $number }}@if ($categories) — {{ mb_strtoupper($categories) }}@endif</p>
             @if ($period)
                 <p>{{ $period }}</p>
@@ -70,12 +73,19 @@
         <section class="px-5 pt-24 pb-20 lg:px-15 lg:pt-[200px] lg:pb-40">
             <p class="font-mono text-[11px] leading-[normal] font-medium tracking-[0.14em] text-white/50">{{ slot('portfolio-detail.overview.label', '01 — OVERVIEW') }}</p>
             <div class="mt-6 lg:mt-12" data-pf-statement>
-                <p data-pf-line class="flex flex-wrap items-center gap-x-[0.286em] text-[clamp(30px,5.833vw,112px)] leading-[1.25] font-bold tracking-[-0.04em] font-kr">
-                    <span>{{ $headlineLines[0] }}</span>
-                    @php $inline = $portfolio->imageUrl('thumbnail'); @endphp
+                @php
+                    $inline = $portfolio->imageUrl('thumbnail');
+                    $words = preg_split('/\s+/u', trim($headlineLines[0]));
+                    // 알약 이미지만 다음 줄로 떨어지지 않게 짧은 마지막 어절과 묶음
+                    $tail = $inline && mb_strlen(end($words)) <= 8 ? array_pop($words) : '';
+                @endphp
+                <p data-pf-line class="font-kr text-[clamp(30px,5.833vw,112px)] leading-[1.25] font-bold tracking-[-0.04em]">
+                    {{ implode(' ', $words) }}
                     @if ($inline)
-                        <span class="relative block h-[1.25em] w-[2.5em] shrink-0 overflow-hidden rounded-full bg-surface-2">
-                            <img src="{{ $inline }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">
+                        <span class="whitespace-nowrap">{{ $tail }}
+                            <span class="relative ml-[0.09em] inline-block h-[1.25em] w-[2.5em] overflow-hidden rounded-full bg-surface-2 align-top">
+                                <img src="{{ $inline }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">
+                            </span>
                         </span>
                     @endif
                 </p>

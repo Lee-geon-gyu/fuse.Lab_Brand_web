@@ -22,6 +22,12 @@ class ProjectPortal
 
     private const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
+    /** 지정이 없을 때 보여 줄 프로젝트: 진행 중 먼저, 없으면 가장 최근 것 */
+    public function defaultProject(Collection $projects): ?Project
+    {
+        return $projects->firstWhere('status', ProjectStatus::Active) ?? $projects->last();
+    }
+
     /**
      * 7단계 타임라인. 상태는 프로젝트의 현재 단계 기준(이전 완료 · 현재 · 이후 예정), 일자는 project_steps 에서
      *

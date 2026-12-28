@@ -56,7 +56,7 @@
         </ul>
     @endif
 
-    <form method="post" enctype="multipart/form-data" class="mt-10 flex flex-col gap-10"
+    <form method="post" enctype="multipart/form-data" class="mt-10 flex flex-col gap-10" data-guard @if ($errors->any()) data-dirty @endif
         action="{{ $editing ? route('admin.projects.reviews.update', [$project, $review]) : route('admin.projects.reviews.store', $project) }}"
         x-data="reviewForm({{ Js::from(['kind' => $kind, 'stepKinds' => $stepKinds, 'pages' => $pageRows->values(), 'checklist' => $itemRows->values(), 'editable' => ! $editing]) }})">
         @csrf
@@ -103,7 +103,7 @@
         <fieldset x-show="kind !== 'final'" :disabled="kind === 'final'" class="flex flex-col gap-6 border-t border-line pt-8">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <h2 class="pj-section-title"><span x-text="kind === 'design' ? 'Screens' : 'Chapters'"></span><em x-text="kind === 'design' ? '화면마다 의견을 받습니다.' : '목차 순서대로 보입니다.'"></em></h2>
-                <button type="button" class="pj-btn pj-btn-ghost pj-btn-sm" @click="addPage()" x-text="kind === 'design' ? '+ 화면 추가' : '+ 장 추가'"></button>
+                <button type="button" class="pj-btn pj-btn-ghost pj-btn-sm" @click="addPage()" data-touch x-text="kind === 'design' ? '+ 화면 추가' : '+ 장 추가'"></button>
             </div>
 
             <p x-show="pages.length === 0" class="py-8 text-center text-sm text-muted">추가한 항목이 없습니다.</p>
@@ -113,9 +113,9 @@
                     <div class="flex items-center justify-between gap-4">
                         <span class="font-mono text-[11px] text-muted" x-text="String(index + 1).padStart(2, '0')"></span>
                         <div class="flex items-center gap-4">
-                            <button type="button" class="pj-link" @click="movePage(index, -1)" :disabled="index === 0" aria-label="위로">↑</button>
-                            <button type="button" class="pj-link" @click="movePage(index, 1)" :disabled="index === pages.length - 1" aria-label="아래로">↓</button>
-                            <button type="button" class="pj-link-danger" @click="removePage(index)">삭제</button>
+                            <button type="button" class="pj-link" @click="movePage(index, -1)" data-touch :disabled="index === 0" aria-label="위로">↑</button>
+                            <button type="button" class="pj-link" @click="movePage(index, 1)" data-touch :disabled="index === pages.length - 1" aria-label="아래로">↓</button>
+                            <button type="button" class="pj-link-danger" @click="removePage(index)" data-touch>삭제</button>
                         </div>
                     </div>
                     <input type="hidden" :name="`pages[${index}][id]`" :value="page.id">
@@ -150,7 +150,7 @@
         <fieldset x-show="kind === 'final'" x-cloak :disabled="kind !== 'final'" class="flex flex-col gap-6 border-t border-line pt-8">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <h2 class="pj-section-title">Checklist<em>고객이 하나씩 확인합니다.</em></h2>
-                <button type="button" class="pj-btn pj-btn-ghost pj-btn-sm" @click="addItem()">+ 항목 추가</button>
+                <button type="button" class="pj-btn pj-btn-ghost pj-btn-sm" @click="addItem()" data-touch>+ 항목 추가</button>
             </div>
             <p x-show="checklist.length === 0" class="py-8 text-center text-sm text-muted">추가한 항목이 없습니다.</p>
             <ul class="flex flex-col gap-4">
@@ -160,7 +160,7 @@
                         <input type="hidden" :name="`checklist[${index}][id]`" :value="item.id">
                         <input type="text" :name="`checklist[${index}][label]`" x-model="item.label" maxlength="255" required placeholder="모바일에서 메뉴가 정상 동작한다" class="pj-input">
                         <span x-show="item.checked" class="shrink-0 text-xs text-accent">확인됨</span>
-                        <button type="button" class="pj-link-danger shrink-0" @click="removeItem(index)">삭제</button>
+                        <button type="button" class="pj-link-danger shrink-0" @click="removeItem(index)" data-touch>삭제</button>
                     </li>
                 </template>
             </ul>

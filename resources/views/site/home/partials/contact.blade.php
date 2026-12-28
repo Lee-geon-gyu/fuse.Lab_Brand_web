@@ -57,7 +57,7 @@
                 <label class="field__check">
                     <input type="checkbox" name="privacy" value="1" @checked(old('privacy')) required
                         :aria-invalid="errors.privacy ? 'true' : 'false'" aria-describedby="inquiry-privacy-error">
-                    <span><u>{{ slot('home.contact.privacy.link', '개인정보 수집·이용') }}</u>{{ slot('home.contact.privacy.tail', '에 동의합니다.') }}</span>
+                    <span><a href="{{ route('privacy') }}" target="_blank" rel="noopener" @click.prevent="$dispatch('open-terms', 'privacy')"><u>{{ slot('home.contact.privacy.link', '개인정보 수집·이용') }}</u></a>{{ slot('home.contact.privacy.tail', '에 동의합니다.') }}</span>
                 </label>
             </div>
             <p id="inquiry-privacy-error" class="field__error" x-text="errors.privacy" x-show="errors.privacy" @unless ($errors->has('privacy')) style="display: none" @endunless>{{ $errors->first('privacy') }}</p>
@@ -74,4 +74,5 @@
             </div>
         </div>
     </form>
+    <x-customer.terms-modal />
 </section>

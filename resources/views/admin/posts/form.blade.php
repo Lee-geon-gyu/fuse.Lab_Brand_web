@@ -18,7 +18,7 @@
 
         @include('admin.posts._errors')
 
-        <form id="post-form" method="post" enctype="multipart/form-data" x-data="postEditor()" x-on:submit="sync()"
+        <form id="post-form" method="post" enctype="multipart/form-data" x-data="postEditor()" x-on:submit="sync()" data-guard @if ($errors->any()) data-dirty @endif
             action="{{ $editing ? route('admin.posts.update', $post) : route('admin.posts.store') }}" class="flex flex-col gap-10">
             @csrf
             @if ($editing) @method('PUT') @endif
@@ -74,7 +74,7 @@
                                     <a href="{{ $file->url() }}" target="_blank" rel="noopener" class="min-w-0 flex-1 truncate font-mono text-[13px] text-white hover:underline" :class="removed && 'line-through opacity-50'" title="{{ $file->original_name }}">{{ $file->original_name }}</a>
                                     <span class="shrink-0 font-mono text-xs text-muted">{{ \Illuminate\Support\Number::fileSize($file->size) }}</span>
                                     <input type="hidden" name="remove_attachments[]" value="{{ $file->id }}" :disabled="!removed">
-                                    <button type="button" class="shrink-0 text-[13px] text-muted hover:text-danger" x-on:click="removed = !removed" x-text="removed ? '취소' : '삭제'">삭제</button>
+                                    <button type="button" class="shrink-0 text-[13px] text-muted hover:text-danger" x-on:click="removed = !removed" data-touch x-text="removed ? '취소' : '삭제'">삭제</button>
                                 </li>
                             @endforeach
                             <template x-for="f in files" :key="f.name + f.size">
@@ -159,7 +159,7 @@
                     @endif
                 </div>
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('admin.posts.index', $boardId && ($key = $boards->firstWhere('id', $boardId)?->key) ? ['board' => $key] : []) }}" class="text-sm text-sub hover:text-white">취소</a>
+                    <a href="{{ $listUrl }}" class="text-sm text-sub hover:text-white">취소</a>
                     <button type="submit" name="intent" value="draft" class="ac-btn ac-btn--outline">임시저장</button>
                     <button type="submit" name="intent" value="save" class="ac-btn">저장</button>
                 </div>

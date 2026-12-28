@@ -1,31 +1,40 @@
-// 헤더: MENU 패널 열고 닫기 · 테마 표기 토글(DARK/LIGHT)
-const THEME_KEY = 'fuselab-theme';
+// 헤더: MENU 패널 열고 닫기 · 아래로 스크롤하면 위로 접히고 위로 스크롤하면 내려옴
+const TOP = 80; // 이 안에서는 항상 펼침 (헤더 높이)
+const SLACK = 12; // 이만큼 같은 방향으로 움직여야 바뀜 (손떨림 무시)
+const JUMP = 400; // 한 번에 이보다 크게 움직이면 앵커·위치 맞춤이므로 방향으로 치지 않음
 
 export default () => ({
     open: false,
-    theme: 'dark',
+    folded: false,
+
     init() {
-        try {
-            this.theme = localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
-        } catch {
-            // 저장소를 쓸 수 없는 환경에서는 기본값 유지
-        }
-        document.documentElement.dataset.theme = this.theme;
+        let before = window.scrollY;
+        let moved = 0;
+        window.addEventListener('scroll', () => {
+            const limit = document.documentElement.scrollHeight - window.innerHeight;
+            const now = Math.min(limit, Math.max(0, window.scrollY));
+            const step = now - before;
+            before = now;
+            if (now <= TOP) {
+                moved = 0;
+                this.fold(false);
+            } else if (Math.abs(step) < JUMP) {
+                moved = Math.sign(step) === Math.sign(moved) ? moved + step : step;
+                if (Math.abs(moved) > SLACK) {
+                    this.fold(moved > 0);
+                }
+            }
+        }, { passive: true });
     },
-    // 패널 바깥을 누르면 닫히므로(@click.outside) 메뉴 버튼은 열기만 함
-    show() {
-        this.open = true;
+    fold(on) {
+        this.folded = on && !this.open;
+        // 헤더 아래에 붙는 요소가 같이 움직이도록 알림 (--header-space)
+        document.documentElement.toggleAttribute('data-header-folded', this.folded);
+    },
+    toggle() {
+        this.open = !this.open;
     },
     close() {
         this.open = false;
-    },
-    toggleTheme() {
-        this.theme = this.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = this.theme;
-        try {
-            localStorage.setItem(THEME_KEY, this.theme);
-        } catch {
-            // 저장하지 못해도 이번 방문에서는 표기가 바뀐 상태로 둠
-        }
     },
 });

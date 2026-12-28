@@ -60,7 +60,7 @@ export default {
                 const { reply } = await sendJson(this.messageUrl, { body: { message: text } });
                 this.messages.push({ role: 'assistant', text: reply.text, links: reply.links });
             } catch (error) {
-                const message = error.status === 429 || error.status === 422 ? error.data?.message ?? error.message : FAILED;
+                const message = [401, 419, 422, 429].includes(error.status) ? error.message : FAILED;
                 this.messages.push({ role: 'assistant', text: message });
             } finally {
                 this.sending = false;

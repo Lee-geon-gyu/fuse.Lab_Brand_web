@@ -15,18 +15,18 @@ Route::controller(AuthController::class)->group(function () {
 
 Route::controller(AuthSignupController::class)->group(function () {
     Route::get('/signup', 'create')->name('signup');
-    Route::post('/signup', 'store')->middleware('throttle:10,1')->name('signup.store');
-    Route::get('/signup/id-check', 'idCheck')->middleware('throttle:30,1')->name('signup.id-check');
+    Route::post('/signup', 'store')->middleware('throttle:10,1,admin-signup')->name('signup.store');
+    Route::get('/signup/id-check', 'idCheck')->middleware('throttle:30,1,admin-id-check')->name('signup.id-check');
 });
 
 Route::controller(AuthIdController::class)->prefix('/id')->name('id.')->group(function () {
     Route::get('/forgot', 'request')->name('request');
-    Route::post('/forgot', 'email')->middleware('throttle:5,1')->name('email');
+    Route::post('/forgot', 'email')->middleware('throttle:5,1,admin-id-email')->name('email');
 });
 
 Route::controller(AuthPasswordController::class)->prefix('/password')->name('password.')->group(function () {
     Route::get('/forgot', 'request')->name('request');
-    Route::post('/forgot', 'email')->middleware('throttle:5,1')->name('email');
+    Route::post('/forgot', 'email')->middleware('throttle:5,1,admin-password-email')->name('email');
     Route::get('/reset/{token}', 'reset')->name('reset');
-    Route::post('/reset', 'update')->middleware('throttle:5,1')->name('update');
+    Route::post('/reset', 'update')->middleware('throttle:5,1,admin-password-update')->name('update');
 });

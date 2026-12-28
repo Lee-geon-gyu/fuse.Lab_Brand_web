@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\BoardType;
 use App\Enums\PortfolioCategory;
+use App\Http\Controllers\Admin\Concerns\RemembersList;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PortfolioBulkRequest;
 use App\Http\Requests\Admin\PortfolioReorderRequest;
@@ -22,6 +23,8 @@ use Illuminate\View\View;
 /** 포트폴리오(portfolio · portfolio-sub 게시판) 목록 · 등록 · 수정 · 삭제 · 순서 */
 class PortfolioController extends Controller
 {
+    use RemembersList;
+
     private const IMAGES = ['thumbnail', 'hero', 'detail'];
 
     public function index(Request $request): View
@@ -43,6 +46,8 @@ class PortfolioController extends Controller
             ->ordered()
             ->get();
 
+        $this->rememberList($request, 'admin.portfolios.index', ['board' => $board->key]);
+
         return view('admin.portfolios.index', [
             'boards' => $boards,
             'board' => $board,
@@ -58,7 +63,7 @@ class PortfolioController extends Controller
         $portfolio = new Portfolio(['is_published' => true, 'categories' => []]);
         $portfolio->setRelation('board', $boards->firstWhere('key', $request->query('board')) ?? $boards->first());
 
-        return view('admin.portfolios.form', ['portfolio' => $portfolio, 'boards' => $boards]);
+        return view('admin.portfolios.form', ['portfolio' => $portfolio, 'boards' => $boards, 'listUrl' => $this->portfolioListUrl($portfolio->board)]);
     }
 
     public function store(PortfolioRequest $request): RedirectResponse
@@ -73,7 +78,7 @@ class PortfolioController extends Controller
 
     public function edit(Portfolio $portfolio): View
     {
-        return view('admin.portfolios.form', ['portfolio' => $portfolio->load('board'), 'boards' => $this->portfolioBoards()]);
+        return view('admin.portfolios.form', ['portfolio' => $portfolio->load('board'), 'boards' => $this->portfolioBoards(), 'listUrl' => $this->portfolioListUrl($portfolio->board)]);
     }
 
     public function update(PortfolioRequest $request, Portfolio $portfolio): RedirectResponse
@@ -88,7 +93,7 @@ class PortfolioController extends Controller
         $board = $portfolio->board;
         $portfolio->delete();
 
-        return redirect()->route('admin.portfolios.index', ['board' => $board->key])->with('status', '포트폴리오를 삭제했습니다.');
+        return redirect($this->portfolioListUrl($board))->with('status', '포트폴리오를 삭제했습니다.');
     }
 
     public function visibility(PostVisibilityRequest $request, Portfolio $portfolio): JsonResponse
@@ -204,6 +209,11 @@ class PortfolioController extends Controller
         }
 
         return $slug;
+    }
+
+    private function portfolioListUrl(?Board $board): string
+    {
+        return $this->listUrl('admin.portfolios.index', $board ? ['board' => $board->key] : []);
     }
 
     private function portfolioBoards()

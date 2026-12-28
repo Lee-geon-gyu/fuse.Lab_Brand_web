@@ -13,7 +13,7 @@
 
 @section('content')
     <x-admin.page-header crumb="ADMIN / 06 · PROJECTS › DETAIL" title="Project" :tagline="$project->title" :description="$project->customer->name.($project->customer->company ? ' · '.$project->customer->company : '').' · '.$project->customer->email">
-        <a href="{{ route('admin.projects.index') }}" class="pj-btn pj-btn-ghost">목록</a>
+        <a href="{{ $listUrl }}" class="pj-btn pj-btn-ghost">목록</a>
         <a href="{{ route('admin.projects.edit', $project) }}" class="pj-btn pj-btn-primary">수정</a>
     </x-admin.page-header>
 
@@ -42,7 +42,9 @@
     </section>
 
     {{-- 탭 --}}
-    <nav class="mt-12 flex gap-x-7 overflow-x-auto border-b border-line" aria-label="프로젝트 항목">
+    {{-- 좁은 화면에서 현재 탭이 보이게 가로 위치만 맞춤 --}}
+    <nav class="relative mt-12 flex gap-x-7 overflow-x-auto border-b border-line" aria-label="프로젝트 항목"
+        x-data x-init="const tab = $el.querySelector('[aria-current]'); if (tab) $el.scrollLeft = tab.offsetLeft - ($el.clientWidth - tab.offsetWidth) / 2">
         @foreach ($tabs as $key => $label)
             <x-admin.tab :href="route('admin.projects.show', [$project, 'tab' => $key])" :active="$tab === $key" class="-mb-px">
                 <span class="flex items-baseline gap-1.5">

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\BoardType;
 use App\Enums\PostStatus;
+use App\Http\Controllers\Admin\Concerns\RemembersList;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PostBulkRequest;
 use App\Http\Requests\Admin\PostImageRequest;
@@ -24,6 +25,8 @@ use Illuminate\View\View;
 /** 게시판 글 목록 · 작성 · 수정 · 삭제 · 일괄 처리 (포트폴리오 유형은 PortfolioController, 표 유형은 BoardTableController) */
 class PostController extends Controller
 {
+    use RemembersList;
+
     private const PER_PAGE = 20;
 
     public function index(Request $request): View|RedirectResponse
@@ -76,6 +79,15 @@ class PostController extends Controller
 
         $posts = $query->orderByDesc('is_pinned')->orderByRaw('COALESCE(published_at, created_at) DESC')->orderByDesc('id')->paginate(self::PER_PAGE)->withQueryString();
 
+        // 마지막 페이지의 마지막 항목을 지우면 앞 페이지로 (안내 문구는 유지)
+        if ($posts->isEmpty() && $posts->currentPage() > 1) {
+            $request->session()->reflash();
+
+            return redirect($posts->url($posts->lastPage()));
+        }
+
+        $this->rememberList($request, 'admin.posts.index');
+
         return view('admin.posts.index', [
             'boards' => $boards,
             'current' => $current,
@@ -92,7 +104,7 @@ class PostController extends Controller
             'status' => PostStatus::Published,
         ]);
 
-        return view('admin.posts.form', ['post' => $post, 'boards' => $boards, 'portfolios' => $this->linkablePortfolios()]);
+        return view('admin.posts.form', ['post' => $post, 'boards' => $boards, 'portfolios' => $this->linkablePortfolios(), 'listUrl' => $this->postListUrl($boards->firstWhere('id', $post->board_id))]);
     }
 
     public function store(PostRequest $request): RedirectResponse
@@ -108,7 +120,7 @@ class PostController extends Controller
         abort_unless($post->board->type === BoardType::List, 404);
         $post->load('attachments');
 
-        return view('admin.posts.form', ['post' => $post, 'boards' => $this->writableBoards(), 'portfolios' => $this->linkablePortfolios()]);
+        return view('admin.posts.form', ['post' => $post, 'boards' => $this->writableBoards(), 'portfolios' => $this->linkablePortfolios(), 'listUrl' => $this->postListUrl($post->board)]);
     }
 
     public function update(PostRequest $request, Post $post): RedirectResponse
@@ -123,7 +135,7 @@ class PostController extends Controller
         $board = $post->board;
         $post->delete();
 
-        return redirect()->route('admin.posts.index', ['board' => $board->key])->with('status', '글을 삭제했습니다.');
+        return redirect($this->postListUrl($board))->with('status', '글을 삭제했습니다.');
     }
 
     /** 목록의 노출 토글 (JSON) */
@@ -228,6 +240,11 @@ class PostController extends Controller
     private function linkablePortfolios()
     {
         return Portfolio::query()->orderBy('title')->get(['id', 'title']);
+    }
+
+    private function postListUrl(?Board $board): string
+    {
+        return $this->listUrl('admin.posts.index', $board ? ['board' => $board->key] : []);
     }
 
     private function writableBoards()

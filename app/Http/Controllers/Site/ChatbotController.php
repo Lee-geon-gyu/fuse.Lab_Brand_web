@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Site\ChatbotMessageRequest;
 use App\Models\ChatbotConversation;
+use App\Models\ChatbotMessage;
 use App\Services\Chatbot\ChatbotService;
+use App\Services\Chatbot\RuleResponder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -22,12 +24,25 @@ class ChatbotController extends Controller
     private const DECAY_SECONDS = 3600;
 
     /** 위젯을 처음 열 때: 대화를 만들고(이미 있으면 재사용) 지난 메시지를 돌려줌 */
-    public function open(Request $request): JsonResponse
+    public function open(Request $request, RuleResponder $rules): JsonResponse
     {
         $conversation = $this->conversation($request);
 
-        $messages = $conversation->messages()->reorder('id', 'desc')->limit(20)->get()->reverse()->values()
-            ->map(fn ($m) => ['role' => $m->role, 'text' => $m->content]);
+        // 첫 답변의 질문까지 읽으려고 한 건 더 가져옴
+        $rows = $conversation->messages()->reorder('id', 'desc')->limit(21)->get()->reverse()->values();
+        $question = null;
+        $messages = $rows->map(function (ChatbotMessage $m) use (&$question, $rules) {
+            $message = ['role' => $m->role, 'text' => $m->content];
+
+            if ($m->role === 'user') {
+                $question = $m->content;
+            } elseif ($question !== null) {
+                // 바로가기는 저장하지 않으므로 질문에서 다시 계산
+                $message['links'] = $rules->links($rules->intent($question), forAi: $m->source === 'ai');
+            }
+
+            return $message;
+        })->take(-20)->values();
 
         return response()->json(['messages' => $messages]);
     }

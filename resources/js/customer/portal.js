@@ -18,7 +18,7 @@ export default {
     },
 
     /**
-     * 회원가입 폼: 약관 전체 동의, 이메일 인증 코드 요청, 약관 보기 모달
+     * 회원가입 폼: 약관 전체 동의, 이메일 인증 코드 요청
      * @param {{ email: string, codeSent: boolean, terms: boolean, privacy: boolean, marketing: boolean, codeUrl: string }} config
      */
     registerForm: (config) => ({
@@ -30,7 +30,6 @@ export default {
         sending: false,
         note: '',
         noteError: false,
-        modal: null,
 
         get allAgreed() {
             return this.terms && this.privacy && this.marketing;

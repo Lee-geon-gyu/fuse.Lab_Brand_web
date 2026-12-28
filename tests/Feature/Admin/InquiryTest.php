@@ -119,7 +119,7 @@ class InquiryTest extends TestCase
 
         $this->actingAs($admin)
             ->patch(route('admin.inquiries.update', ['inquiry' => $inquiry, 'status' => 'received', 'q' => '김']), ['status' => 'waiting', 'admin_memo' => '레퍼런스 메일로 받기로 함'])
-            ->assertRedirect(route('admin.inquiries.show', ['inquiry' => $inquiry, 'status' => 'received', 'q' => '김']))
+            ->assertRedirect(route('admin.inquiries.show', ['inquiry' => $inquiry, 'status' => 'received', 'q' => '김']).'#inquiry-detail')
             ->assertSessionHas('status');
 
         $inquiry->refresh();

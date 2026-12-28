@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Models\Review;
 use App\Services\Reviews\ReviewDecisionService;
 use App\Services\Reviews\ReviewPresenter;
+use App\View\Components\Customer\Subnav;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -25,6 +26,7 @@ class ReviewController extends Controller
     {
         abort_unless($request->user()->can('view', $project), 404);
 
+        Subnav::remember($project);
         $review->load(['pages', 'checklistItems']);
 
         return match ($review->kind) {

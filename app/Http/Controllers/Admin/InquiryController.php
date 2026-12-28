@@ -38,6 +38,7 @@ class InquiryController extends Controller
         ])->save();
 
         return redirect()->route('admin.inquiries.show', ['inquiry' => $inquiry] + $this->filters($request))
+            ->withFragment('inquiry-detail')
             ->with('status', '견적문의를 저장했습니다.');
     }
 

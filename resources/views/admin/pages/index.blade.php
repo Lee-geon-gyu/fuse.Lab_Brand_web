@@ -15,7 +15,7 @@
         </x-admin.page-header>
 
         {{-- 새 서브페이지 --}}
-        <form method="post" action="{{ route('admin.pages.store') }}"
+        <form method="post" data-push action="{{ route('admin.pages.store') }}"
             class="flex flex-col gap-6 overflow-hidden rounded-xl border border-line bg-surface px-6 py-7 lg:flex-row lg:items-end lg:px-8">
             @csrf
             <div class="flex shrink-0 flex-col gap-1.5 whitespace-nowrap lg:w-[200px] lg:pb-1.5">

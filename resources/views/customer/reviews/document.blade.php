@@ -9,7 +9,7 @@
 @section('content')
     <div x-data="reviewWorkspace(@js($config))" @scroll.window.passive="spy()" @resize.window.debounce.150ms="layoutPins()"
         @class(['flex min-h-0 flex-1 flex-col', 'rv-readonly' => ! $open])>
-        <x-customer.review-bar :project="$project->title" :step="sprintf('STEP %02d', $review->step_no->value)" :step-name="$review->step_no->label()">
+        <x-customer.review-bar :project="$project->title" :back-url="route('customer.home', ['project' => $project->id])" :step="sprintf('STEP %02d', $review->step_no->value)" :step-name="$review->step_no->label()">
             <x-slot:center>
                 @foreach ($tabs as $tab)
                     <a href="{{ route('customer.reviews.show', [$project, $tab]) }}" @class([
@@ -67,13 +67,13 @@
                             @endforelse
                         </div>
 
-                        @if ($canSign)
+                        @if ($canSign && ($open || $signUrl))
                             <div class="mt-12 border-t border-[#111] pt-5">
                                 <p class="text-sm font-bold tracking-[-0.28px] text-[#111]">동의 및 서명</p>
                                 @if ($signUrl)
                                     <img src="{{ $signUrl }}" alt="고객 서명" class="mt-3 h-24 max-w-full object-contain object-left">
                                     <p class="mt-2 text-xs text-[#9a9a9a]">{{ $project->customer?->name }} · {{ $review->decided_at?->format('Y.m.d H:i') }}</p>
-                                @else
+                                @elseif ($open)
                                     <p class="mt-2 text-sm leading-[1.6] tracking-[-0.28px] text-[#9a9a9a]">{{ slot('customer.review.sign.empty', "위 내용을 모두 확인한 뒤 오른쪽 아래 '동의 및 서명' 버튼으로 서명해 주세요.") }}</p>
                                 @endif
                             </div>
@@ -120,7 +120,7 @@
 
         @if ($canSign && $open)
             <div x-show="signOpen" x-cloak x-transition.opacity role="dialog" aria-modal="true" aria-labelledby="rv-sign-title"
-                class="fixed inset-0 z-50 flex overflow-y-auto bg-black/72 p-4" @keydown.escape.window="signOpen = false" @click.self="signOpen = false">
+                class="fixed inset-0 z-50 flex overflow-y-auto bg-black/72 p-4" @keydown.escape.window="closeModal()" @click.self="closeModal()">
                 <div class="m-auto w-full max-w-[600px] rounded-2xl border border-line bg-[#111] px-5 pt-8 pb-6 sm:px-10 sm:pt-10 sm:pb-8">
                     <h2 id="rv-sign-title" class="text-[26px] leading-normal font-bold tracking-[-0.78px]">{{ slot('customer.review.sign.title', '동의 및 서명') }}</h2>
                     <p class="pt-2.5 pb-6 text-[15px] leading-[1.6] tracking-[-0.3px] text-sub">{{ slot('customer.review.sign.desc', '견적·계약 내용을 확인했으며 이에 동의합니다. 아래 칸에 마우스나 손가락으로 서명해 주세요.') }}</p>
@@ -135,11 +135,12 @@
                     </div>
                     <p x-show="error" x-cloak x-text="error" class="pt-4 text-[13px] leading-normal tracking-[-0.26px] text-danger" role="alert"></p>
                     <div class="flex items-center justify-end gap-2.5 pt-6">
-                        <x-customer.button variant="outline" @click="signOpen = false">취소</x-customer.button>
+                        <x-customer.button variant="outline" @click="closeModal()">취소</x-customer.button>
                         <x-customer.button @click="sign()" x-bind:disabled="busy">동의 및 서명</x-customer.button>
                     </div>
                 </div>
             </div>
         @endif
+        @include('customer.reviews.partials.expired')
     </div>
 @endsection

@@ -9,7 +9,9 @@
             <h2 class="font-display text-[32px] leading-normal font-semibold tracking-[-0.96px]">Feedback</h2>
             <p class="font-display text-lg text-sub"><span x-text="count"></span> notes</p>
         </div>
-        <p class="text-sm leading-[1.55] tracking-[-0.28px] text-sub">{{ $hint }}</p>
+        @if ($open)
+            <p class="text-sm leading-[1.55] tracking-[-0.28px] text-sub">{{ $hint }}</p>
+        @endif
 
         <div class="mt-5">
             <template x-for="c in list" :key="c.id">
@@ -43,12 +45,12 @@
     </div>
 
     <div class="flex flex-col gap-3.5">
-        <p class="text-[13px] leading-[1.55] tracking-[-0.26px] text-muted">{{ $note }}</p>
         @if ($open)
+            <p class="text-[13px] leading-[1.55] tracking-[-0.26px] text-muted">{{ $note }}</p>
             <p x-show="error && !confirmOpen && !signOpen" x-cloak x-text="error" class="text-[13px] leading-normal tracking-[-0.26px] text-danger" role="alert"></p>
             <div class="flex items-start gap-2.5">
                 @if ($canSign)
-                    <x-customer.button variant="outline" class="min-w-0 flex-1 px-3!" @click="signOpen = true">{{ $approveLabel }}</x-customer.button>
+                    <x-customer.button variant="outline" class="min-w-0 flex-1 px-3!" @click="askSign()">{{ $approveLabel }}</x-customer.button>
                 @else
                     <x-customer.button variant="outline" class="min-w-0 flex-1 px-3!" @click="ask('approve')">{{ $approveLabel }}</x-customer.button>
                 @endif

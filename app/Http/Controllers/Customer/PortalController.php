@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Customer;
 
-use App\Enums\ProjectStatus;
 use App\Enums\ProjectStep;
 use App\Enums\ReviewStatus;
 use App\Http\Controllers\Controller;
@@ -11,6 +10,7 @@ use App\Models\ProjectFile;
 use App\Models\Review;
 use App\Models\ReviewPage;
 use App\Services\Customer\ProjectPortal;
+use App\View\Components\Customer\Subnav;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -28,7 +28,7 @@ class PortalController extends Controller
             $project = Project::query()->findOrFail((int) $request->query('project'));
             abort_unless($user->can('view', $project), 404);
         } else {
-            $project = $projects->firstWhere('status', ProjectStatus::Active) ?? $projects->last();
+            $project = $portal->defaultProject($projects);
         }
 
         $account = $portal->accountSummary($user);
@@ -36,6 +36,8 @@ class PortalController extends Controller
         if (! $project) {
             return view('customer.portal.empty', compact('account'));
         }
+
+        Subnav::remember($project);
 
         $steps = $project->steps()->get()->keyBy(fn ($row) => $row->step_no->value);
         // 확인 요청이 여러 건이면 현재 단계의 것을 먼저 보여 줌

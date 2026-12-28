@@ -32,7 +32,7 @@
 
             <nav class="flex flex-wrap items-center gap-x-6 gap-y-3 lg:gap-x-7" aria-label="분류 필터">
                 @php($filterClass = 'inline-flex items-center gap-2.5 rounded-full border py-2.5 font-mono text-sm leading-[18px] font-medium tracking-[0.14em] transition')
-                <a href="{{ route('portfolio.index') }}" @class([$filterClass, 'border-white/30 pr-[18px] pl-4 text-white' => ! $category, 'border-transparent text-white/45 hover:text-white' => $category])
+                <a href="{{ route('portfolio.index') }}#works" @class([$filterClass, 'border-white/30 pr-[18px] pl-4 text-white' => ! $category, 'border-transparent text-white/45 hover:text-white' => $category])
                     @if (! $category) aria-current="page" @endif>
                     @unless ($category)
                         <img src="{{ asset('images/portfolio/filter-dot.svg') }}" alt="" width="8" height="8" class="size-2">
@@ -41,7 +41,7 @@
                 </a>
                 @foreach ($filters as $filter)
                     @php($active = $category === $filter)
-                    <a href="{{ route('portfolio.index', ['category' => $filter->value]) }}" @class([$filterClass, 'border-white/30 pr-[18px] pl-4 text-white' => $active, 'border-transparent text-white/45 hover:text-white' => ! $active])
+                    <a href="{{ route('portfolio.index', ['category' => $filter->value]) }}#works" @class([$filterClass, 'border-white/30 pr-[18px] pl-4 text-white' => $active, 'border-transparent text-white/45 hover:text-white' => ! $active])
                         @if ($active) aria-current="page" @endif>
                         @if ($active)
                             <img src="{{ asset('images/portfolio/filter-dot.svg') }}" alt="" width="8" height="8" class="size-2">
@@ -73,7 +73,7 @@
     @endif
 
     {{-- 더보기 그리드 --}}
-    <section class="px-5 pt-16 pb-10 lg:px-15 lg:pt-30" data-pf-list
+    <section id="works" class="scroll-mt-20 px-5 pt-16 pb-10 lg:px-15 lg:pt-30" data-pf-list
         x-data="portfolioList(@js(['url' => route('portfolio.index', array_filter(['category' => $category?->value])), 'page' => $currentPage, 'hasMore' => $hasMore, 'shown' => $items->count()]))">
         <div class="mb-12 flex items-end justify-between gap-6 lg:mb-20">
             <div class="flex min-w-0 flex-col gap-2">

@@ -4,6 +4,10 @@
 @section('title', '마이페이지')
 
 @section('customer')
+    @if (session('status'))
+        <p class="mx-5 mt-8 rounded-[10px] border border-line-strong px-4 py-3 text-sm leading-[1.5] text-white md:mx-10 xl:mx-30" role="status">{{ session('status') }}</p>
+    @endif
+
     <section class="px-5 pt-12 pb-20 md:px-10 xl:px-30 xl:pt-[72px]">
         <p class="font-mono text-[13px] text-muted">00 / 00</p>
         <h1 class="pt-3.5 text-[28px] leading-[1.2] font-bold tracking-[-1.32px] md:text-[36px] xl:text-[44px]">{{ slot('my.empty.title', '아직 연결된 프로젝트가 없습니다.') }}</h1>

@@ -1,16 +1,15 @@
 {{-- Hero (Figma `header` 345:10294): 이미지 자리는 public/motion 의 모션그래픽(히어로용 ?clean=1)이 채움 --}}
-<section id="top" class="hero" x-data="heroMotion" aria-label="fuse.lab 소개">
+<section id="top" class="hero" x-data="heroMotion" :data-light="light" aria-label="fuse.lab 소개">
     <div class="hero__stage">
         <div class="hero__media">
             <template x-if="reduced">
                 <img src="{{ asset('motion/03-live.png') }}" alt="" class="hero__still" width="1920" height="1080">
             </template>
-            <template x-if="!reduced && visible">
+            <template x-if="!reduced">
                 <iframe class="hero__frame" src="{{ asset('motion/index.html') }}?clean=1" title="fuse.lab 브랜드 모션그래픽"
-                    loading="eager" tabindex="-1" referrerpolicy="no-referrer"></iframe>
+                    loading="eager" @load="hold($el)" tabindex="-1" referrerpolicy="no-referrer"></iframe>
             </template>
             <noscript><img src="{{ asset('motion/03-live.png') }}" alt="" class="hero__still" width="1920" height="1080"></noscript>
-            <img src="{{ asset('images/home/hero-cross.svg') }}" alt="" width="20" height="20" class="hero__cross">
         </div>
 
         <h1 class="hero__wordmark">FUSE.LAB</h1>

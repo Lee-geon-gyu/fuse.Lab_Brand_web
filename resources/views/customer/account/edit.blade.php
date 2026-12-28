@@ -23,7 +23,7 @@
 
         <div class="grid gap-x-16 gap-y-16 border-t border-line pt-12 lg:grid-cols-2 xl:gap-x-[162px] xl:pt-[72px]">
             {{-- 프로필 · 알림 --}}
-            <form method="POST" action="{{ route('customer.account.update') }}" novalidate class="flex min-w-0 flex-col">
+            <form method="POST" action="{{ route('customer.account.update') }}" novalidate data-guard class="flex min-w-0 flex-col">
                 @csrf
                 @method('PUT')
                 <input type="hidden" name="_form" value="profile">
@@ -62,7 +62,7 @@
 
             {{-- 비밀번호 · 연결된 로그인 --}}
             <div class="flex min-w-0 flex-col gap-16">
-                <form method="POST" action="{{ route('customer.account.password') }}" novalidate class="flex flex-col">
+                <form id="password" method="POST" action="{{ route('customer.account.password') }}" novalidate data-guard class="flex scroll-mt-24 flex-col">
                     @csrf
                     @method('PUT')
 

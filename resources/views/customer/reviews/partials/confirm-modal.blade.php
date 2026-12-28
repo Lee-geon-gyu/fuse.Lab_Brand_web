@@ -1,7 +1,7 @@
 {{-- 수정 요청 확인 모달 (Figma B 수정 요청 확인) · 승인 확인. reviewWorkspace 안에서 confirmOpen 으로 열림 --}}
 @props(['approveTitle' => '이대로 승인할까요?', 'approveAction' => '승인하기'])
 <div x-show="confirmOpen" x-cloak x-transition.opacity role="dialog" aria-modal="true" aria-labelledby="rv-confirm-title"
-    class="fixed inset-0 z-50 flex overflow-y-auto bg-black/72 p-4" @keydown.escape.window="confirmOpen = false" @click.self="confirmOpen = false">
+    class="fixed inset-0 z-50 flex overflow-y-auto bg-black/72 p-4" @keydown.escape.window="closeModal()" @click.self="closeModal()">
     <div class="m-auto w-full max-w-[600px] rounded-2xl border border-line bg-[#111] px-5 pt-8 pb-6 sm:px-10 sm:pt-10 sm:pb-8">
         <h2 id="rv-confirm-title" class="text-[26px] leading-normal font-bold tracking-[-0.78px]">
             <span x-show="mode === 'request'">{{ slot('customer.review.confirm.title', '수정 요청을 보낼까요?') }}</span>
@@ -30,7 +30,7 @@
 
         <p x-show="error" x-cloak x-text="error" class="pt-4 text-[13px] leading-normal tracking-[-0.26px] text-danger" role="alert"></p>
         <div class="flex items-center justify-end gap-2.5 pt-6">
-            <x-customer.button variant="outline" @click="confirmOpen = false">취소</x-customer.button>
+            <x-customer.button variant="outline" @click="closeModal()">취소</x-customer.button>
             <x-customer.button @click="decide()" x-bind:disabled="busy">
                 <span x-show="mode === 'request'">보내기</span>
                 <span x-show="mode === 'approve'" x-cloak>{{ $approveAction }}</span>

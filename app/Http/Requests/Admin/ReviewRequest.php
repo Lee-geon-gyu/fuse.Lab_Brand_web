@@ -57,7 +57,13 @@ class ReviewRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                if ($validator->errors()->isNotEmpty() || $this->kind() !== ReviewKind::Design) {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $this->requireContent($validator);
+
+                if ($this->kind() !== ReviewKind::Design) {
                     return;
                 }
 
@@ -70,6 +76,27 @@ class ReviewRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    /** 만들 때는 1개 이상, 수정할 때는 있던 내용을 모두 지울 수 없음 (원래 비어 있던 건은 통과) */
+    private function requireContent(Validator $validator): void
+    {
+        /** @var Review|null $review */
+        $review = $this->route('review');
+        [$field, $message] = match ($this->kind()) {
+            ReviewKind::Document => ['pages', '장을 하나 이상 추가해 주세요.'],
+            ReviewKind::Design => ['pages', '화면을 하나 이상 추가해 주세요.'],
+            ReviewKind::Final => ['checklist', '체크 항목을 하나 이상 추가해 주세요.'],
+        };
+
+        if ($this->input($field)) {
+            return;
+        }
+
+        $existing = $field === 'pages' ? $review?->pages() : $review?->checklistItems();
+        if ($review === null || $existing->exists()) {
+            $validator->errors()->add($field, $message);
+        }
     }
 
     public function attributes(): array

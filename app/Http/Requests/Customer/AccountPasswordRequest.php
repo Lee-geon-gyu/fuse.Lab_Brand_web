@@ -15,6 +15,12 @@ class AccountPasswordRequest extends FormRequest
         return $this->user() !== null;
     }
 
+    /** 검증에 실패하면 비밀번호 폼 위치로 돌아감 */
+    protected function getRedirectUrl(): string
+    {
+        return route('customer.account.edit').'#password';
+    }
+
     public function rules(): array
     {
         return [

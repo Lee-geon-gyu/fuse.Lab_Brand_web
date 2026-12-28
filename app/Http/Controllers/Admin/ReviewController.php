@@ -109,10 +109,6 @@ class ReviewController extends Controller
     public function destroy(Project $project, Review $review, ReviewContentSync $content): RedirectResponse
     {
         $content->deleteFiles($review);
-        if ($disk = $this->signatureDisk($review)) {
-            Storage::disk($disk)->delete($review->signature_path);
-        }
-
         $review->delete();
 
         return redirect()->route('admin.projects.show', [$project, 'tab' => 'reviews'])->with('status', '확인 요청을 삭제했습니다.');

@@ -1,0 +1,349 @@
+/* site/home-motion — 랜딩 모션용 배치. 움직임은 resources/js/site/stage 의 GSAP·WebGL 이 맡고 여기에는 자리와 겹침 순서만 둠 */
+.stage-canvas {
+    position: absolute;
+    z-index: 0;
+    max-width: none;
+    pointer-events: none;
+}
+
+.stage-canvas--veil {
+    z-index: 3;
+}
+
+.slogan__text,
+.team__head,
+.team__list {
+    z-index: 1;
+}
+
+/* ---------- 로더 (첫 방문에만, html.is-intro 는 layout 머리의 스크립트가 붙임) ---------- */
+.intro {
+    display: none;
+}
+
+.is-intro .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: block;
+    overflow: hidden;
+    background: #000;
+}
+
+.intro__rain {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+}
+
+.intro .stage-canvas--veil {
+    z-index: 0;
+}
+
+.intro__glow {
+    position: absolute;
+    inset: 80.6% 0 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(91, 24, 241, 0), rgba(91, 24, 241, 0.12));
+}
+
+/* 시안: 글자 24px · 32px, 사각형 20px 12개를 32px 간격으로 */
+.intro__center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    gap: 28px;
+    transform: translate(-50%, -50%);
+}
+
+.intro__text {
+    font-family: 'Handjet Variable', var(--font-mono);
+    font-size: 24px;
+    font-variation-settings: 'ELGR' 1, 'ELSH' 2;
+    font-weight: 500;
+    line-height: 36px;
+    letter-spacing: -0.02em;
+    color: rgba(255, 255, 255, 0.5);
+    white-space: nowrap;
+}
+
+.intro__count {
+    display: inline-block;
+    min-width: 2.2em;
+    margin-left: 0.2em;
+    font-size: 32px;
+    font-weight: inherit;
+    color: #fff;
+}
+
+.intro__bar {
+    display: flex;
+    gap: 12px;
+}
+
+.intro__bar i {
+    width: 20px;
+    height: 20px;
+    background: rgb(calc(var(--tone) * 255) calc(var(--tone) * 255) calc(var(--tone) * 255));
+}
+
+/* ---------- 섹션별 ---------- */
+/* 좁은 화면은 섹션 위 여백이 고정 헤더(80px)보다 작아 #해시로 오면 제목이 가려짐 */
+@media (max-width: 1023.98px) {
+    .home > section[id]:not(#top) {
+        scroll-margin-top: 44px;
+    }
+}
+
+.hero__media {
+    transform-origin: 50% 40%;
+}
+
+/* 모션의 밝은 장면 위에서는 글자를 어둡게 (흰 바탕에 흰 글자가 묻히는 것을 막음) */
+.hero :is(.hero__wordmark, .hero__headline, .hero__sub, .hero__index) {
+    transition: color 0.25s;
+}
+
+.hero[data-light='true'] .hero__headline {
+    color: #0b0b12;
+}
+
+/* 장면 속 검은 글자(PLAN)와 뭉치지 않게 브랜드 보라 */
+.hero[data-light='true'] .hero__wordmark {
+    color: #5b18f1;
+}
+
+.hero[data-light='true'] :is(.hero__sub, .hero__index, .hero__scroll) {
+    color: rgba(11, 11, 18, 0.7);
+}
+
+.hero[data-light='true'] .hero__barcode,
+[data-hero-light] .site-header > div:first-child :is(img, nav) {
+    filter: invert(1);
+}
+
+[data-hero-light] .site-header #site-menu img {
+    filter: none;
+}
+
+.story .story__track > .swiper-wrapper {
+    z-index: 1;
+}
+
+.story.is-gl .story__slide {
+    background: none;
+}
+
+.story.is-gl :is(.story__bg, .story__shade) {
+    opacity: 0;
+}
+
+.step__media,
+.step__media img {
+    will-change: transform;
+}
+
+.story__cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    padding: 14px 18px;
+    border-radius: 16px 0 16px 0;
+    background: var(--home-purple);
+    color: #fff;
+    pointer-events: none;
+}
+
+/* 흩어지는 점의 캔버스가 그림 자리보다 넓어, 가로 스크롤을 막고 글은 점보다 위에 둠 */
+.process,
+.service,
+.contact {
+    overflow-x: clip;
+}
+
+.service__inner > :first-child {
+    position: relative;
+    z-index: 1;
+}
+
+.service__visual {
+    z-index: 0;
+}
+
+/* 상세 글은 한 칸에 겹쳐 두어 바뀌는 동안 높이가 흔들리지 않게 함 */
+.service__texts {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 100%;
+}
+
+.service__texts > * {
+    grid-area: 1 / 1;
+}
+
+.dither.is-gl .dither__cell img {
+    visibility: hidden;
+}
+
+/* 점 캔버스와 칸 좌표의 기준 */
+.dither__grid {
+    position: relative;
+}
+
+/* 좁은 화면에서 26번째부터 숨기는 칸 규칙에 캔버스가 걸리지 않게 함 */
+.dither__grid > .stage-canvas {
+    display: block;
+}
+
+.dither__fade {
+    z-index: 1;
+}
+
+/* 외곽선 글자 위로 흰색이 --from ~ --to 구간만 지나감 (둘이 같으면 시안과 같은 외곽선) */
+.contact__words {
+    --from: 0%;
+    --to: 0%;
+    background: linear-gradient(100deg, transparent var(--from), #fff var(--from) var(--to), transparent var(--to));
+    background-clip: text;
+}
+
+.guide__card {
+    position: relative;
+}
+
+.guide__card::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: '';
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(91, 24, 241, 0.55), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.guide__card:hover::before {
+    opacity: 1;
+}
+
+.guide__card > * {
+    position: relative;
+}
+
+.tech__marquee .swiper-wrapper {
+    transition-timing-function: linear;
+}
+
+@media (min-width: 1024px) {
+    /* IN THE MAKING 은 처음에 시안 자리(209px)에 있다가 카드가 지나가는 동안 화면 가운데를 따라옴 */
+    .process__art-rail {
+        position: absolute;
+        top: 209px;
+        bottom: 320px;
+        left: 50%;
+        width: min(750px, 100%);
+        transform: translateX(-50%);
+    }
+
+    .process__art-rail .process__art {
+        position: sticky;
+        top: calc(50vh - 190px);
+        left: 0;
+        width: 100%;
+        transform: none;
+    }
+}
+
+/* 멈춰 서는 구간. 높이를 CSS 로 정해 두어 뒤로 가기의 스크롤 복원과 #해시 이동이 어긋나지 않게 함 (JS pin 을 쓰지 않는 이유) */
+@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+    .hero,
+    .slogan {
+        overflow: clip;
+    }
+
+    .hero {
+        z-index: 1;
+        height: calc(56.93vw + 120vh);
+    }
+
+    .hero__stage {
+        position: sticky;
+        top: min(0px, calc(100vh - 1093 * var(--u)));
+        overflow: hidden;
+    }
+
+    .slogan {
+        /* 히어로의 보라 장막 뒤에 미리 멈춰 서 있다가 장막이 걷히면 바로 보임. 47vh 는 걷히는 구간 (intro.js REVEAL) */
+        --over: max(0px, 49.48vw - 100vh);
+        height: calc(49.48vw + 47vh + 115vh);
+        margin-top: calc(-147vh - var(--over));
+        /* #slogan 으로 오면 장막이 다 걷힌 자리에 섬 */
+        scroll-margin-top: calc(-47vh - var(--over));
+    }
+
+    .slogan__stage {
+        position: sticky;
+        top: min(0px, calc(100vh - 950 * var(--u)));
+    }
+
+    .story:has(.story__track) {
+        height: calc(100vh + (var(--slides) - 1) * 90vh);
+    }
+
+    .story .story__track {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+    }
+
+    .story .story__slide {
+        height: 100vh;
+        min-height: 0;
+        aspect-ratio: auto;
+    }
+
+    .service {
+        height: 340vh;
+    }
+
+    .service__inner {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        min-height: 0;
+        padding-top: clamp(84px, 12vh, 132px);
+        padding-bottom: 24px;
+    }
+
+    .service__list {
+        margin-top: clamp(20px, 5vh, 62px);
+    }
+
+    .service__row {
+        padding-block: clamp(12px, 2.4vh, 24px);
+    }
+
+    .service__visual {
+        width: min(100%, 672px, 62vh);
+    }
+
+    .dither {
+        height: calc(49.48vw + 36.46vw + 110vh);
+        padding: 0;
+    }
+
+    .dither__grid {
+        position: sticky;
+        top: calc((100vh - 49.48vw) / 2);
+    }
+
+    .dither__fade--top {
+        display: none;
+    }
+}

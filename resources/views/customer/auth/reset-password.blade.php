@@ -16,6 +16,9 @@
                 helper="영문 · 숫자 · 특수문자 포함 8자 이상" required autofocus />
             <x-customer.input name="password_confirmation" type="password" label="새 비밀번호 확인" autocomplete="new-password" required />
         </div>
+        @error('email')
+            <p class="pt-4 text-sm"><a href="{{ route('password.request') }}" class="font-medium text-white underline underline-offset-2">비밀번호 찾기 다시 하기 →</a></p>
+        @enderror
         <div class="pt-8">
             <x-customer.button type="submit" class="w-full">비밀번호 변경</x-customer.button>
         </div>

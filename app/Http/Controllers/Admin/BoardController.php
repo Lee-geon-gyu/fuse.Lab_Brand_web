@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\BoardType;
+use App\Http\Controllers\Admin\Concerns\RemembersList;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\BoardRenameRequest;
 use App\Http\Requests\Admin\BoardRequest;
@@ -16,6 +17,8 @@ use Illuminate\View\View;
 /** 게시판 관리: 추가 · 이름 변경 · 순서 이동 · 삭제 */
 class BoardController extends Controller
 {
+    use RemembersList;
+
     public function index(): View
     {
         $boards = Board::query()
@@ -66,6 +69,9 @@ class BoardController extends Controller
             ContentFiles::purgeBoard($board);
             $board->delete();
         });
+
+        $this->forgetList('admin.posts.index');
+        $this->forgetList('admin.portfolios.index');
 
         return redirect()->route('admin.boards.index')->with('status', "게시판 '{$board->name}' 을(를) 삭제했습니다.");
     }

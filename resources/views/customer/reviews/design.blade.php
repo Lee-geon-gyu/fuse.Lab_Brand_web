@@ -9,7 +9,7 @@
 @section('content')
     @php($pages = $review->pages->values())
     <div x-data="reviewWorkspace(@js($config))" @class(['flex min-h-0 flex-1 flex-col', 'rv-readonly' => ! $open])>
-        <x-customer.review-bar :project="$project->title" :step="sprintf('STEP %02d', $review->step_no->value)" :step-name="$review->step_no->label()">
+        <x-customer.review-bar :project="$project->title" :back-url="route('customer.home', ['project' => $project->id])" :step="sprintf('STEP %02d', $review->step_no->value)" :step-name="$review->step_no->label()">
             <x-slot:center>
                 @foreach ($pages as $page)
                     <button type="button" @click="setPage({{ $page->id }})" class="shrink-0 transition hover:text-white"
@@ -70,5 +70,6 @@
         </div>
 
         @include('customer.reviews.partials.confirm-modal')
+        @include('customer.reviews.partials.expired')
     </div>
 @endsection

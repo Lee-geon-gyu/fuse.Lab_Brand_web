@@ -59,7 +59,7 @@
     height: 14px;
 }
 
-/* 애니메이션은 모두 빼 둔 상태 (나중에 GSAP 로 한꺼번에 넣음) */
+/* 움직임은 home-motion.css 와 resources/js/site/stage 에 있음. 이 파일은 움직임이 끝난(또는 꺼진) 상태의 배치 */
 
 /* ---------- Hero ---------- */
 .hero {
@@ -145,17 +145,6 @@
 .hero__barcode {
     width: 240px;
     height: 28px;
-}
-
-/* 이미지 가운데 × 표시 (header 345:10294 의 fa7-solid:remove) */
-.hero__cross {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 20px;
-    height: 20px;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
 }
 
 @media (min-width: 1024px) {
@@ -458,7 +447,7 @@
     position: absolute;
     left: -0.05em;
     bottom: -0.04em;
-    font-family: var(--font-display);
+    font-family: var(--font-outline);
     font-size: 22cqw;
     font-weight: 600;
     letter-spacing: -0.04em;
@@ -602,13 +591,14 @@
     width: min(560px, 100%);
 }
 
-/* 이미지 칸은 반투명 이미지(0.9 / 0.5) 뒤로 IN THE MAKING 도트가 비쳐야 해서 배경을 비움. 이미지가 없는 자리표시만 회색 */
+/* 사진은 시안대로 반투명(0.9 / 0.5)이지만, 따라다니는 IN THE MAKING 이 비쳐 겹쳐 보이지 않게 뒤를 막음 */
 .step__media {
     position: relative;
     flex: none;
     height: 220px;
     overflow: hidden;
     border-radius: 40px 0 40px 0;
+    background: #000;
 }
 
 .step__media:not(:has(img)) {
@@ -641,7 +631,11 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    width: fit-content;
+    max-width: 100%;
     padding-top: 24px;
+    background: #000;
+    box-shadow: 0 0 20px 14px #000;
 }
 
 .step__meta {
@@ -1194,16 +1188,17 @@
     background: linear-gradient(180deg, #000, rgba(0, 0, 0, 0));
 }
 
-.g-u { inset: 32.49% 29.55% 9.38%; }
-.g-f { inset: 11.43% 33.71% 9.38% 33.72%; }
-.g-motif-1 { inset: 21.96% 8.73% 21.99% 6.71%; }
-.g-s { inset: 32.49% 27.47% 9.38%; }
-.g-e { inset: 32.49% 25.4% 9.38% 25.39%; }
-.g-l { inset: 11.43% 33.74% 9.38% 33.71%; }
-.g-motif-2 { inset: 18.27% 6.74% 19.88% 6.64%; }
-.g-a { inset: 32.49% 23.32% 9.38% 27.47%; }
-.g-b { inset: 11.43% 23.31% 9.38% 27.46%; }
-.g-dot { inset: 81.05% 44.16% 11.35%; }
+/* 칸 안 자리. img 는 inset 만으로 늘어나지 않아 크기도 같은 비율로 적음 */
+.g-u { inset: 32.49% 29.55% 9.38%; width: 40.9%; height: 58.13%; }
+.g-f { inset: 11.43% 33.71% 9.38% 33.72%; width: 32.57%; height: 79.19%; }
+.g-motif-1 { inset: 21.96% 8.73% 21.99% 6.71%; width: 84.56%; height: 56.05%; }
+.g-s { inset: 32.49% 27.47% 9.38%; width: 45.06%; height: 58.13%; }
+.g-e { inset: 32.49% 25.4% 9.38% 25.39%; width: 49.21%; height: 58.13%; }
+.g-l { inset: 11.43% 33.74% 9.38% 33.71%; width: 32.55%; height: 79.19%; }
+.g-motif-2 { inset: 18.27% 6.74% 19.88% 6.64%; width: 86.62%; height: 61.85%; }
+.g-a { inset: 32.49% 23.32% 9.38% 27.47%; width: 49.21%; height: 58.13%; }
+.g-b { inset: 11.43% 23.31% 9.38% 27.46%; width: 49.23%; height: 79.19%; }
+.g-dot { inset: 81.05% 44.16% 11.35%; width: 11.68%; height: 7.6%; }
 
 @media (min-width: 1024px) {
     .dither__grid {
@@ -1413,7 +1408,7 @@
 
 @media (min-width: 1024px) {
     .contact {
-        grid-template-columns: 1fr 840px;
+        grid-template-columns: minmax(0, 1fr) min(840px, 50vw);
         column-gap: clamp(32px, 3.33vw, 64px);
     }
 
@@ -1434,4 +1429,21 @@
 .home :where(p, h3, li) {
     word-break: keep-all;
     overflow-wrap: break-word;
+}
+
+/* 왼쪽 제목·장식은 화면에 붙고 오른쪽 폼만 올라감. 섹션 위아래 여백만큼 띄워 처음과 끝이 폼과 맞음 */
+@media (min-width: 1024px) and (min-height: 640px) {
+    .contact {
+        --contact-top: clamp(100px, 6.25vw, 120px);
+        --contact-bottom: clamp(64px, 5vw, 96px);
+        padding-top: var(--contact-top);
+    }
+
+    .contact__side {
+        position: sticky;
+        top: var(--contact-top);
+        align-self: start;
+        height: min(100%, 100svh - var(--contact-top) - var(--contact-bottom));
+        gap: 32px;
+    }
 }

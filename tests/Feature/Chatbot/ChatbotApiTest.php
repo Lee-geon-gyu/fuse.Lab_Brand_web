@@ -48,6 +48,17 @@ class ChatbotApiTest extends TestCase
             ->assertJsonPath('messages.1.role', 'assistant');
     }
 
+    public function test_reopened_conversation_keeps_shortcut_links(): void
+    {
+        $sent = $this->ask('견적 문의')->assertOk()->json('reply.links');
+        $this->ask('안녕하세요')->assertOk();
+
+        $this->postJson('/chatbot/open')->assertOk()
+            ->assertJsonPath('messages.1.links', $sent)
+            ->assertJsonMissingPath('messages.0.links')
+            ->assertJsonPath('messages.3.links', []);
+    }
+
     public function test_without_api_key_answers_by_rules_with_links(): void
     {
         Http::fake();

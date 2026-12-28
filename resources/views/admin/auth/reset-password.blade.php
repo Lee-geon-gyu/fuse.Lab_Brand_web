@@ -24,4 +24,9 @@
         </div>
         <x-admin.button class="w-full">비밀번호 변경</x-admin.button>
     </form>
+
+    <p class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <a href="{{ route('admin.password.request') }}" class="font-medium text-white underline underline-offset-2">비밀번호 찾기 다시 하기</a>
+        <a href="{{ route('admin.login') }}" class="text-sub hover:text-white">← 로그인으로 돌아가기</a>
+    </p>
 @endsection

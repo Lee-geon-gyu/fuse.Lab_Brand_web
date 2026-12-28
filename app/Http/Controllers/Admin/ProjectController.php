@@ -9,6 +9,7 @@ use App\Enums\RequestStatus;
 use App\Enums\ReviewStatus;
 use App\Enums\StepStatus;
 use App\Enums\UserRole;
+use App\Http\Controllers\Admin\Concerns\RemembersList;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProjectRequest;
 use App\Models\Project;
@@ -23,6 +24,8 @@ use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
+    use RemembersList;
+
     public const TABS = [
         'steps' => '단계',
         'updates' => '업데이트',
@@ -33,7 +36,7 @@ class ProjectController extends Controller
         'maintenance' => '유지보수 요청',
     ];
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $status = ProjectStatus::tryFrom((string) $request->query('status'));
         $q = trim((string) $request->query('q'));
@@ -55,6 +58,15 @@ class ProjectController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        // 마지막 페이지의 마지막 항목을 지우면 앞 페이지로 (안내 문구는 유지)
+        if ($projects->isEmpty() && $projects->currentPage() > 1) {
+            $request->session()->reflash();
+
+            return redirect($projects->url($projects->lastPage()));
+        }
+
+        $this->rememberList($request, 'admin.projects.index');
+
         $counts = Project::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
         return view('admin.projects.index', [
@@ -74,6 +86,7 @@ class ProjectController extends Controller
                 'estimate_amount' => 0,
             ]),
             ...$this->formOptions(),
+            'listUrl' => $this->listUrl('admin.projects.index'),
         ]);
     }
 
@@ -127,12 +140,12 @@ class ProjectController extends Controller
             default => [],
         };
 
-        return view('admin.projects.show', ['project' => $project, 'tab' => $tab, 'tabs' => self::TABS] + $tabData);
+        return view('admin.projects.show', ['project' => $project, 'tab' => $tab, 'tabs' => self::TABS, 'listUrl' => $this->listUrl('admin.projects.index')] + $tabData);
     }
 
     public function edit(Project $project): View
     {
-        return view('admin.projects.form', ['project' => $project->load('customer'), ...$this->formOptions()]);
+        return view('admin.projects.form', ['project' => $project->load('customer'), ...$this->formOptions(), 'listUrl' => $this->listUrl('admin.projects.index')]);
     }
 
     public function update(ProjectRequest $request, Project $project, ProjectCustomerInvite $customers): RedirectResponse
@@ -160,7 +173,7 @@ class ProjectController extends Controller
 
         $project->delete();
 
-        return redirect()->route('admin.projects.index')->with('status', '프로젝트를 삭제했습니다.');
+        return redirect($this->listUrl('admin.projects.index'))->with('status', '프로젝트를 삭제했습니다.');
     }
 
     /** 폼 검증 값에서 프로젝트 컬럼만 */

@@ -46,4 +46,8 @@
         </div>
     </div>
     <p class="absolute bottom-8 left-1/2 -translate-x-1/2 text-sm whitespace-nowrap text-soft lg:top-[calc(50%+156px)] lg:bottom-auto lg:leading-[normal]">copyright@2026. fuselab agency</p>
+    <nav class="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 gap-4 text-xs whitespace-nowrap text-sub lg:top-[calc(50%+182px)] lg:bottom-auto" aria-label="약관">
+        <a href="{{ route('terms') }}" class="hover:text-white">{{ slot('footer.terms', '이용약관') }}</a>
+        <a href="{{ route('privacy') }}" class="hover:text-white">{{ slot('footer.privacy', '개인정보 수집·이용') }}</a>
+    </nav>
 </footer>

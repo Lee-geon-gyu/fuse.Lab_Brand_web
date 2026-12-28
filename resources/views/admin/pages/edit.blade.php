@@ -38,8 +38,9 @@
                     @endforeach
                 </div>
                 <div class="flex items-center gap-3 pb-2.5">
+                    <a href="{{ $listUrl }}" class="text-[13px] whitespace-nowrap text-sub hover:text-white">목록</a>
                     @if ($viewable)
-                        <a href="{{ url($page->path) }}" target="_blank" rel="noopener" class="text-[13px] whitespace-nowrap text-sub hover:text-white">사이트에서 보기 ↗</a>
+                        <a href="{{ url($page->path) }}" target="_blank" rel="noopener" class="text-[13px] whitespace-nowrap text-sub hover:text-white">{{ $page->is_published ? '사이트에서 보기' : '미리보기' }} ↗</a>
                     @endif
                     <button type="submit" form="page-form" x-show="tab !== 'source'"
                         class="rounded-[10px] bg-accent px-7 py-4 text-base font-medium tracking-[-0.32px] whitespace-nowrap text-white hover:brightness-110">저장</button>
@@ -48,7 +49,7 @@
 
             <div class="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-14">
                 <div class="min-w-0 flex-1">
-                    <form id="page-form" method="post" action="{{ route('admin.pages.update', $page) }}">
+                    <form id="page-form" method="post" action="{{ route('admin.pages.update', $page) }}" data-guard @if (collect($errors->keys())->contains(fn ($key) => $key !== 'source')) data-dirty @endif>
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="tab" :value="tab" value="{{ $tab }}">
@@ -84,7 +85,7 @@
                                             @error('slots.'.$slot->id)<p class="text-[13px] text-danger">{{ $message }}</p>@enderror
                                         </div>
                                         <button type="button" class="shrink-0 self-start text-[13px] whitespace-nowrap text-sub hover:text-white"
-                                            @click="resetSlot($refs.slot{{ $slot->id }}, @js($slot->default_value))">기본값으로</button>
+                                            data-touch @click="resetSlot($refs.slot{{ $slot->id }}, @js($slot->default_value))">기본값으로</button>
                                     </div>
                                 @empty
                                     <p class="border-b border-line py-10 text-sm leading-6 text-muted">이 페이지의 Blade 소스에서 <code class="font-mono text-sub">slot('{{ $page->key }}.영역.이름', '기본 문구')</code> 로 표시한 문구를 찾지 못했습니다.</p>
@@ -182,7 +183,7 @@
                                     <p class="font-mono text-[13px] text-sub">{{ $file }}</p>
                                 @endif
 
-                                <form method="post" action="{{ route('admin.pages.source.update', $page) }}" class="flex flex-col gap-4">
+                                <form method="post" action="{{ route('admin.pages.source.update', $page) }}" class="flex flex-col gap-4" data-guard @error('source') data-dirty @enderror>
                                     @csrf
                                     @method('PUT')
                                     <input type="hidden" name="file" value="{{ $file }}">
