@@ -18,6 +18,14 @@ export function cycle(root, event) {
 
 /** 진입점에서 Alpine 을 시작한 뒤 한 번 호출 */
 export function startFocus() {
+    // 본문에 tabindex 를 늘 붙여 두면 빈 곳만 눌러도 본문이 초점을 받아 Tab 이 헤더를 건너뛰므로 이동할 때만 붙임
+    document.querySelector('.skip-link')?.addEventListener('click', () => {
+        const main = document.getElementById('content');
+        main.tabIndex = -1;
+        main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true });
+        main.focus();
+    });
+
     const dialogs = [...document.querySelectorAll(DIALOG)];
     if (!dialogs.length) return;
     let origin = null;

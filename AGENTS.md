@@ -137,5 +137,7 @@ npm run dev                       # Vite 개발 서버 (HMR, http://localhost:51
 ## 배포 (카페24)
 
 - `deploy` 브랜치에 push 하면 GitHub Actions(`.github/workflows/deploy.yml`)가 composer(--no-dev)·npm 빌드 후 FTP 로 올리고 `/_deploy/migrate` 를 호출한다
+- 서버의 `.ftp-deploy-sync-state.json` 을 기준으로 바뀐 파일만 올라간다. 이 파일을 지우면 전체를 다시 올리다가 카페24 의 900초 제한(전송 없으면 연결 끊김)에 걸리므로 지우지 않는다
+- 이전 사이트로 되돌리기: 서버의 `.htaccess.old-site` 를 `.htaccess` 로 바꾼다 (이전 파일과 DB 는 그대로 있고 새 테이블은 `renew_` 로 시작)
 - 웹 루트(`/www`)에 앱 전체가 올라가며 루트 `.htaccess` 가 요청을 `public/` 으로 넘기고 나머지 경로를 막는다
 - 운영 `.env` 는 서버에만 둔다 (FTP 로 직접 업로드, 저장소 제외)

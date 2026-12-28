@@ -15,10 +15,10 @@ class AccessibilityTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         foreach ([route('home'), route('login'), route('portfolio.index')] as $url) {
-            $this->get($url)->assertOk()->assertSee('href="#content" class="skip-link"', false)->assertSee('<main id="content" tabindex="-1"', false);
+            $this->get($url)->assertOk()->assertSee('href="#content" class="skip-link"', false)->assertSee('<main id="content"', false);
         }
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
-            ->assertSee('href="#content" class="skip-link"', false)->assertSee('<main id="content" tabindex="-1"', false);
+            ->assertSee('href="#content" class="skip-link"', false)->assertSee('<main id="content"', false);
     }
 
     public function test_toggles_have_accessible_names(): void

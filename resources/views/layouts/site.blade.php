@@ -30,7 +30,7 @@
         <x-site.header />
     @show
 
-    <main id="content" tabindex="-1">
+    <main id="content">
         @yield('content')
     </main>
     @isset($page)

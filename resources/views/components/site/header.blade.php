@@ -1,8 +1,8 @@
 {{-- 사이트 공통 헤더 (Figma `header` 345:10294). 메인 히어로 위에 겹치도록 fixed. 오른쪽 메뉴 아이콘을 누르면 MENU 패널이 열림. 아래로 스크롤하면 위로 접힘 --}}
 @php
     $links = [
-        ['label' => 'Home', 'href' => route('home')],
-        ['label' => 'Portfolio', 'href' => route('portfolio.index')],
+        ['label' => 'Home', 'href' => route('home'), 'current' => request()->routeIs('home')],
+        ['label' => 'Portfolio', 'href' => route('portfolio.index'), 'current' => request()->routeIs('portfolio.*')],
         ['label' => 'Services', 'href' => route('home').'#services'],
         ['label' => 'Why Us', 'href' => route('home').'#why-us'],
         ['label' => 'Contact', 'href' => route('home').'#contact'],
@@ -24,7 +24,7 @@
         {{-- 시안(1920)의 메뉴 위치는 화면 가운데와 3px 차이라 가운데 정렬로 둠 --}}
         <nav class="absolute top-0 left-1/2 hidden h-20 -translate-x-1/2 items-center gap-10 lg:flex xl:gap-14" aria-label="주 메뉴">
             @foreach ($links as $link)
-                <a href="{{ $link['href'] }}" class="font-display text-lg font-medium text-white transition-opacity hover:opacity-60">{{ $link['label'] }}</a>
+                <a href="{{ $link['href'] }}" @if ($link['current'] ?? false) aria-current="page" @endif class="font-display text-lg font-medium text-white transition-opacity hover:opacity-60">{{ $link['label'] }}</a>
             @endforeach
         </nav>
 
@@ -52,7 +52,7 @@
         {{-- 넓은 화면은 가운데 주 메뉴가 있어 패널에는 계정 메뉴만 둠 --}}
         <nav class="flex flex-col gap-3 lg:hidden" aria-label="모바일 메뉴">
             @foreach ($links as $link)
-                <a href="{{ $link['href'] }}" @click="close()" class="font-display text-base font-bold tracking-[-0.04em] text-white">{{ $link['label'] }}</a>
+                <a href="{{ $link['href'] }}" @if ($link['current'] ?? false) aria-current="page" @endif @click="close()" class="font-display text-base font-bold tracking-[-0.04em] text-white">{{ $link['label'] }}</a>
             @endforeach
         </nav>
 

@@ -11,15 +11,14 @@
 name: Deploy to Cafe24
 
 on:
-  # 이전 사이트 교체가 확정되면 켬
-  # push:
-  #   branches: [deploy]
+  push:
+    branches: [deploy]
   workflow_dispatch:
     inputs:
       dry_run:
         description: 목록만 확인 (업로드 안 함)
         type: boolean
-        default: true
+        default: false
 
 concurrency:
   group: deploy-cafe24
@@ -32,8 +31,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/deploy'
     runs-on: ubuntu-latest
-    # 첫 배포는 vendor/ 까지 전부 올라가 오래 걸림
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - name: 저장소 설정 확인
         env:
@@ -77,6 +75,7 @@ jobs:
             mkdir -p "$dir" && touch "$dir/keep"
           done
 
+      # 폴더를 만드는 동안 전송이 없으면 카페24 가 900초에 끊으므로, 서버에 상태 파일이 없는 첫 배포는 국내 PC 에서 올려야 함
       - name: FTP 배포 (변경분만, 상태 파일 기준)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
