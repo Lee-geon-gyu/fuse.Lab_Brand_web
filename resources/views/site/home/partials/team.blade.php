@@ -14,7 +14,7 @@
             'desc' => slot('home.team.1.desc', "브랜드의 방향을\n시각적인 경험으로 설계합니다.", 'multiline'),
         ])
         @include('site.home.partials.team-member', [
-            'no' => '01', 'sign' => 'team-sign-2-strokes.svg', 'signWidth' => 269, 'center' => false,
+            'no' => '01', 'sign' => 'team-sign-2-strokes.svg?v=2', 'signWidth' => 269, 'center' => false,
             'name' => slot('home.team.2.name', '윤수로'),
             'desc' => slot('home.team.2.desc', "디자인을 반응형\n웹과 인터랙션으로 구현합니다.", 'multiline'),
         ])
