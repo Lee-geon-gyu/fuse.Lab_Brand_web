@@ -12,6 +12,7 @@ export default {
         /** @type {{role: 'user'|'assistant', text: string, links?: {label: string, href: string}[]}[]} */
         messages: [],
         started: false,
+        typing: null,
         openUrl: '',
         messageUrl: '',
 
@@ -21,13 +22,28 @@ export default {
         },
 
         async toggle() {
-            this.open = !this.open;
-            if (!this.open) return;
+            if (this.open) return this.close();
+            this.open = true;
             await this.start();
             this.$nextTick(() => {
-                this.$refs.input?.focus();
+                // 터치 기기는 열자마자 키보드가 대화를 가리지 않게 함
+                if (matchMedia('(pointer: fine)').matches) this.$refs.input?.focus();
                 this.scrollToEnd();
             });
+        },
+
+        close() {
+            if (!this.open) return;
+            this.open = false;
+            this.$refs.launcher.focus({ preventScroll: true });
+        },
+
+        /** 입력 중 표시: 네모 세 칸이 차례로 켜짐 */
+        async blink() {
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const { gsap } = await import('gsap');
+            if (!this.sending) return;
+            this.typing = gsap.fromTo(this.$refs.typing.children, { opacity: 0.25 }, { opacity: 1, duration: 0.3, stagger: { each: 0.15, repeat: -1, yoyo: true, repeatDelay: 0.15 } });
         },
 
         /** 처음 열 때 한 번: 대화 생성(또는 이어받기) */
@@ -53,6 +69,7 @@ export default {
             if (!text || this.sending) return;
 
             this.sending = true;
+            this.blink();
             this.messages.push({ role: 'user', text });
             this.scrollToEnd();
 
@@ -64,6 +81,7 @@ export default {
                 this.messages.push({ role: 'assistant', text: message });
             } finally {
                 this.sending = false;
+                this.typing?.kill();
                 this.scrollToEnd();
             }
         },

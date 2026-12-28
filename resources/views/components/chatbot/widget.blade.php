@@ -14,7 +14,7 @@
         x-data="chatbotWidget"
         data-open-url="{{ route('chatbot.open') }}"
         data-message-url="{{ route('chatbot.messages') }}"
-        @keydown.escape.window="open = false"
+        @keydown.escape.window="close"
     @endif
 >
     <section
@@ -25,7 +25,8 @@
             id="chatbot-panel"
             x-show="open"
             x-cloak
-            x-transition.opacity.duration.150ms
+            x-transition:enter-start="cb-panel--away"
+            x-transition:leave-end="cb-panel--away"
         @endunless
     >
         <header class="cb-head">
@@ -34,11 +35,6 @@
                 <p class="cb-head__name" @if ($preview) x-text="form.name" @endif>{{ $settings['name'] }}</p>
                 <p class="cb-head__guide" @if ($preview) x-text="form.greeting" @endif>{{ $settings['greeting'] }}</p>
             </div>
-            @unless ($preview)
-                <button type="button" class="cb-close" @click="open = false" aria-label="챗봇 닫기">
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                </button>
-            @endunless
         </header>
 
         <div class="cb-body" @unless ($preview) x-ref="log" aria-live="polite" @endunless>
@@ -67,19 +63,19 @@
                     </div>
                 </template>
                 <div class="cb-row" x-show="sending" x-cloak>
-                    <p class="cb-msg cb-msg--bot cb-msg--typing" aria-label="답변 작성 중"><i></i><i></i><i></i></p>
+                    <p class="cb-msg cb-msg--bot cb-msg--typing" x-ref="typing" aria-label="답변 작성 중"><i></i><i></i><i></i></p>
                 </div>
             @endif
+        </div>
 
-            <div class="cb-chips">
-                @foreach (['견적 문의', '포트폴리오', '진행 과정'] as $chip)
-                    @if ($preview)
-                        <span class="cb-chip">{{ $chip }}</span>
-                    @else
-                        <button type="button" class="cb-chip" @click="ask(@js($chip))" :disabled="sending">{{ $chip }}</button>
-                    @endif
-                @endforeach
-            </div>
+        <div class="cb-chips">
+            @foreach (['견적 문의', '포트폴리오', '진행 과정'] as $chip)
+                @if ($preview)
+                    <span class="cb-chip">{{ $chip }}</span>
+                @else
+                    <button type="button" class="cb-chip" @click="ask(@js($chip))" :disabled="sending">{{ $chip }}</button>
+                @endif
+            @endforeach
         </div>
 
         @if ($preview)
@@ -98,8 +94,9 @@
     @if ($preview)
         <span class="cb-launcher"><span class="cb-avatar"><x-chatbot.avatar :settings="$settings" :preview="true" /></span></span>
     @else
-        <button type="button" class="cb-launcher" @click="toggle" :aria-expanded="open" aria-controls="chatbot-panel" aria-label="{{ $settings['name'] }} 챗봇 열기">
-            <span class="cb-avatar"><x-chatbot.avatar :settings="$settings" /></span>
+        <button type="button" class="cb-launcher" x-ref="launcher" @click="toggle" :aria-expanded="open" aria-controls="chatbot-panel" aria-label="{{ $settings['name'] }} 챗봇 열기" :aria-label="open ? '챗봇 닫기' : @js($settings['name'].' 챗봇 열기')">
+            <span class="cb-avatar" x-show="!open"><x-chatbot.avatar :settings="$settings" /></span>
+            <x-chatbot.glyph icon="close" x-show="open" x-cloak />
         </button>
     @endif
 </div>

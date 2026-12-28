@@ -65,7 +65,7 @@
                         <div class="flex flex-wrap items-center gap-3">
                             <input type="hidden" name="icon" :value="form.icon">
                             @foreach (\App\Services\Chatbot\ChatbotSettings::ICON_PRESETS as $preset)
-                                <button type="button" class="cbadmin-icon" :aria-pressed="form.icon === @js($preset)" @click="form.icon = @js($preset)" data-touch aria-label="아이콘 {{ $preset }}">{{ $preset }}</button>
+                                <button type="button" class="cbadmin-icon" :aria-pressed="form.icon === @js($preset)" @click="form.icon = @js($preset)" data-touch aria-label="아이콘 {{ $preset }}"><x-chatbot.glyph :icon="$preset" /></button>
                             @endforeach
                             <template x-if="form.customUrl">
                                 <button type="button" class="cbadmin-icon" :aria-pressed="form.icon === 'custom'" @click="form.icon = 'custom'" data-touch aria-label="업로드한 아이콘">

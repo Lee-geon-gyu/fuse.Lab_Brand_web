@@ -10,11 +10,12 @@
     border: 2px solid transparent;
     border-radius: 999px;
     background: #1a1a1a;
-    font-family: var(--font-display);
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 1;
     color: #fff;
+}
+
+.cbadmin-icon .cb-glyph {
+    width: 24px;
+    height: 24px;
 }
 
 .cbadmin-icon[aria-pressed='true'] {
